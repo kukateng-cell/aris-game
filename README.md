@@ -2,10 +2,15 @@
 
 純前端（HTML / CSS / JavaScript）的單頁策略遊戲，無需後端或建置工具即可執行。
 
+## 線上遊玩
+
+<https://kukateng-cell.github.io/aris-game/>（由 GitHub Pages 從 `main` 分支根目錄部署）
+
 ## 目錄結構
 
 | 路徑 | 說明 |
 | --- | --- |
+| `index.html` | GitHub Pages 入口頁（遊戲啟動畫面） |
 | `marchward/dist/` | 網站版遊戲本體（`index.html` + JS / CSS / 圖像素材） |
 | `marchward/build_offline.py` | 打包腳本：把 dist 內所有資源內嵌，產生單檔離線版 |
 | `marchward/.openai/hosting.json` | 靜態網站部署設定（靜態目錄指向 `dist`） |

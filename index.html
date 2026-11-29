@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#233e35">
+  <title>行军手记 · Marchward</title>
+  <link rel="icon" href="marchward/dist/assets/crest.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 20%, #2f4a40 0%, #233e35 45%, #16241f 100%);
+      color: #e8dcc0; font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+      padding: 24px;
+    }
+    main { max-width: 520px; width: 100%; text-align: center; }
+    img.crest { width: 84px; height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55)); }
+    h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 18px 0 6px; letter-spacing: .08em; color: #e7d191; }
+    p.sub { margin: 0 0 30px; color: #a8bbaa; letter-spacing: .18em; font-size: .82rem; text-transform: uppercase; }
+    a.play {
+      display: inline-block; padding: 15px 46px; margin-bottom: 18px;
+      border: 1px solid #c7a769; border-radius: 3px; background: linear-gradient(#3b5a4d, #2a4139);
+      color: #f0e2bd; text-decoration: none; font-size: 1.05rem; letter-spacing: .22em;
+      box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(231,209,145,.15);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    a.play:hover, a.play:focus-visible {
+      transform: translateY(-2px); background: linear-gradient(#456a5a, #2f4a40);
+      box-shadow: 0 14px 32px rgba(0,0,0,.55), inset 0 0 0 1px rgba(231,209,145,.3); outline: none;
+    }
+    p.alt { margin: 0; font-size: .84rem; color: #8fa295; }
+    p.alt a { color: #c7a769; text-decoration: none; border-bottom: 1px dotted rgba(199,167,105,.5); }
+    p.alt a:hover { color: #e7d191; }
+    footer { margin-top: 38px; font-size: .72rem; color: #6c8074; letter-spacing: .1em; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="crest" src="marchward/dist/assets/crest.svg" alt="行军手记徽記">
+    <h1>行军手记</h1>
+    <p class="sub">Marchward</p>
+    <a class="play" href="marchward/dist/index.html">進入戰場</a>
+    <p class="alt">或開啟 <a href="%E8%A1%8C%E5%86%9B%E6%89%8B%E8%AE%B0.html">單檔離線版</a>（所有資源內嵌）</p>
+    <footer>純前端單頁策略遊戲 · 原始碼見倉庫 README</footer>
+  </main>
+</body>
+</html>
