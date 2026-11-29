@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#233e35">
+  <title>行军手记 · Marchward</title>
+  <link rel="icon" href="assets/crest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="battlefield.css">
+  <link rel="stylesheet" href="hud.css">
+  <script defer src="icons.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="battlefield.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="war-table">
+    <div id="map-scene" aria-label="战场地图，选择部队后可点击地图指定方向"></div>
+    <header class="hud-top">
+      <div class="mission-seal panel"><img src="assets/crest.svg" alt="行军手记"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
+      <nav class="hud-nav panel" aria-label="战役工具">
+        <button id="stages" aria-label="切换战役" title="切换战役"><i data-icon="map"></i><span>战役</span></button>
+        <button id="duels" title="角色决斗" aria-label="角色决斗"><i data-icon="swords"></i></button>
+        <button id="nav-codex" title="兵种图鉴" aria-label="兵种图鉴"><i data-icon="book"></i></button>
+        <button id="help" title="玩法指南" aria-label="玩法指南"><i data-icon="guide"></i></button>
+        <button id="sound"></button>
+        <button id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+      </nav>
+    </header>
+    <section class="enemy-hud panel" aria-label="敌情"><div class="enemy-title"><i id="objective-icon"></i><div><small id="objective-kind"></small><strong id="target-name"></strong></div></div><div class="enemy-line"><span id="hp-label"></span><b id="health-numbers"></b></div><div class="enemy-track"><i id="hp-fill"></i></div><small id="enemy-detail"></small></section>
+    <div class="map-notice" id="map-notice" role="status"></div>
+    <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
+    <section class="orders-hud panel" aria-label="战场指挥">
+      <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
+      <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
+      <button id="main-action" class="primary-button"></button>
+      <div class="order-tools"><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="关闭"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>
+</body>
+</html>

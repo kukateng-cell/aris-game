@@ -1,0 +1,167 @@
+#map-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  touch-action: manipulation;
+  background: #d8c99d;
+}
+
+#map-scene .terrain-art,
+#map-scene .map-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#map-scene .terrain-art {
+  background: url('assets/terrain.webp') center / 100% 100% no-repeat;
+  filter: saturate(.80) contrast(.95) brightness(1.05);
+}
+
+#map-scene .terrain-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 32px rgb(90 71 37 / 16%);
+}
+
+#map-scene .map-piece {
+  --figure-height: clamp(32px, 3.7vw, 57px);
+  position: absolute;
+  width: max(36px, var(--figure-height));
+  height: var(--figure-height);
+  display: grid;
+  place-items: end center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(-50%, -100%);
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible;
+}
+
+#map-scene .map-piece img {
+  position: relative;
+  z-index: 1;
+  height: var(--figure-height);
+  max-width: 125%;
+  object-fit: contain;
+  transform: translateY(var(--step, 0px)) scaleX(var(--facing, 1)) rotate(var(--lean, 0deg));
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 .8px .4px #342d27) drop-shadow(1px 1px 1px #41361f68);
+  pointer-events: none;
+}
+
+#map-scene .map-piece::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 79%;
+  height: 14%;
+  border-radius: 50%;
+  border: 1.3px solid #477163a6;
+  background: #49695026;
+  box-shadow: 0 0 0 1px #e9e0b995;
+  transform: translateX(-50%);
+}
+
+#map-scene .map-piece.is-selected::before,
+#map-scene .map-piece:hover::before,
+#map-scene .map-piece:focus-visible::before {
+  width: 99%;
+  height: 19%;
+  border: 2px solid #294f3f;
+  background: #e4e4b058;
+  box-shadow: 0 0 0 1.5px #f6edc2;
+}
+
+#map-scene .map-piece:focus-visible,
+#map-scene .fort-label:focus-visible {
+  outline: 2px solid #183f34;
+  outline-offset: 3px;
+}
+
+#map-scene .unit-numeral {
+  position: absolute;
+  bottom: -9px;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  min-width: 16px;
+  padding: 1px 3px 2px;
+  border: 1px solid #eadbb6;
+  border-radius: 2px;
+  color: #fff5dd;
+  background: #345446;
+  box-shadow: 0 1px 2px #4c3d2670;
+  font: bold 10px/1 Georgia, serif;
+}
+
+#map-scene .piece-health {
+  display: none;
+  position: absolute;
+  left: 30%;
+  right: 15%;
+  bottom: -7px;
+  height: 3px;
+  background: #482e28;
+  border: .5px solid #dfd5ad;
+}
+
+#map-scene .piece-health i {
+  display: block;
+  height: 100%;
+  background: #899e6d;
+  transform-origin: left center;
+}
+
+#map-scene .fort-label {
+  position: absolute;
+  z-index: 2;
+  min-height: 0;
+  border: 1px solid #8e4b3f;
+  padding: 3px 6px;
+  border-radius: 2px;
+  gap: 5px;
+  align-items: center;
+  display: inline-flex;
+  white-space: nowrap;
+  color: #734035;
+  background: #f4e7cce8;
+  box-shadow: 0 1px 3px #533f2555;
+  transform: translateX(-50%);
+  font: 650 clamp(10px, .85vw, 13px)/1.05 'Songti SC', SimSun, serif;
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+
+#map-scene .fort-label svg {
+  width: 11px;
+  height: 12px;
+  color: #8e3f34;
+}
+
+#map-scene.can-aim { cursor: crosshair; }
+
+@media (max-width: 600px) {
+  #map-scene .map-piece { --figure-height: clamp(30px, 6.6vw, 40px); }
+  #map-scene .unit-numeral { font-size: 8px; min-width: 13px; bottom: -7px; }
+}
+
+#map-scene[data-rival]:not([data-rival=""]) .fort-label {z-index:103; border-radius:10px; padding:3px 8px; color:#812f28}
+#map-scene[data-rival]:not([data-rival=""]) .fort-label::before {content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:clamp(45px,6vw,90px);height:clamp(53px,7vw,100px);background-position:bottom center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(1px 2px 1px #58402f70)}
+#map-scene[data-rival="hunter"] .fort-label::before {background-image:url("assets/hunter.webp")}
+#map-scene[data-rival="oracle"] .fort-label::before {background-image:url("assets/oracle.webp")}
+#map-scene[data-rival="oracle"] .terrain-art {filter:sepia(.18) hue-rotate(152deg) saturate(.54) brightness(.94)}
+#map-scene[data-rival]:not([data-rival=""]) .map-piece {--figure-height:clamp(46px,5.8vw,82px)}
+#map-scene .fort-label.charging {box-shadow:0 0 0 3px #b8543499}
+
+#map-scene .attack-layer { z-index: 110; }
