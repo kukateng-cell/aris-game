@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  const roman = ['I', 'II', 'III'];
-  const terrains = ['terrain.webp', 'terrain-2.webp', 'terrain-3.webp', 'arena.webp', 'arena.webp', 'arena.webp'];
+  const roman = ['I', 'II', 'III','IV','V'];
+  const terrains = ['terrain.webp', 'terrain-2.webp', 'terrain-3.webp', 'arena.webp', 'arena.webp', 'arena.webp','arena.webp','arena.webp','arena.webp'];
   const forts = ['灰石城堡', '雾松要塞', '王冠堡垒'];
-  const colors = {guard: '#943f32', ranger: '#365a3f', mage: '#615077'};
+  const colors = {guard: '#943f32', ranger: '#365a3f', mage: '#615077',knight:'#526c7c',spearman:'#8a764c'};
   const fullCircle = Math.PI * 2;
 
   function element(tag, className, parent) {
@@ -195,7 +195,7 @@
       button.style.display = '';
       if (piece.type !== unit.type) {
         piece.type = unit.type;
-        sprite.src = `assets/${unit.type}.webp`;
+        sprite.src = MarchGame.artwork(unit.type);
       }
       const label = `${roman[unit.id]} ${unit.name}，${unit.status}`;
       if (piece.accessibleLabel !== label) {
@@ -384,7 +384,7 @@
       const y = event.y * height / 100 - handY;
       const tx = event.tx * width / 100;
       const ty = event.ty * height / 100 - (event.kind==='volley' && !event.amount ? 2 : handY*.7);
-      const guard = unit?.type==='guard' || event.text==='盾兵挥砍';
+      const guard = ['guard','knight','spearman'].includes(unit?.type) || event.text==='盾兵挥砍';
       const magic = unit?.type==='mage' || (!unit && game.stage.portrait==='oracle');
       const skill = event.kind==='skill';
       const shots = unit?.type==='ranger' && skill ? 3 : 1;

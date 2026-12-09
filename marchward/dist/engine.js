@@ -11,25 +11,36 @@
       name: "先锋剑士", role: "近战", skill: "破阵冲锋", color: "#a8793a",
       description: "沿直线推进，贴近城门后持续挥剑。",
       skillDescription: "向瞄准方向冲锋两秒，沿途重击敌人；可边冲锋边挥剑。",
+      mobility:{kind:'slide',name:'战术滑铲',short:'滑铲',cost:28,cooldown:1.05,duration:.7,resource:'体力',description:'压低身体向移动方向滑铲，前段可避开直射箭。'},
       hp: 185, speed: 2.04, range: 3.3, damage: 26, interval: 1.65, cooldown: 9, power: 56
     },
     ranger: {
       name: "森林游侠", role: "远程", skill: "穿云连射", color: "#507851",
       description: "沿前进方向左右穿行，进入射程后驻足射击。",
       skillDescription: "连续射出三支穿云箭，连射期间可用鼠标调整方向。",
+      mobility:{kind:'roll',name:'游侠翻滚',short:'翻滚',cost:36,cooldown:1.05,duration:.52,resource:'体力',description:'向移动方向翻滚，前段可闪避攻击。'},
       hp: 130, speed: 2.45, range: 13.8, damage: 18, interval: 1.32, cooldown: 8, power: 45
     },
     mage: {
       name: "星辉法师", role: "法术", skill: "星陨术", color: "#70659a",
       description: "行走数步后短暂停留吟唱，在远处发射星芒。",
       skillDescription: "瞄准目标或地面，短暂蓄势后召唤落星，打击范围内所有敌人。",
+      mobility:{kind:'blink',name:'奥术传送',short:'传送',cost:40,cooldown:5.5,duration:.22,resource:'法力',description:'向移动方向瞬间传送一小段距离，受障碍物阻挡，冷却较长。'},
       hp: 115, speed: 2.12, range: 17, damage: 26, interval: 2.2, cooldown: 10, power: 79
-    }
+    },
+    knight:{name:'游骑骑士',role:'骑兵',art:'knight.svg',skill:'骑枪冲锋',color:'#718795',
+      description:'骑马作战，以骑枪刺击，行军速度更快。',skillDescription:'策马向前冲锋，以骑枪重击沿途的敌人。',
+      mobility:{kind:'gallop',name:'策马疾行',short:'疾行',cost:34,cooldown:3,duration:.8,resource:'体力',description:'短暂策马加速，不提供翻滚式的闪避保护。'},
+      hp:230,speed:2.7,range:5.2,damage:30,interval:1.9,cooldown:11,power:72},
+    spearman:{name:'边境枪兵',role:'长兵器',art:'spearman.svg',skill:'疾风突刺',color:'#a58d58',
+      description:'持长枪保持距离，普攻比剑士更远，但出手更慢。',skillDescription:'向瞄准方向突刺，贯穿一条直线上的近敌。',
+      mobility:{kind:'backstep',name:'枪兵撤步',short:'撤步',cost:26,cooldown:1.4,duration:.38,resource:'体力',description:'快速撤步。无方向输入时向后退，有方向输入时按该方向移动。'},
+      hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石关隘", hp: 1450, limit: 110, volleyDamage: 22, volleyInterval: 5.2},
-    {name: "雾松要塞", hp: 1850, limit: 120, volleyDamage: 28, volleyInterval: 4.6},
-    {name: "王冠堡垒", hp: 2300, limit: 130, volleyDamage: 34, volleyInterval: 4},
+    {name: "灰石关隘", hp: 900, limit: 140, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "雾松要塞", hp: 1250, limit: 175, volleyDamage: 22, volleyInterval: 5},
+    {name: "王冠堡垒", hp: 1600, limit: 195, volleyDamage: 26, volleyInterval: 4.5},
     {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
       chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
       description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
@@ -39,14 +50,42 @@
       description:"挑战星镜术士。观察下一枚发光符印，提前赶到他的换位地点。",
       tactic:"术士每 18 秒在两枚符印间换位。星落蓄力时用技能命中他，即可打断。"},
     {name:"林道遭遇战", swarm:true, hp:9, limit:110, chapter:"遭遇战", region:"北境林道", english:"Woodland Skirmish", art:"arena.webp", fort:"林道巡兵",
-      description:"率领小队迎战三波巡兵。盾兵会包抄，弓兵会预瞄射击；击退全部九名小兵即可获胜。"}
+      description:"独自迎战三波巡兵。盾兵会包抄，弓兵会预瞄射击；击退全部九名小兵即可获胜。"},
+    {name:'营地初试',swarm:true,training:true,hp:3,limit:180,waveSizes:[1,1,1],enemyHp:40,enemyDamage:5,enemySpeed:1.7,windup:1,
+      chapter:'序章 I',region:'西岸训练营',english:'First Steps',art:'arena.webp',fort:'营地陪练',
+      description:'只用 WASD 移动和左键普攻，逐个击退三名陪练。击退全部陪练并通关后，学会右键技能。'},
+    {name:'右键技能演练',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
+      chapter:'序章 II',region:'营地林缘',english:'Edge of the Woods',art:'arena.webp',fort:'林缘巡兵',
+      description:'本关至少使用一次右键技能，并击退巡兵。完成后学会当前角色的 Shift 专属位移。'},
+    {name:'专属位移演练',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
+      chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
+      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后开放攻城，并解锁边境枪兵。'}
   ];
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
-    {x: 27, y: 62, heading: -0.17}
+    {x: 27, y: 62, heading: -0.17},{x:20,y:70,heading:-.1},{x:25,y:77,heading:-.2}
   ];
-  const CLASS_ORDER = ["guard", "ranger", "mage"];
+  const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman'];
+  const UNLOCKS={guard:null,ranger:0,mage:1,knight:2,spearman:8};
+  const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
+  const SKILLS={
+    guard:[{slot:'primary',key:'右键',name:'破阵冲锋',xp:30,cooldown:9,description:TYPES.guard.skillDescription},
+      {slot:'secondary',key:'R',name:'旋风斩',xp:70,cooldown:12,description:'挥剑横扫身边敌人，适合被近战围住时使用。'},
+      {slot:'ultimate',key:'T',name:'战意护盾',xp:120,cooldown:18,description:'获得可吸收 45 点伤害的护盾，持续 7 秒。'}],
+    ranger:[{slot:'primary',key:'右键',name:'穿云连射',xp:30,cooldown:8,description:TYPES.ranger.skillDescription},
+      {slot:'secondary',key:'R',name:'散射箭雨',xp:70,cooldown:12,description:'向前方扇形射击，命中多名敌人。'},
+      {slot:'ultimate',key:'T',name:'鹰眼专注',xp:120,cooldown:20,description:'8 秒内普攻射程增加、箭矢伤害提高。'}],
+    mage:[{slot:'primary',key:'右键',name:'星陨术',xp:30,cooldown:10,description:TYPES.mage.skillDescription},
+      {slot:'secondary',key:'R',name:'霜环',xp:70,cooldown:12,description:'伤害身边敌人，并使其移动减慢 4 秒。'},
+      {slot:'ultimate',key:'T',name:'星辉护盾',xp:120,cooldown:18,description:'获得可吸收 38 点伤害的护盾，持续 7 秒。'}]
+  };
+  SKILLS.knight=[{slot:'primary',key:'右键',name:'骑枪冲锋',xp:30,cooldown:11,description:TYPES.knight.skillDescription},
+    {slot:'secondary',key:'R',name:'马蹄震击',xp:70,cooldown:12,description:'震击周围敌人，腾出策马的空间。'},
+    {slot:'ultimate',key:'T',name:'护骑屏障',xp:120,cooldown:20,description:'获得 60 点护盾，持续 7 秒。'}];
+  SKILLS.spearman=[{slot:'primary',key:'右键',name:'疾风突刺',xp:30,cooldown:9,description:TYPES.spearman.skillDescription},
+    {slot:'secondary',key:'R',name:'横扫枪阵',xp:70,cooldown:12,description:'横扫较大范围内的敌人。'},
+    {slot:'ultimate',key:'T',name:'列阵护佑',xp:120,cooldown:18,description:'获得 40 点护盾，持续 7 秒。'}];
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / ASPECT);
   const unitAction = (unit, action, status) => Object.assign(unit, {action, status});
@@ -79,7 +118,7 @@
       hp: entry.hp, maxHp: entry.hp, action: "ready", status: "待命",
       nextSkill: type === "guard" ? 5 : 0,
       skillDelay: 0, castWait: null, nextAttack: 0, chargeLeft: 0,
-      stamina:100, evade:null, evadeCooldown:0, staminaWait:0
+      stamina:100, evade:null, evadeCooldown:0, staminaWait:0,auxCooldowns:{secondary:0,ultimate:0}
     };
   }
 
@@ -88,6 +127,18 @@
     static stages = STAGES;
     static aspect = ASPECT;
     static world = WORLD;
+    static unlocks=UNLOCKS;
+    static skillbook=SKILLS;
+    static campaign=CAMPAIGN;
+    static artwork(type){return `assets/${TYPES[type].art || type+'.webp'}`;}
+    static recommendedStage(completed=[]){return CAMPAIGN.find(i=>!completed.includes(i))??0;}
+    static normalizePractice(values={}){
+      return Object.fromEntries(CLASS_ORDER.map(type=>[type,Number.isFinite(values?.[type])?Math.max(0,Math.min(1000000,Math.floor(values[type]))):0]));
+    }
+    static normalizeProgress(progress={}) {
+      const values=progress && Array.isArray(progress.completed)?progress.completed:[];
+      return [...new Set(values.filter(i=>Number.isInteger(i) && i>=0 && i<STAGES.length))].sort((a,b)=>a-b);
+    }
     static fortress(t) {
       const x=t.x,y=t.y;
       return {
@@ -97,10 +148,36 @@
       };
     }
 
-    constructor(stageIndex = 0) {
+    constructor(stageIndex,progress={}) {
       this.eventId = 0;
-      this.reset(stageIndex);
+      this.completedStages=MarchGame.normalizeProgress(progress);
+      this.practiceXP=MarchGame.normalizePractice(progress.practiceXP);this.practiceRevision=0;
+      const record=(key)=>Array.isArray(progress[key])?progress[key]:[];
+      const cleared=i=>this.completedStages.includes(i);
+      // Timings and XP belong to the save, but neither proves a role completed a lesson.
+      const primary=Array.isArray(progress.primaryUnlockedTypes)?progress.primaryUnlockedTypes:
+        [...(cleared(6)?['guard']:[]),...record('mobilityUnlockedTypes')];
+      this.primaryUnlockedTypes=this.unlockedTypes.filter(t=>cleared(6)&&primary.includes(t));
+      this.mobilityUnlockedTypes=this.primaryUnlockedTypes.filter(t=>cleared(7)&&record('mobilityUnlockedTypes').includes(t));
+      this.trainedTypes=this.mobilityUnlockedTypes.filter(t=>cleared(8)&&record('trainedTypes').includes(t));
+      this.chosenType=this.unlockedTypes.includes(progress.selectedType)?progress.selectedType:'guard';
+      this.reset(stageIndex??MarchGame.recommendedStage(this.completedStages));
     }
+
+    get unlockedTypes(){return CLASS_ORDER.filter(type=>UNLOCKS[type]===null || this.completedStages.includes(UNLOCKS[type]));}
+    get waveCount(){return this.stage.waveSizes?.length||3;}
+    get swarmTotal(){return this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
+    learned(type,slot='primary'){return slot==='primary'?this.primaryUnlockedTypes.includes(type):(slot==='secondary'?this.mobilityLearned(type):this.trainingComplete(type)) && this.practiceXP[type]>=(SKILLS[type].find(s=>s.slot===slot)?.xp??Infinity);}
+    mobilityLearned(type){return this.mobilityUnlockedTypes.includes(type);}
+    trainingComplete(type){return this.trainedTypes.includes(type);}
+    canUse(type,slot){
+      if(slot==='mobility')return this.mobilityLearned(type)&&![6,7].includes(this.stageIndex);
+      if(!this.learned(type,slot)||this.stageIndex===6)return false;
+      if(slot==='primary')return true;
+      return this.stageIndex!==7 && (slot!=='ultimate'||this.stageIndex!==8);
+    }
+    recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
+    canEnterStage(index){const type=this.units[this.captain].type;return index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index<6&&this.trainingComplete(type);}
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
@@ -108,11 +185,12 @@
       this.phase = "ready";
       this.paused = false;
       this.elapsed = 0;
-      this.commandIn = COMMAND_INTERVAL;
+      this.commandIn = Infinity;
       this.commandLeft = 0;
       this.commandCount = 0;
       this.selected = 0;
       this.events = [];
+      this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
       this.castle = {
         x: 79, y: 43, hp: this.stage.hp, maxHp: this.stage.hp,
         volleyIn: this.stage.volleyInterval
@@ -128,7 +206,8 @@
       this.fortification=this.world?MarchGame.fortress(this.castle):null;
       this.mobs=[];this.garrisonWaves=0;this.garrisonIn=4.5;this.gateOpenLeft=0;this.mobId=100;
       this.warnings=[]; this.follow=false; this.pitch=0; this.lastHurt=-10;
-      this.tapAttack=false; this.tapSkill=false; this.tapEvade=null; this.aimDistance=20; this.captain=0; this.input={}; this.yaw=0; this.units = CLASS_ORDER.map((type, id) => makeUnit(id, type, this.stageIndex));
+      this.tapAttack=false; this.tapSkill=false; this.tapAux=null; this.tapEvade=null; this.aimDistance=20; this.captain=0; this.input={}; this.yaw=0; this.units = [makeUnit(0,this.chosenType, this.stageIndex)];
+      for(const u of this.units){u.auxCooldowns={secondary:0,ultimate:0};if(this.stage.training){u.x=38+u.id*2;u.y=55+u.id*5;}}
       if (this.swarm) {
         this.wave=0; this.defeated=0; this.spawnWave();
       }
@@ -138,12 +217,18 @@
 
     spawnWave() {
       this.wave++;
+      this.waveRest=null;
       this.priority=null;
-      this.mobs=Array.from({length:this.wave+1},(_,i)=>{
-        const bow=i%2===1;
-        const hp=bow?110:160;
-        return {id:i,x:70+i%2*8,y:28+i*13,hp,maxHp:hp,bow,cooldown:1+i*.3,aimSpot:null,
-          action:'march',state:'接近中',dodgeIn:1.8+i*.7,dodgeLeft:0};
+      const hero=this.units[this.captain],training=this.stage.training;
+      this.mobs=Array.from({length:this.stage.waveSizes?.[this.wave-1]??this.wave+1},(_,i)=>{
+        const bow=training?this.stageIndex===8 && i===this.stage.waveSizes[this.wave-1]-1:i%2===1;
+        const hp=training?this.stage.enemyHp-(bow?18:0):bow?110:160;
+        const heading=hero.x>84?Math.PI:this.yaw,a=heading+(i-(this.stage.waveSizes?.[this.wave-1]||1)/2)*.4;
+        return {id:i,x:training?clamp(hero.x+Math.cos(a)*(this.stageIndex===6?6:10),5,94):70+i%2*8,
+          y:training?clamp(hero.y+Math.sin(a)*14,8,92):28+i*13,hp,maxHp:hp,bow,cooldown:1+i*.3,aimSpot:null,
+          damage:training?this.stage.enemyDamage:undefined,speed:training?this.stage.enemySpeed:undefined,
+          windupTime:training?this.stage.windup:undefined,flank:training?this.stageIndex===6?0:.5:undefined,
+          action:'march',state:training?'陪练接近':'接近中',dodgeIn:training&&this.stageIndex!==8?999:1.8+i*.7,dodgeLeft:0};
       });
       this.target=this.mobs[0];
     }
@@ -191,22 +276,23 @@
           if(mob.windup.left<=0) {
             const spot=mob.aimSpot;mob.swing=this.elapsed;
             for(const u of this.units)if(u.hp && distance(u,spot)<2.4)
-              this.hurtUnit(u,mob.bow?14:16,mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
+              this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
             mob.windup=null;mob.aimSpot=null;mob.cooldown=mob.bow?2.4:1.65;
             mob.action='attack';mob.state='攻击后收势';
           }
           continue;
         }
         if(mob.cooldown<.1 && gap<=range && this.lineOfSight(mob,victim)) {
-          mob.aimSpot={x:victim.x,y:victim.y};mob.windup={left:mob.bow?.85:.65,total:mob.bow?.85:.65};
+          const windup=mob.windupTime??(mob.bow?.85:.65);
+          mob.aimSpot={x:victim.x,y:victim.y};mob.windup={left:windup,total:windup};
           mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';continue;
         }
         const recovery=this.elapsed-(mob.swing??-10)<.3;
         if(recovery){mob.action='recover';mob.state='攻击后收势';continue;}
         const advance=gap>range*.92?1:mob.bow && gap<7?-1:0;
-        const flank=(mob.id%2?1:-1)*(mob.bow?1.5:1.05);
+        const flank=(mob.id%2?1:-1)*(mob.flank??(mob.bow?1.5:1.05));
         const goal=this.route(mob,victim),routed=distance(goal,victim)>.1;
-        const speed=mob.bow?2.5:3.1,a=routed?Math.atan2((goal.y-mob.y)/ASPECT,goal.x-mob.x):mob.heading;
+        const speed=(mob.speed??(mob.bow?2.5:3.1))*(mob.slowUntil>this.elapsed?.5:1),a=routed?Math.atan2((goal.y-mob.y)/ASPECT,goal.x-mob.x):mob.heading;
         const forward=routed?1:advance,lateral=routed?0:flank;
         this.moveUnit(mob,mob.x+dt*(Math.cos(a)*forward*speed-Math.sin(a)*lateral),
           mob.y+ASPECT*dt*(Math.sin(a)*forward*speed+Math.cos(a)*lateral));
@@ -221,11 +307,12 @@
 
     start() {
       if (this.phase !== "ready") return false;
+      if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通关营地初试，学会右键技能。':this.stageIndex===8?'先完成右键技能演练，学会 Shift 位移。':'当前角色需先完成三场技能训练，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
       for (const unit of this.units) unitAction(unit, "march", "行军中");
-      this.emit("launch", "小队已出发");
+      this.emit("launch", "角色已出发");
       return true;
     }
 
@@ -236,10 +323,11 @@
     }
 
     setType(id, type) {
-      if (this.phase !== "ready" || !this.units[id] || !Object.hasOwn(TYPES, type)) return false;
+      if (this.phase !== "ready" || !this.units[id] || !Object.hasOwn(TYPES, type) || !this.unlockedTypes.includes(type)) return false;
       const old = this.units[id];
       const next = makeUnit(id, type, this.stageIndex);
       this.units[id] = Object.assign(next, {heading: old.heading, skillDelay: old.skillDelay, order:old.order});
+      this.chosenType=type;
       return true;
     }
 
@@ -287,8 +375,8 @@
       if (this.phase !== "command") return false;
       this.phase = "running";
       this.commandLeft = 0;
-      this.commandIn = COMMAND_INTERVAL;
-      this.emit("march", "小队继续行军");
+      this.commandIn = Infinity;
+      this.emit("march", "继续战斗");
       return true;
     }
 
@@ -299,6 +387,7 @@
         tx: target?.x ?? this.target.x, ty: target?.y ?? this.target.y, amount
       });
       if (this.events.length > 80) this.events.shift();
+      return this.events[this.events.length-1];
     }
 
     // A fixed maximum step prevents fast-forward and low frame rates from
@@ -325,7 +414,7 @@
         if (this.mobs.length) this.advanceSwarm(step);
         if (this.duel) this.moveRival(step);
         for (const unit of this.units) {
-          if (unit.hp<=0 || this.target.hp<=0) continue;
+          if (unit.hp<=0 || unit.id!==this.captain && this.target.hp<=0) continue;
           if(unit.id===this.captain) this.controlHero(unit,step);
           else this.advanceUnit(unit,step);
         }
@@ -336,11 +425,16 @@
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
           if (next) this.target=next;
-          else if (this.wave<3) this.spawnWave();
+          else if (this.wave<this.waveCount){
+            if(this.stage.training){
+              this.waveRest=(this.waveRest??2.5)-step;
+              if(this.waveRest<=0)this.spawnWave();
+            }else this.spawnWave();
+          }
         }
-        if (this.swarm && this.defeated===9) this.finish("won","林道已肃清");
+        if (this.swarm && this.defeated>=this.swarmTotal && (!this.stage.requiredAction || this.lessonUsed[this.stage.requiredAction])) this.finish("won",this.stage.training?'训练完成':'林道已肃清');
         else if (!this.swarm && this.target.hp <= 0) this.finish("won", this.duel ? "对手认输" : "城门已攻破");
-        else if (this.units[this.captain].hp<=0) this.finish("lost", "小队已撤退");
+        else if (this.units[this.captain].hp<=0) this.finish("lost", "角色已撤退");
         else if (this.elapsed + 1e-8 >= this.stage.limit) this.finish("lost", this.duel ? "决斗时限已到" : "攻城时限已到");
         else if (this.commandIn < 1e-8) {
           this.phase = "command";
@@ -363,20 +457,24 @@
       if(!u.evade && !u.staminaWait)u.stamina=Math.min(100,u.stamina+22*dt);
       u.chargeLeft=Math.max(0,u.chargeLeft-dt);
       if(u.chargeLeft>0)f=Math.max(1,f);
-      const stride=4.5*(u.chargeLeft>0?1.85:1)*dt/Math.max(1,Math.hypot(f,side));
+      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?1.85:1)*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
-        const e=u.evade,progress=e.age/e.total,speed=e.kind==='slide'?13*(1-progress*.6):11;
-        this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
+        const e=u.evade,progress=e.age/e.total,speed=e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
+        if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
         e.age+=dt;e.left=Math.max(0,e.left-dt);if(e.left<1e-8)u.evade=null;
       }else this.moveUnit(u,u.x+stride*(f*Math.cos(this.yaw)-side*Math.sin(this.yaw)),
         u.y+ASPECT*stride*(f*Math.sin(this.yaw)+side*Math.cos(this.yaw)));
       u.nextAttack=Math.max(0,u.nextAttack-dt);
       u.nextSkill=Math.max(0,u.nextSkill-dt);
+      for(const slot of ['secondary','ultimate'])u.auxCooldowns[slot]=Math.max(0,u.auxCooldowns[slot]-dt);
+      if(u.shieldUntil<=this.elapsed)u.shield=0;
       unitAction(u,"commanding","统领中");
       const skill=(k.skill || this.tapSkill) && !u.nextSkill;
       const attack=k.attack || this.tapAttack;this.tapAttack=false;this.tapSkill=false;
       const rolling=u.evade?.kind==='roll';
-      if(skill && !rolling)this.heroSkill(u);
+      if(skill && !rolling && this.learned(u.type))this.heroSkill(u);
+      if(this.tapAux && !rolling)this.heroAux(u,this.tapAux);
+      this.tapAux=null;
       this.advanceHeroSkills(u,dt);
       // Basic attacks and skills have separate timers and can overlap.
       if(attack && !u.nextAttack && !rolling) {
@@ -392,28 +490,43 @@
       a.age+=dt;
       if(!a.struck && a.age>=a.hitAt) {
         a.struck=true;u.shotAt=this.elapsed;
-        const t=TYPES[a.type],enemy=this.frontEnemies(u,t.range+1,a.type==='guard'?.72:.94)[0];
-        if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,t.damage,u.name+'普通攻击',enemy);}
+        const t=TYPES[a.type],focused=u.focusUntil>this.elapsed,enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
+        if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻击',enemy);}
         else if(a.type!=='guard')this.emit('shot',u.name+'普通攻击',u,this.skillAim(u));
       }
       if(a.age>=a.duration)u.attackAnimation=null;
     }
 
-    beginEvade(kind) {
-      const u=this.units[this.captain],cost=kind==='slide'?28:36;
-      if(!['slide','roll'].includes(kind) || this.phase!=='running' || this.paused || !u.hp || u.evade || u.evadeCooldown>0 || u.stamina<cost)return false;
+    beginEvade(kind='ability') {
+      const u=this.units[this.captain],ability=TYPES[u.type].mobility,cost=ability.cost;
+      if(kind==='ability')kind=ability.kind;
+      if(!this.canUse(u.type,'mobility') || kind!==ability.kind || this.phase!=='running' || this.paused || !u.hp || u.evade || u.evadeCooldown>0 || u.stamina<cost)return false;
       const f=this.input.forward||0,side=this.input.side||0;
-      const angle=this.yaw+(f||side?Math.atan2(side,f):0),total=kind==='slide'?.7:.52;
+      const angle=this.yaw+(f||side?Math.atan2(side,f):kind==='backstep'?Math.PI:0),total=ability.duration;
+      if(kind==='blink'){
+        const from={x:u.x,y:u.y};let landing=from;
+        for(let distance=.2;distance<=6.41;distance+=.2){
+          const point={x:from.x+Math.cos(angle)*distance,y:from.y+Math.sin(angle)*distance*ASPECT};
+          if(point.x<2 || point.x>97 || point.y<4 || point.y>96 || !this.walkable(point.x,point.y))break;
+          landing=point;
+        }
+        if(Math.hypot(landing.x-from.x,(landing.y-from.y)/ASPECT)<.6){u.mobilityBlockedAt=this.elapsed;return false;}
+        Object.assign(u,landing);u.blinkAt=this.elapsed;
+        this.emit('blink',ability.name,from,landing);
+      }
       u.evade={kind,total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
-      u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=1.05;u.chargeLeft=0;
+      this.lessonUsed.mobility=true;
+      u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown;u.chargeLeft=0;
       if(kind==='roll')u.attackAnimation=null;
-      this.emit('evade',kind==='slide'?'滑铲':'翻滚',u,u);return true;
+      this.emit('evade',ability.name,u,u);return true;
     }
 
     hurtUnit(u,amount,source,text,kind='area') {
       const e=u.evade;
-      const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='slide' && e.age<.5 && kind==='arrow');
-      const damage=avoided?0:Math.min(u.hp,amount);u.hp-=damage;
+      const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
+      const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
+      if(absorbed)u.shield-=absorbed;
+      const damage=avoided?0:Math.min(u.hp,amount-absorbed);u.hp-=damage;
       this.emit('volley',avoided?'闪避成功':text,source,u,damage);
       if(damage){u.hurtAt=this.elapsed;if(u.id===this.captain)this.lastHurt=this.elapsed;}
       if(!u.hp)unitAction(u,'down','已退场');return damage;
@@ -461,17 +574,49 @@
     }
 
     heroSkill(u) {
+      if(!this.canUse(u.type,'primary'))return false;
       const t=TYPES[u.type];u.nextSkill=t.cooldown;u.skillSwing=this.elapsed;
-      if(u.type==='guard') {
+      this.lessonUsed.primary=true;
+      if(u.type==='guard'||u.type==='knight') {
         u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
       }else if(u.type==='ranger') {
         u.burstShots=3;u.burstIn=0;
         this.emit('skill',t.skill,u,u);
+      }else if(u.type==='spearman'){
+        for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
+        u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
       }else {
         u.meteor={...this.skillAim(u),left:.55};
         this.emit('cast',t.skill,u,u.meteor);
       }
+      return true;
+    }
+
+    heroAux(u,slot){
+      const skill=SKILLS[u.type].find(s=>s.slot===slot);
+      if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
+      u.auxCooldowns[slot]=skill.cooldown;u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
+      if(slot==='ultimate'){
+        if(u.type==='ranger')u.focusUntil=this.elapsed+8;
+        else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
+      }else {
+        const targets=u.type==='ranger'?this.frontEnemies(u,TYPES[u.type].range+2,.65):
+          this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
+        for(const enemy of targets){
+          if(u.type==='mage')enemy.slowUntil=this.elapsed+4;
+          this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:u.type==='ranger'?32:24);
+        }
+      }
+      this.emit('technique',skill.name,u,u);return true;
+    }
+
+    awardPractice(amount){
+      const type=this.units[this.captain].type,before=this.practiceXP[type];
+      this.practiceXP[type]=Math.min(1000000,before+amount);this.practiceRevision++;
+      const learned=SKILLS[type].filter(s=>s.slot!=='primary' && before<s.xp && this.learned(type,s.slot)).map(s=>({type,...s}));
+      this.latestLearned.push(...learned);this.learnedThisBattle.push(...learned);
+      this.emit('experience','练习经验 +'+amount,this.units[this.captain]);
     }
 
     advanceHeroSkills(u,dt) {
@@ -519,7 +664,7 @@
       const threat=this.warnings.find(w=>distance(unit,w)<w.radius+.8);
       const inReach = gap <= entry.range && !unit.dodgeLeft && !regroup && !threat;
       const skillInReach = unit.type === "guard" || gap <= entry.range + 1.5;
-      if (!unit.nextSkill && skillInReach && !regroup && !threat) {
+      if (!unit.nextSkill && skillInReach && !regroup && !threat && this.learned(unit.type)) {
         if (unit.castWait === null) unit.castWait = unit.skillDelay;
         unit.castWait -= dt;
         if (unit.castWait <= 0) this.cast(unit, entry, gap,foe);
@@ -593,7 +738,11 @@
       if(dealt)target.hurtAt=this.elapsed;
       if(dealt && unit.id===this.captain)unit.lastHit=this.elapsed;
       if(this.swarm && dealt && !target.hp)this.defeated++;
-      this.emit(kind, text, unit, target, dealt);
+      if(dealt && !target.hp && target!==this.castle && !target.practiceAwarded){
+        target.practiceAwarded=true;this.awardPractice(target===this.target && this.duel?30:10);
+      }
+      const event=this.emit(kind,text,unit,target,dealt);
+      if(dealt>0){event.impact=target===this.castle?'stone':unit.type==='mage'?'arcane':target.bow?'leather':'metal';event.defeated=!target.hp;}
     }
 
     moveRival(dt) {
@@ -674,11 +823,12 @@
       x=clamp(x,2,97);y=clamp(y,4,96);
       // Substeps prevent a slide, roll or low frame rate from tunnelling through a wall.
       const steps=Math.max(1,Math.ceil(distance(unit,{x,y})/.22)),dx=(x-unit.x)/steps,dy=(y-unit.y)/steps;
+      const radius=unit.type==='knight'?.85:.48;
       for(let i=0;i<steps;i++) {
         const nx=unit.x+dx,ny=unit.y+dy;
-        if(this.walkable(nx,ny)){unit.x=nx;unit.y=ny;continue;}
-        if(this.walkable(unit.x,ny))unit.y=ny;
-        if(this.walkable(nx,unit.y))unit.x=nx;
+        if(this.walkable(nx,ny,radius)){unit.x=nx;unit.y=ny;continue;}
+        if(this.walkable(unit.x,ny,radius))unit.y=ny;
+        if(this.walkable(nx,unit.y,radius))unit.x=nx;
       }
     }
 
@@ -688,9 +838,8 @@
       return [...f.walls,...f.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2})),...(this.gateOpenLeft>0 || !this.castle.hp?[]:[f.gate])];
     }
 
-    walkable(x,y) {
+    walkable(x,y,r=.48) {
       if(this.world && !this.world.walkable(x,y))return false;
-      const r=.48;
       return !this.solidParts().some(b=>x>b.x-r && x<b.x+b.w+r && y>b.y-r*ASPECT && y<b.y+b.d+r*ASPECT);
     }
 
@@ -708,6 +857,20 @@
     }
 
     finish(phase, text) {
+      if(phase==='won'){
+        const type=this.units[this.captain].type;
+        const pending=SKILLS[type].slice(1).filter(s=>!this.learned(type,s.slot));
+        if(this.stageIndex===6 && this.practiceXP[type]>=30 && !this.primaryUnlockedTypes.includes(type)){
+          this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右键',name:TYPES[type].skill});
+        }
+        if(this.stageIndex===7 && !this.mobilityUnlockedTypes.includes(type)){this.mobilityUnlockedTypes.push(type);this.learnedThisBattle.push({key:'Shift',name:TYPES[type].mobility.name});}
+        if(this.stageIndex===8 && !this.trainedTypes.includes(type))this.trainedTypes.push(type);
+        this.learnedThisBattle.push(...pending.filter(s=>this.learned(type,s.slot)));
+        const before=this.unlockedTypes;
+        if(!this.completedStages.includes(this.stageIndex))this.completedStages.push(this.stageIndex);
+        this.completedStages.sort((a,b)=>a-b);
+        this.newUnlocks=this.unlockedTypes.filter(type=>!before.includes(type));
+      }
       this.phase = phase;
       this.paused = false;
       this.commandLeft = 0;

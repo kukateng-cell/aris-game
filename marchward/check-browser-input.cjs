@@ -23,7 +23,7 @@ async function main(){
       Object.defineProperty(globalThis,'MarchGame',{configurable:true,get(){return value;},set(Original){value=class extends Original{constructor(...args){super(...args);globalThis.testGame=this;}};}});
     });
     await page.goto(pathToFileURL(path.join(__dirname,'dist/index.html')).href);
-    await page.locator('#main-action').click();
+    await page.locator('#home-enter').click();
     await page.waitForFunction(()=>document.pointerLockElement===document.getElementById('eyes'));
     await page.evaluate(()=>{testGame.commandIn=3600;});
     checkpoint('capture on start');

@@ -1,0 +1,66 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.MARCHWARD_PLAYWRIGHT||'playwright-core');
+async function main(){
+  const browser=await chromium.launch({headless:true,...(process.env.MARCHWARD_CHROMIUM?{executablePath:process.env.MARCHWARD_CHROMIUM}:{})});
+  const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
+  const shot=async name=>{if(process.env.MARCHWARD_PREVIEW_DIR)await p.screenshot({path:path.join(process.env.MARCHWARD_PREVIEW_DIR,name+'.png')});};
+  const locked=async()=>p.waitForFunction(()=>!!document.pointerLockElement && document.getElementById('mouse-lock-overlay').hidden);
+  const enter=async()=>{await p.locator('#home-enter').click();try{await p.waitForFunction(()=>!!document.pointerLockElement && document.getElementById('mouse-lock-overlay').hidden,{},{timeout:1800});}catch{await p.locator('#capture-mouse').click();await locked();}};
+  const clear=async()=>{
+    await p.evaluate(()=>{const g=testGame;for(let i=0;i<12&&g.phase==='running';i++){
+      const living=g.mobs.filter(m=>m.hp);if(!living.length&&g.wave===g.waveCount)break;
+      for(const m of living)g.hitTarget('attack',g.units[0],1000,'test fixture',m);g.tick(3);
+    }});await p.waitForTimeout(80);
+  };
+  const home=async()=>{await p.locator('[data-action="home"]').click();await p.locator('#home-screen').waitFor({state:'visible'});assert(await p.locator('#battle-screen').isHidden());assert.equal(await p.evaluate(()=>!!document.pointerLockElement),false);};
+  try{
+    await p.addInitScript(()=>{let value;Object.defineProperty(globalThis,'MarchGame',{configurable:true,get(){return value;},set(Original){value=class extends Original{constructor(...args){super(...args);globalThis.testGame=this;}};}});});
+    await p.addInitScript(()=>{window.noiseStarts=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.noiseStarts++;return start.apply(this,args);};});
+    const filename=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';await p.goto(pathToFileURL(path.join(__dirname,filename)).href);
+    assert(await p.locator('#home-screen').isVisible());assert(await p.locator('#battle-screen').isHidden());
+    assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard']);assert.equal(await p.locator('[data-hero]:enabled').count(),1);
+    assert.equal(await p.locator('[data-home-stage]:enabled').count(),1);await shot('home-fresh');
+    await p.setViewportSize({width:390,height:844});await shot('home-mobile');assert.equal(await p.evaluate(()=>document.getElementById('home-screen').scrollWidth<=innerWidth),true);await p.setViewportSize({width:1440,height:900});
+    await enter();assert.equal(await p.locator('#roster [data-unit]').count(),1);
+    assert(await p.locator('.skill-action').isHidden());assert(await p.locator('#aux-skills').isHidden());assert(await p.locator('.movement-status').isHidden());
+    await p.keyboard.press('r');await p.keyboard.press('t');assert.deepEqual(await p.evaluate(()=>testGame.units[0].auxCooldowns),{secondary:0,ultimate:0});
+    await p.keyboard.press('Shift');await p.keyboard.press('e');await p.waitForTimeout(100);
+    assert.equal(await p.evaluate(()=>testGame.units[0].evade),null);assert.equal(await p.evaluate(()=>testGame.units[0].nextSkill),0);
+    await p.keyboard.down('w');await p.waitForFunction(()=>Math.hypot(testGame.target.x-testGame.units[0].x,(testGame.target.y-testGame.units[0].y)/1.95)<3);await p.keyboard.up('w');
+    await p.mouse.click(720,450);await p.waitForFunction(()=>testGame.mobs[0].hp<40);
+    await p.waitForFunction(()=>window.noiseStarts>=2&&testGame.events.some(e=>e.kind==='attack'&&e.impact==='metal'&&e.amount>0));
+    await clear();await p.locator('dialog[open]').waitFor();assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),30);assert(await p.evaluate(()=>testGame.learned('guard')));
+    await home();assert(await p.locator('[data-home-stage="8"]').isDisabled());assert(await p.locator('[data-home-stage="0"]').isDisabled());
+    await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),7);await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');
+    assert.equal(await p.evaluate(()=>testGame.mobilityLearned('guard')),false);
+    await p.mouse.click(720,450,{button:'right'});await p.locator('dialog[open]').waitFor();assert(await p.evaluate(()=>testGame.mobilityLearned('guard')));
+    await home();await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),8);
+    await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');await p.keyboard.press('Shift');await p.locator('dialog[open]').waitFor();
+    assert(await p.evaluate(()=>testGame.trainingComplete('guard')));assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),120);
+    await home();await shot('home-graduated');await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),0);
+    assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['guard']);await shot('single-swordsman');
+    await p.keyboard.press('Escape');await p.locator('#battle-home').click();await p.locator('[data-hero="spearman"]').click();
+    assert.equal(await p.evaluate(()=>testGame.units[0].type),'spearman');assert(await p.locator('[data-home-stage="0"]').isDisabled());assert(await p.locator('[data-home-stage="7"]').isDisabled());
+    await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),6);assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['spearman']);
+    await clear();await p.locator('dialog[open]').waitFor();await home();await enter();await p.keyboard.press('e');await p.waitForFunction(()=>testGame.lessonUsed.primary);await clear();await p.locator('dialog[open]').waitFor();
+    await home();await enter();await p.keyboard.press('Shift');await p.waitForFunction(()=>testGame.lessonUsed.mobility);await clear();await p.locator('dialog[open]').waitFor();await home();
+    assert(await p.evaluate(()=>testGame.trainingComplete('spearman')));await p.reload();assert.equal(await p.evaluate(()=>testGame.chosenType),'spearman');assert.equal(await p.locator('#roster [data-unit]').count(),1);
+    console.log('PASS: main menu, mobile layout, one initial swordsman, solo stages, actual basic attacks, campaign-gated right-click/Shift and independent hero training with saved selection');
+    await enter();await p.evaluate(()=>testGame.finish('lost','test'));await p.locator('dialog[open]').waitFor();await home();assert(await p.locator('#home-screen').isVisible());
+    await p.evaluate(()=>{const types=Object.keys(MarchGame.types);localStorage.setItem('marchward-progress',JSON.stringify({version:3,completed:[0,1,2,3,4,5,6,7,8],practiceXP:Object.fromEntries(types.map(t=>[t,120])),mobilityUnlockedTypes:types,trainedTypes:types}));});
+    await p.reload();assert.equal(await p.locator('[data-hero]:enabled').count(),5);assert.equal(await p.locator('#roster [data-unit]').count(),1);
+    await p.waitForFunction(()=>Array.from(document.querySelectorAll('#home-heroes img')).every(img=>img.complete&&img.naturalWidth>0));
+    await p.locator('[data-hero="knight"]').click();await enter();assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['knight']);await p.mouse.click(720,450);await shot('solo-mounted-knight');
+    await p.keyboard.press('Escape');await p.locator('#battle-home').click();
+    await p.locator('[data-hero="ranger"]').click();await p.locator('[data-home-stage="6"]').click();await enter();assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['ranger']);
+    await p.keyboard.press('Escape');await p.locator('#battle-home').click();await shot('home-full-collection');
+    console.log('PASS: defeat and mid-battle return, legacy unlock migration, five hero portraits, mounted rendering, ranger-only training');
+    await p.locator('#home-sound').click();assert.equal(await p.locator('#home-sound').getAttribute('aria-pressed'),'false');await p.reload();assert.equal(await p.locator('#home-sound').getAttribute('aria-pressed'),'false');
+    await p.locator('[data-home-stage="6"]').click();await enter();await p.keyboard.press('j');await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>window.noiseStarts),0);
+    assert(await p.locator('.skill-action').isHidden());assert(await p.locator('#aux-skills').isHidden());
+    assert.deepEqual(errors,[]);
+  }catch(error){console.error('State:',await p.evaluate(()=>({stage:testGame.stageIndex,phase:testGame.phase,xp:testGame.practiceXP,used:testGame.lessonUsed,locked:!!document.pointerLockElement})).catch(()=>null));throw error;}
+  finally{await browser.close();}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

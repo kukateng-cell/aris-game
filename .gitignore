@@ -2,6 +2,10 @@
 __pycache__/
 *.py[cod]
 
+# Local run artifacts
+*.log
+node_modules/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

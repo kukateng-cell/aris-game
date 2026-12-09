@@ -60,6 +60,7 @@ def main():
             '`url("${marchwardFiles[terrains[this.stageIndex]]}")`',
         )
         js = js.replace('`assets/${unit.type}.webp`', "marchwardFiles[unit.type+'.webp']")
+        js = js.replace("`assets/${TYPES[type].art || type+'.webp'}`", "marchwardFiles[TYPES[type].art || type+'.webp']")
         if "assets/" in js or re.search(r"\b(?:fetch|importScripts|XMLHttpRequest)\s*\(", js):
             raise ValueError(f"Unbundled runtime reference in {name}")
         return "<script>\n" + js.replace("</script", "<\\/script") + "\n</script>"
