@@ -21,6 +21,10 @@ async function main(){
     assert(await p.locator('#home-screen').isVisible());assert(await p.locator('#battle-screen').isHidden());
     assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard']);assert.equal(await p.locator('[data-hero]:enabled').count(),1);
     assert.equal(await p.locator('[data-home-stage]:enabled').count(),1);await shot('home-fresh');
+    assert.equal(await p.locator('.route-stop:visible').count(),3);assert.match(await p.locator('#route-caption').innerText(),/下一站/);
+    await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'北境攻城战');
+    await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'林地与星阵');
+    await p.locator('#route-back').click();assert(await p.locator('[data-home-stage="6"]').isVisible());
     await p.setViewportSize({width:390,height:844});await shot('home-mobile');assert.equal(await p.evaluate(()=>document.getElementById('home-screen').scrollWidth<=innerWidth),true);await p.setViewportSize({width:1440,height:900});
     await enter();assert.equal(await p.locator('#roster [data-unit]').count(),1);
     assert(await p.locator('.skill-action').isHidden());assert(await p.locator('#aux-skills').isHidden());assert(await p.locator('.movement-status').isHidden());
@@ -49,15 +53,15 @@ async function main(){
     console.log('PASS: main menu, mobile layout, one initial swordsman, solo stages, actual basic attacks, campaign-gated right-click/Shift and independent hero training with saved selection');
     await enter();await p.evaluate(()=>testGame.finish('lost','test'));await p.locator('dialog[open]').waitFor();await home();assert(await p.locator('#home-screen').isVisible());
     await p.evaluate(()=>{const types=Object.keys(MarchGame.types);localStorage.setItem('marchward-progress',JSON.stringify({version:3,completed:[0,1,2,3,4,5,6,7,8],practiceXP:Object.fromEntries(types.map(t=>[t,120])),mobilityUnlockedTypes:types,trainedTypes:types}));});
-    await p.reload();assert.equal(await p.locator('[data-hero]:enabled').count(),5);assert.equal(await p.locator('#roster [data-unit]').count(),1);
+    await p.reload();assert.equal(await p.locator('[data-hero]:enabled').count(),7);assert.equal(await p.locator('#roster [data-unit]').count(),1);
     await p.waitForFunction(()=>Array.from(document.querySelectorAll('#home-heroes img')).every(img=>img.complete&&img.naturalWidth>0));
     await p.locator('[data-hero="knight"]').click();await enter();assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['knight']);await p.mouse.click(720,450);await shot('solo-mounted-knight');
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();
-    await p.locator('[data-hero="ranger"]').click();await p.locator('[data-home-stage="6"]').click();await enter();assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['ranger']);
+    await p.locator('[data-hero="ranger"]').click();await p.locator('#route-prev').click();await p.locator('[data-home-stage="6"]').click();await enter();assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['ranger']);
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();await shot('home-full-collection');
     console.log('PASS: defeat and mid-battle return, legacy unlock migration, five hero portraits, mounted rendering, ranger-only training');
     await p.locator('#home-sound').click();assert.equal(await p.locator('#home-sound').getAttribute('aria-pressed'),'false');await p.reload();assert.equal(await p.locator('#home-sound').getAttribute('aria-pressed'),'false');
-    await p.locator('[data-home-stage="6"]').click();await enter();await p.keyboard.press('j');await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>window.noiseStarts),0);
+    await p.locator('#route-prev').click();await p.locator('[data-home-stage="6"]').click();await enter();await p.keyboard.press('j');await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>window.noiseStarts),0);
     assert(await p.locator('.skill-action').isHidden());assert(await p.locator('#aux-skills').isHidden());
     assert.deepEqual(errors,[]);
   }catch(error){console.error('State:',await p.evaluate(()=>({stage:testGame.stageIndex,phase:testGame.phase,xp:testGame.practiceXP,used:testGame.lessonUsed,locked:!!document.pointerLockElement})).catch(()=>null));throw error;}

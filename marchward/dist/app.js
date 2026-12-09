@@ -11,7 +11,7 @@
     guard:{icon:"swords",line:"近战先锋 · 直线推进"},
     ranger:{icon:"bow",line:"远程射手 · 迂回行进"},
     mage:{icon:"spark",line:"奥术施法 · 驻足吟唱"},
-    knight:{icon:'flag',line:'骑马骑枪 · 速度与冲击'},spearman:{icon:'swords',line:'长枪突刺 · 距离控制'}
+    warden:{icon:'spark',line:'林地法杖 · 治疗步卒'},storm:{icon:'spark',line:'雷纹法杖 · 连锁电弧'},knight:{icon:'flag',line:'骑马骑枪 · 速度与冲击'},spearman:{icon:'swords',line:'长枪突刺 · 距离控制'}
   };
   const numerals = ["I","II","III",'IV','V'];
   const phases = {ready:"整备中",running:"行军中",command:"指挥中",won:"已攻克",lost:"已撤军"};
@@ -36,7 +36,7 @@
   const pilot=new FirstPerson(game);
   const dialog = $("dialog");
   function saveProgress(){
-    try{localStorage.setItem('marchward-progress',JSON.stringify({version:5,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
+    try{localStorage.setItem('marchward-progress',JSON.stringify({version:6,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
   }
   function unlockText(type){return game.unlockedTypes.includes(type)?'已解锁':'通关'+MarchGame.stages[MarchGame.unlocks[type]].name+'解锁';}
   let lastPhase = game.phase;
@@ -126,11 +126,11 @@
     const unit = game.units[game.selected];
     if (!unit.hp) { notify("角色已撤退，请重新挑战。"); return; }
     if (game.aim(unit.id,x,y)) {
-      notify(unit.name + "已收到转向指令",1250);
+      notify(game.world?"步卒已收到集结指令":"朝向已调整",1250);
       chime([392,494],.023);
       updateHUD();
     } else if (game.phase === "running") {
-      notify("下次指挥还有 " + Math.ceil(game.commandIn) + " 秒");
+      notify("请打开军令沙盘再下达指令");
     }
   }
   const field = new Battlefield($("map-scene"), {onSelect:select,onAim:aim});
@@ -163,7 +163,9 @@
     const limit = formatTime(game.stage.limit);
     keyed("time-value",time+limit,"<b>"+time+"</b> / "+limit);
     const inCommand = phase === "command";
-    text('window-label','单人战斗');
+    text('window-label',game.world?'步卒军令':'单人战斗');
+    $('troop-map').hidden=!game.world||phase!=='running';
+    $('lane-order').hidden=!game.world;text('lane-order','步卒 · '+['北滩','中桥','南滩'][game.line]+'　切换 F');
     text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
     const selected=game.units[game.selected];
     const timing=selected.skillDelay ? "延后 "+selected.skillDelay+" 秒" : "就绪即放";
@@ -174,7 +176,7 @@
     const [actionIcon,label] = buttons[mainMode];
     keyed("main-action",mainMode+game.stageIndex,elIcon(actionIcon)+"<span>"+(game.stage.training&&mainMode==='ready'?'开始训练':game.swarm && mainMode==="ready" ? "开始迎战" : game.duel && mainMode==="ready" ? "开始决斗" : label)+"</span>");
     keyed("speed",speed,elIcon("speed")+"<span>"+speed+"× 速度</span>");
-    text("roster-count",'单人出战');
+    text('roster-count',game.world?'英雄 1 · 步卒 '+game.troops.filter(u=>u.hp).length+'/3':'单人出战');
     for (const card of $("roster").querySelectorAll("[data-unit]")) {
       const unit = game.units[Number(card.dataset.unit)];
       const selected = game.selected === unit.id;
@@ -214,25 +216,26 @@
   }
   function guide() {
     const rows=[
-      ['squad','独自出征','在主界面选择一名已解锁角色与关卡。每场只有该角色上场，技能训练也只由该角色完成。新进度只有剑士，角色通关后逐步解锁。'],
+      ['squad','独自出征','在主界面选择一名已解锁角色与关卡。每场只有一位英雄。攻城另带三名普通步卒，F 切换北滩、中桥或南滩。按 M 打开沙盘，点击地面指定步卒集结点。每座碉堡被摧毁后削减四分之一城防，技能训练也只由该角色完成。新进度只有剑士，角色通关后逐步解锁。'],
       ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试学会右键技能；通关右键技能演练学会 Shift；位移演练需实际使用 Shift，完成后开放攻城与试炼。每名角色独立训练。'],
-      ['swords','战斗操作','左键普攻、右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后学习 R，完成位移演练并达到 120 经验后学习 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
+      ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后学习 R，完成位移演练并达到 120 经验后学习 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
-      ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城需从桥面过河并攻破城门，留意开门出击的守军。'],
+      ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城可经中央石桥、北滩或南滩过河，攻击城门或逐座击破外围碉堡，留意开门出击的守军。'],
       ['camp','返回主界面','结算时点击返回主界面，或按 Esc 后点击顶部主界面按钮。中途返回会结束本场战斗，已获得的经验与解锁会保存。']
     ];
     showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
   }
+  const inlineSkill=(type,slot)=>'<i class="skill-inline">'+skillIcon(type,slot)+'</i>';
   function codex(type=game.units[game.selected].type) {
     const t=MarchGame.types[type];
     const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解锁')+'</button>').join("");
-    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.learned(type,s.slot)?'已学会':s.slot==='primary'?'通关营地初试解锁':(s.slot==='secondary'?'完成右键演练':'完成位移演练')+'并累计 '+s.xp+' 经验解锁')+' · 冷却 '+s.cooldown+' 秒</p>').join('');
-    showDialog(title("FIELD BESTIARY","兵种图鉴")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 练习经验 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>Shift · '+t.mobility.name+'</strong><p>'+(game.mobilityLearned(type)?'已学会。':'通关该角色的右键技能演练解锁。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷却 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.learned(type,s.slot)?'已学会':s.slot==='primary'?'通关营地初试解锁':(s.slot==='secondary'?'完成右键演练':'完成位移演练')+'并累计 '+s.xp+' 经验解锁')+' · 冷却 '+s.cooldown+' 秒</p>').join('');
+    showDialog(title("FIELD BESTIARY","兵种图鉴")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 练习经验 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</strong><p>'+(game.mobilityLearned(type)?'已学会。':'通关该角色的右键技能演练解锁。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷却 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
   }
   function stagePicker(duelsOnly=false) {
     const options=stages.map((s,i)=>{
       const thumbnail=s.portrait ? s.portrait+".webp" : s.art;
-      const reward=i===0?' · 解锁游侠':i===1?' · 解锁法师':i===2?' · 解锁骑士':i===8?' · 解锁枪兵':'';
+      const reward=i===3?' · 招募森林游侠':i===4?' · 招募星辉法师':i===5?' · 解锁鸣雷使':i===1?' · 解锁守望者':i===2?' · 解锁骑士':i===8?' · 解锁枪兵':'';
       const allowed=game.canEnterStage(i),reason=i===7?'先学右键技能':i===8?'先完成右键演练':'先完成角色训练';
       return '<button class="stage-choice '+(i===game.stageIndex?"chosen":"")+'" data-stage="'+i+'" '+(allowed?'':'disabled title="'+reason+'"')+'><img class="stage-thumb '+(s.portrait?"duel-thumb":"")+'" src="assets/'+thumbnail+'" alt=""><span><strong>'+MarchGame.stages[i].name+'</strong><small>'+s.chapter+' · '+s.region+reward+'</small></span><span class="choice-status">'+(!allowed?reason:typeof best[i]==="number"?"最佳 "+formatTime(best[i]):(i===game.stageIndex?"当前战役":"待攻克"))+'</span></button>';
     });
@@ -273,24 +276,47 @@
     if(pilot.active() && !dialog.open)pilot.engage();else pilot.release();
     updateHUD();
   }
-  function renderHome(){
+  const chapters=['新兵训练营','北境攻城战','林地与星阵'];
+  const routeGoals=[
+    '领三名步卒走中央桥或南北浅滩。打破侧翼碉堡削弱城防。',
+    '越过雾松廊桥，避开守军箭雨。通关后招募苔林守望者。',
+    '攻破王冠堡垒的最后一道城门，解锁游骑骑士。',
+    '独自击败逐风猎手，招募森林游侠。随后选她进入专属训练。',
+    '击败星镜术士以招募星辉法师。',
+    '在林道独自迎战三波巡兵，击退全部九名敌人，招募鸣雷使。',
+    '用移动和左键普攻击退三名陪练。通关后学会右键技能。',
+    '至少使用一次右键技能，并击退巡兵。通关后学会 Shift 位移。',
+    '用一次 Shift 专属位移，再击退所有巡兵。通关后开放攻城。'
+  ];
+  let routePage;
+  function renderHome(resetRoute=true){
     const type=game.chosenType,t=MarchGame.types[type];
     $('home-portrait').src=MarchGame.artwork(type);$('home-portrait').alt=t.name;
     text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','练习经验 '+game.practiceXP[type]);
-    text('home-collection','已解锁 '+game.unlockedTypes.length+' / 5');
+    text('home-collection','已解锁 '+game.unlockedTypes.length+' / '+Object.keys(classes).length);
     $('home-heroes').innerHTML=Object.keys(classes).map(k=>'<button data-hero="'+k+'" aria-pressed="'+(type===k)+'" '+(game.unlockedTypes.includes(k)?'':'disabled')+' title="'+unlockText(k)+'"><img src="'+MarchGame.artwork(k)+'" alt=""><strong>'+MarchGame.types[k].name+'</strong><small>'+(game.unlockedTypes.includes(k)?(type===k?'已选择':'可出战'):unlockText(k))+'</small></button>').join('');
-    $('home-skills').innerHTML='<div><b>左键 · 普通攻击</b><span>已掌握</span></div><div><b>右键 · '+t.skill+'</b><span>'+(game.learned(type)?'已学会':'通关营地初试解锁')+'</span></div><div><b>Shift · '+t.mobility.name+'</b><span>'+(game.mobilityLearned(type)?'已学会':'通关右键技能演练解锁')+'</span></div>';
-    const headings={6:'序章 / 一步步学习',0:'战役 / 城池攻坚',3:'试炼 / 进阶挑战'};
-    $('home-stages').innerHTML=MarchGame.campaign.map((i,n)=>{
-      const allowed=game.canEnterStage(i),reason=i===7?'先学会右键技能':i===8?'先学会 Shift':'先完成该角色训练';
-      const done=i===6?game.learned(type):i===7?game.mobilityLearned(type):i===8?game.trainingComplete(type):game.completedStages.includes(i);
-      const detail=i===6?'仅用普攻与走位 · 通关学会右键':i===7?'实战使用右键 · 通关学会 Shift':i===8?'实战使用 Shift · 通关开放出征':i===0?'攻破灰石城门 · 解锁游侠':i===1?'突入雾松要塞 · 解锁法师':i===2?'挑战王冠堡垒 · 解锁骑士':MarchGame.stages[i].description;
-      return (headings[i]?'<h3>'+headings[i]+'</h3>':'')+'<button class="home-stage" data-home-stage="'+i+'" aria-pressed="'+(homeStage===i)+'" '+(allowed?'':'disabled')+'><span class="home-stage-number">'+String(n+1).padStart(2,'0')+'</span><span><strong>'+MarchGame.stages[i].name+'</strong><small>'+detail+'</small></span><em>'+(allowed?(done?'已完成':'可挑战'):reason)+'</em></button>';
-    }).join('');
+    $('home-skills').innerHTML='<div><b>'+inlineSkill(type,'basic')+'左键 · 普通攻击</b><span>已掌握</span></div><div><b>'+inlineSkill(type,'primary')+'右键 · '+t.skill+'</b><span>'+(game.learned(type)?'已学会':'通关营地初试解锁')+'</span></div><div><b>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</b><span>'+(game.mobilityLearned(type)?'已学会':'通关右键技能演练解锁')+'</span></div>';
+    const order=MarchGame.campaign,done=i=>i===6?game.learned(type):i===7?game.mobilityLearned(type):i===8?game.trainingComplete(type):game.completedStages.includes(i);
+    const next=order.find(i=>!done(i)),num=i=>String(order.indexOf(i)+1).padStart(2,'0');
+    if(resetRoute)routePage=Math.floor(order.indexOf(homeStage)/3);
+    const current=order.indexOf(homeStage),count=order.filter(done).length;
+    text('route-progress',count+' / '+order.length+' 站已完成');
+    text('route-caption',(next==null?'全程完成 · 自由重玩':homeStage===next?'◆ 下一站':done(homeStage)?'✓ 重温战役':'自选挑战')+'　／　第 '+num(homeStage)+' 站');
     text('home-stage-name',MarchGame.stages[homeStage].name);
-    text('home-stage-detail',t.name+'独自出战 · '+(homeStage===6?'从普通攻击开始练习':homeStage===7?'在本关练习你的右键技能':homeStage===8?'在本关练习你的专属位移':'已完成技能训练，准备迎战'));
+    text('home-stage-detail',type==='ranger'&&homeStage>=6?['游侠进化一 · 在远处用单箭击退陪练，学会穿云连射。','游侠进化二 · 用右键连射追踪游射陪练，通关学会翻滚。','游侠进化三 · 用 Shift 翻滚避箭，击退弓手完成训练。'][homeStage-6]:routeGoals[homeStage]);
     $('home-enter').disabled=!game.canEnterStage(homeStage);
-    text('home-enter','进入'+(homeStage>=6?'训练':'战役')+' →');
+    text('home-enter',done(homeStage)?'重玩此关 →':current===0?'开始训练 →':'进入此关 →');
+    text('route-chapter','第 '+['一','二','三'][routePage]+' 章 · '+(routePage+1)+' / 3');text('route-name',chapters[routePage]);
+    $('route-prev').disabled=routePage===0;$('route-next').disabled=routePage===2;
+    $('route-back').hidden=homeStage===(next??0)&&routePage===Math.floor(order.indexOf(homeStage)/3);
+    const sigils=['swords','spark','compass','castle','castle','castle','bow','spark','flag'];
+    $('home-stages').dataset.page=routePage;
+    $('home-stages').innerHTML='<svg class="route-trail" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 67 Q9 66 17 55 C27 33 38 65 50 39 S71 28 83 53 Q94 65 100 41"/></svg>'+order.map((i,n)=>{
+      const allowed=game.canEnterStage(i),label=done(i)?'已完成':i===next?'下一站':allowed?'可挑战':'未解锁';
+      const locked=i===7?'先通关营地初试':i===8?'先通关右键技能演练':'先完成该角色的三场训练';
+      return '<button class="route-stop stop-'+n%3+'" data-home-stage="'+i+'" data-state="'+(done(i)?'done':i===next?'next':'later')+'" aria-pressed="'+(homeStage===i)+'" title="'+(allowed?routeGoals[i]:locked)+'" aria-label="第 '+num(i)+' 站，'+MarchGame.stages[i].name+'，'+(allowed?label:locked)+'" '+(Math.floor(n/3)!==routePage?'hidden ':'')+(allowed?'':'disabled')+'><i>'+icon(sigils[n])+'</i><b>'+num(i)+' · '+MarchGame.stages[i].name+'</b><small>'+(done(i)?'✓ ':i===next?'◆ ':'')+label+'</small></button>';
+    }).join('');
+
   }
   function showHome(){
     pilot.release();if(dialog.open)dialog.close();saveProgress();
@@ -305,6 +331,10 @@
   }
   $('home-heroes').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b||b.disabled)return;if(game.setType(0,b.dataset.hero)){homeStage=game.recommendedFor();saveProgress();renderHome();}});
   $('home-stages').addEventListener('click',e=>{const b=e.target.closest('[data-home-stage]');if(!b||b.disabled)return;homeStage=Number(b.dataset.homeStage);renderHome();});
+  for(const [id,delta] of [['route-prev',-1],['route-next',1]])$(id).onclick=()=>{routePage=Math.max(0,Math.min(2,routePage+delta));renderHome(false);};
+  $('route-back').onclick=()=>{homeStage=game.recommendedFor();renderHome();};
+  $('troop-map').onclick=()=>{if(game.world&&game.phase==='running'){game.paused=false;game.phase='command';game.commandLeft=Infinity;pilot.release();updateHUD();}};
+  $('lane-order').onclick=()=>{game.orderLane((game.line+1)%3);updateHUD();};
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
   $('home-guide').onclick=guide;$('home-codex').onclick=()=>codex();
   function unitSettings(id){codex(game.units[id].type);}
@@ -377,7 +407,7 @@
       if(learned.length){notify('学会新技能：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
     }
     if(game.phase!==lastPhase) {
-      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"指挥时机 · 选中部队，点击城门转向",3100);}
+      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"点击沙盘指定步卒的集结点，再点击完成指挥",3100);}
       lastPhase=game.phase; updateHUD();
     }
     if((game.phase==="won" || game.phase==="lost") && !lastResult){

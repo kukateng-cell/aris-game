@@ -39,7 +39,8 @@ class FirstPerson {
     window.addEventListener('keydown',e=>{
       if(e.code==='Escape' && this.active() && !document.querySelector('dialog[open]')){this.suspended=this.requiresLock;this.release();this.syncInputState();return;}
       if(blocked() || e.target.closest('input,select,textarea'))return;
-      if(e.code==='KeyF' && !e.repeat){if(game.units.length>1)game.follow=!game.follow;e.preventDefault();return;}
+      if(e.code==='KeyM' && !e.repeat && game.world){game.phase='command';game.commandLeft=Infinity;this.release();e.preventDefault();return;}
+      if(e.code==='KeyF' && !e.repeat){if(game.world)game.orderLane((game.line+1)%3);e.preventDefault();return;}
       if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)game.tapSkill=true;return;}
       if(e.code==='KeyR'||e.code==='KeyT'){e.preventDefault();if(!e.repeat)game.tapAux=e.code==='KeyR'?'secondary':'ultimate';return;}
       if(['ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();if(!e.repeat)game.tapEvade='ability';return;}
@@ -78,8 +79,8 @@ class FirstPerson {
     this.canvas.onpointerup=this.canvas.onpointercancel=()=>{pointer=null;};
     document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse' && e.button===0){this.mouseAttack=false;sync();}});
     this.canvas.oncontextmenu=e=>{if(this.active())e.preventDefault();};
-    for(const b of document.querySelectorAll('#pilot-pad button,#aux-skills button')){
-      b.onpointerdown=e=>{e.preventDefault();if(!this.active() || document.querySelector('dialog[open]'))return;if(e.pointerType!=='mouse'){this.requiresLock=false;this.suspended=false;}this.syncInputState();if(blocked())return;b.setPointerCapture(e.pointerId);const key=b.dataset.key;if(key==='KeyE')game.tapSkill=true;else if(key==='KeyR'||key==='KeyT')game.tapAux=key==='KeyR'?'secondary':'ultimate';else if(key==='ShiftLeft')game.tapEvade='ability';else this.keys.add(key);sync();};
+    for(const b of document.querySelectorAll('#pilot-pad button,#combat-hud [data-key]')){
+      b.onpointerdown=e=>{e.preventDefault();if(!this.active() || document.querySelector('dialog[open]'))return;if(e.pointerType!=='mouse'){this.requiresLock=false;this.suspended=false;}this.syncInputState();if(blocked())return;b.setPointerCapture(e.pointerId);const key=b.dataset.key;if(key==='KeyJ'){game.tapAttack=true;this.keys.add(key);}else if(key==='KeyE')game.tapSkill=true;else if(key==='KeyR'||key==='KeyT')game.tapAux=key==='KeyR'?'secondary':'ultimate';else if(key==='ShiftLeft')game.tapEvade='ability';else this.keys.add(key);sync();};
       b.onlostpointercapture=()=>{this.keys.delete(b.dataset.key);sync();};
     }
     this.trees=[];
@@ -133,8 +134,8 @@ class FirstPerson {
     document.getElementById('pilot-pad').hidden=!active;
     document.getElementById('combat-hud').hidden=!active;
     document.getElementById('pilot-help').textContent=active?
-      (document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):''):
-      g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 河流只能从桥上通过'):'战斗已暂停 · 可返回主界面';
+      (document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · F 切换步卒路线 · M 点图集结':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):''):
+      g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 可从中央石桥或南北浅滩过河'):'战斗已暂停 · 可返回主界面';
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
     if(!w || !h)return true;
@@ -144,36 +145,31 @@ class FirstPerson {
     if(evade?.kind==='roll'){ctx.translate(w/2,h/2);ctx.rotate(Math.sin(progress*Math.PI)*.09);ctx.translate(-w/2,-h/2);}
     const yaw=g.yaw+(this.lookBack?Math.PI:0),f=w*.49,H=h*.46-g.pitch*h*.55;
     g.aimDistance=Math.min(21,1.7/Math.max(.025,(h/2-H)/f));
-    const type=MarchGame.types[hero.type],basicNames={guard:'挥剑',ranger:'射箭',mage:'星芒法弹',knight:'骑枪刺击',spearman:'长枪刺击'};
+    const type=MarchGame.types[hero.type],basicNames={guard:'挥剑',ranger:'射箭',mage:'星芒法弹',knight:'骑枪刺击',spearman:'长枪刺击',warden:'藤刺',storm:'电芒'};
     const ability=type.mobility;
     const lessons=MarchGame.skillbook[hero.type],xp=g.practiceXP[hero.type],nextLesson=lessons.find(s=>!g.learned(hero.type,s.slot));
     document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成营地初试后学会右键技能':nextLesson?'经验 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'经验 '+xp+' · 三招已学会';
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
-    const mobilityKnown=g.canUse(hero.type,'mobility'),primary=g.canUse(hero.type,'primary');
-    document.querySelector('.skill-action').hidden=!primary;
-    document.querySelector('.movement-status').hidden=!mobilityKnown;
-    document.querySelector('#pilot-pad [data-key="KeyE"]').hidden=!primary;
-    document.getElementById('mobility-button').hidden=!mobilityKnown;
-    for(const [slot,key] of [['secondary','KeyR'],['ultimate','KeyT']])
-      document.querySelector('#aux-skills [data-key="'+key+'"]').hidden=!g.canUse(hero.type,slot);
-    document.getElementById('aux-skills').hidden=!g.canUse(hero.type,'secondary')&&!g.canUse(hero.type,'ultimate');
-    if(g.stageIndex===6)document.getElementById('practice-label').textContent='营地初试 · 本关只练移动与左键普攻';
-    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右键演练 · 用一次右键技能，再击退全部敌人';
-    document.getElementById('mobility-label').textContent='Shift · '+ability.name+(mobilityKnown?'':' · 未学会');
-    document.getElementById('mobility-button').textContent=ability.short;
-    document.getElementById('basic-label').textContent=basicNames[hero.type];
-    const pose=this.attackPose(hero);
-    document.getElementById('basic-ready').textContent=pose.active?(pose.phase==='windup'?hero.type==='ranger'?'拉弦中':'起手':pose.phase==='strike'?'出手':'收势'):hero.nextAttack>0?'间隔 '+hero.nextAttack.toFixed(1)+'s':'就绪 · 按住连击';
-    document.getElementById('skill-label').textContent=type.skill;
-    document.getElementById('skill-ready').textContent=!g.learned(hero.type)?'通关营地初试解锁':hero.nextSkill>0?'冷却 '+hero.nextSkill.toFixed(1)+'s':'就绪';
-    document.getElementById('skill-fill').style.width=(g.learned(hero.type)?1-hero.nextSkill/type.cooldown:Math.min(1,xp/30))*100+'%';
-    for(const s of lessons.slice(1)){
-      document.getElementById(s.slot+'-name').textContent=s.name;
-      const buff=s.slot==='ultimate'?(hero.focusUntil>g.elapsed?'专注中':hero.shieldUntil>g.elapsed&&hero.shield?'护盾 '+hero.shield:''):'';
-      document.getElementById(s.slot+'-state').textContent=!g.learned(hero.type,s.slot)?s.xp+' 经验解锁':buff||(hero.auxCooldowns[s.slot]>0?'冷却 '+hero.auxCooldowns[s.slot].toFixed(1)+'s':'就绪');
+    if(g.stageIndex===6)document.getElementById('practice-label').textContent='营地初试 · 鼠标左键普攻';
+    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右键演练 · 鼠标右键施放技能';
+    if(!this.tiles)this.tiles=Array.from(document.querySelectorAll('#combat-hud [data-slot]'));
+    const names={basic:basicNames[hero.type],primary:type.skill,mobility:ability.name,secondary:lessons[1].name,ultimate:lessons[2].name};
+    const cds={basic:hero.nextAttack,primary:hero.nextSkill,mobility:hero.evadeCooldown,...hero.auxCooldowns};
+    const keys={basic:'鼠标左键 · LMB',primary:'鼠标右键 · RMB',mobility:'Shift',secondary:'R',ultimate:'T'};
+    for(const tile of this.tiles){
+      const slot=tile.dataset.slot;
+      tile.hidden=slot!=='basic'&&!g.canUse(hero.type,slot);
+      if(tile.hidden)continue;
+      if(tile.dataset.hero!==hero.type){
+        tile.dataset.hero=hero.type;tile.querySelector('.ability-art').innerHTML=skillIcon(hero.type,slot);
+        tile.title=names[slot]+'（'+keys[slot]+'）';tile.setAttribute('aria-label',tile.title);
+      }
+      const cd=cds[slot],low=slot==='mobility'&&hero.stamina<ability.cost;
+      const timer=cd>.04?(cd>=1?Math.ceil(cd):cd.toFixed(1))+'s':low?'不足':slot==='ultimate'&&(hero.focusUntil>g.elapsed||hero.shieldUntil>g.elapsed&&hero.shield>0)?'生效':'';
+      const overlay=tile.querySelector('.ability-timer');if(overlay.textContent!==timer)overlay.textContent=timer;
+      tile.classList.toggle('recovering',cd>.04||low);
     }
-    document.getElementById('stamina-fill').style.width=hero.stamina+'%';
-    document.getElementById('evade-ready').textContent=!mobilityKnown?'完成右键演练解锁':g.elapsed-(hero.mobilityBlockedAt??-10)<.8?'前方受阻':evade?ability.short+'中':hero.evadeCooldown>0?'冷却 '+hero.evadeCooldown.toFixed(1)+'s':hero.stamina<ability.cost?ability.resource+'不足':ability.resource+' '+Math.round(hero.stamina);
+    document.getElementById('aux-skills').hidden=!g.canUse(hero.type,'secondary')&&!g.canUse(hero.type,'ultimate');
     this.w=w;this.h=h;this.f=f;this.yaw=yaw;
     const moving=Math.hypot(g.input.forward||0,g.input.side||0)>0;
     const low=evade && evade.kind!=='blink'?Math.sin(Math.min(1,progress*4)*Math.PI/2)*(evade.kind==='slide'?.9:.55)*Math.min(1,(1-progress)*5):0;
@@ -206,7 +202,7 @@ class FirstPerson {
     if(g.world)this.landscape(g.world);else this.arena();
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
-    const dangers=[...g.warnings];
+    const dangers=[...g.warnings,...g.bastions.flatMap(b=>b.hp&&b.shot?[b.shot]:[])];
     if(g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
@@ -220,6 +216,13 @@ class FirstPerson {
     this.landmarks();
     const decorations=[...this.trees,...this.rocks].filter(o=>!g.world || (!g.world.water(o.x,o.y) && Math.abs(o.y-55)>5));
     const actors=g.units.filter(u=>u!==hero && u.hp).map(u=>({...u,ally:true,kind:u.type}));
+    actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
+    if(g.world){
+      for(const y of [23,82]){const x=g.world.riverX(y);for(let i=-4;i<=4;i++){const yy=y+Math.sin(i*3)*.6;this.poly([[x+i-.5,yy-2,.08],[x+i+.48,yy-2.5,.08],[x+i+.51,yy+2,.08],[x+i-.42,yy+2.4,.08]],i%2?'#b9aa82':'#a89e7c');} }
+      for(const b of g.bastions){this.cuboid(b.x-1,b.y-1.6,0,2,3.2,b.hp?2.3:.35,'#918a70');if(b.hp){for(const dx of [-1,.5])for(const dy of [-1.6,.7])this.cuboid(b.x+dx,b.y+dy,2.3,.5,.9,.55,'#9b947d');const q=this.project([b.x,b.y,3.2]);if(q.z>1&&q.z<42)this.queue.push({z:q.z-.1,draw:()=>{ctx.fillStyle='#26362bcc';ctx.fillRect(q.x-27,q.y-14,54,17);ctx.fillStyle='#f6dea5';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('碉堡 '+Math.ceil(100*b.hp/b.maxHp)+'%',q.x,q.y-2);}});}
+        if(b.shot){const t=1-b.shot.left/1.5,q=this.project([b.x+(b.shot.x-b.x)*t,b.y+(b.shot.y-b.y)*t,2.5*(1-t)+Math.sin(t*Math.PI)*4]);if(q.z>.4)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#615849';ctx.beginPath();ctx.arc(q.x,q.y,Math.min(60,this.f/q.z*.22),0,Math.PI*2);ctx.fill();}});}
+      }
+    }
     actors.push(...g.mobs.filter(m=>m.hp).map(m=>({...m,kind:m.bow?'ranger':'guard'})));
     if(g.duel)actors.push({...g.target,kind:g.stage.portrait==='hunter'?'ranger':'mage'});
     else if(g.world)this.fortress(g.castle,g.stageIndex);
@@ -232,7 +235,7 @@ class FirstPerson {
     this.effects(ctx);this.weapon(ctx,hero,w,h);this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
     if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
-      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('箭雨锁定此处 · 立即离开红圈',w/2,h*.23+23);
+      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻击预警 · 立即离开红圈',w/2,h*.23+23);
     }
     const hurt=Math.max(0,1-(g.elapsed-g.lastHurt)/.5);
     const blink=Math.max(0,1-(g.elapsed-(hero.blinkAt??-10))/.35);
@@ -542,7 +545,7 @@ class FirstPerson {
     ctx.restore();if(p.z>40 && !ally)return;
     const width=Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(ally?['I','II','III','IV','V'][o.id]+' '+o.name:o.state||'敌军',p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    ctx.fillText(o.footman?'友军 · 步卒':ally?['I','II','III','IV','V'][o.id]+' '+o.name:o.state||'敌军',p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -708,7 +711,7 @@ class FirstPerson {
       ctx.strokeStyle=hero.chargeLeft>0?'#ffe49a':'#f7f0c9';ctx.lineWidth=hero.chargeLeft>0?5:2;ctx.beginPath();ctx.moveTo(0,-278);ctx.lineTo(0,-54);ctx.stroke();
       ctx.fillStyle='#bea36b';ctx.fillRect(-42,-51,84,10);ctx.fillStyle='#6b513b';ctx.fillRect(-9,-41,20,82);
     }else {
-      ctx.fillStyle='#79583d';ctx.fillRect(-7,-245,14,310);ctx.strokeStyle='#cfb77a';ctx.lineWidth=5;ctx.strokeRect(-10,-254,20,36);ctx.fillStyle=hero.meteor?'#fff2b1':hit?'#e5d8fa':'#c5b2dc';
+      ctx.fillStyle='#79583d';ctx.fillRect(-7,-245,14,310);ctx.strokeStyle=hero.type==='storm'?'#86d8fa':hero.type==='warden'?'#93cd86':'#cfb77a';ctx.lineWidth=5;ctx.strokeRect(-10,-254,20,36);ctx.fillStyle=hero.meteor?'#fff2b1':hit?'#e5d8fa':hero.type==='storm'?'#9de1fc':hero.type==='warden'?'#aed794':'#c5b2dc';
       ctx.beginPath();ctx.moveTo(0,-310);ctx.lineTo(23,-277);ctx.lineTo(0,-243);ctx.lineTo(-23,-277);ctx.closePath();ctx.fill();
     }
     this.hand(ctx,0,4);ctx.restore();ctx.restore();
@@ -745,7 +748,8 @@ class FirstPerson {
       ctx.strokeStyle='#77aaa4';ctx.lineWidth=7;ctx.beginPath();this.g.world.river.forEach(([yy,xx],i)=>{const p=map({x:xx,y:yy});i?ctx.lineTo(...p):ctx.moveTo(...p);});ctx.stroke();
       ctx.strokeStyle='#d3bd8a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...map({x:46.5,y:55}));ctx.lineTo(...map({x:59.5,y:55}));ctx.stroke();
     }
-    for(const u of this.g.units.filter(u=>u.hp)){
+    if(this.g.world)for(const yy of [23,82]){const xx=this.g.world.riverX(yy);ctx.strokeStyle='#bbad83';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...map({x:xx-4,y:yy}));ctx.lineTo(...map({x:xx+4,y:yy}));ctx.stroke();}
+    for(const u of [...this.g.units,...this.g.troops].filter(u=>u.hp)){
       const p=map(u);ctx.fillStyle=u===hero?'#f2db95':'#a8dca1';ctx.beginPath();ctx.arc(...p,u===hero?3.5:2.8,0,Math.PI*2);ctx.fill();
       if(u===hero){ctx.strokeStyle='#eed496';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(p[0]+Math.cos(this.yaw)*12,p[1]+Math.sin(this.yaw)*12);ctx.stroke();}
     }

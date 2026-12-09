@@ -66,8 +66,10 @@
     {x: 26, y: 54, heading: 0.14},
     {x: 27, y: 62, heading: -0.17},{x:20,y:70,heading:-.1},{x:25,y:77,heading:-.2}
   ];
-  const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman'];
-  const UNLOCKS={guard:null,ranger:0,mage:1,knight:2,spearman:8};
+  TYPES.warden={...TYPES.mage,name:'苔林守望者',art:'warden.svg',role:'支援',skill:'春潮',skillDescription:'为自己与附近的步卒恢复 42 生命，并获得短时护盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
+  TYPES.storm={...TYPES.mage,name:'鸣雷使',art:'storm.svg',role:'雷术',skill:'连锁雷鸣',skillDescription:'击中前方目标，电弧再跳向附近两个敌人。',damage:22,range:15,cooldown:9,color:'#689fab'};
+  const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
+  const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
   const SKILLS={
     guard:[{slot:'primary',key:'右键',name:'破阵冲锋',xp:30,cooldown:9,description:TYPES.guard.skillDescription},
@@ -86,6 +88,7 @@
   SKILLS.spearman=[{slot:'primary',key:'右键',name:'疾风突刺',xp:30,cooldown:9,description:TYPES.spearman.skillDescription},
     {slot:'secondary',key:'R',name:'横扫枪阵',xp:70,cooldown:12,description:'横扫较大范围内的敌人。'},
     {slot:'ultimate',key:'T',name:'列阵护佑',xp:120,cooldown:18,description:'获得 40 点护盾，持续 7 秒。'}];
+  for(const k of ['warden','storm'])SKILLS[k]=SKILLS.mage.map(s=>s.slot==='primary'?{...s,name:TYPES[k].skill,cooldown:TYPES[k].cooldown,description:TYPES[k].skillDescription}:{...s});
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / ASPECT);
   const unitAction = (unit, action, status) => Object.assign(unit, {action, status});
@@ -105,7 +108,7 @@
     walkable(x,y) {
       const b=this.bridge;
       return x>=2 && x<=97 && y>=4 && y<=96 &&
-        (!this.water(x,y) || (x>=b.left && x<=b.right && Math.abs(y-b.y)<b.halfWidth-.4));
+        (!this.water(x,y) || [23,82].some(f=>Math.abs(y-f)<3.5) || (x>=b.left && x<=b.right && Math.abs(y-b.y)<b.halfWidth-.4));
     }
   };
 
@@ -203,6 +206,9 @@
       }
       this.swarm = Boolean(this.stage.swarm);
       this.world=this.duel || this.swarm ? null : WORLD;
+      this.line=1;this.soldierGoal=null;
+      this.troops=this.world?Array.from({length:3},(_,i)=>({id:-4-i,name:'步卒',type:'guard',x:20-i,y:52+i*4,hp:85,maxHp:85,nextAttack:0,action:'march'})):[];
+      this.bastions=this.world?[[71,24],[72,72],[91,62],[91,29]].map(([x,y],i)=>({id:300+i,x,y,hp:110,maxHp:110,post:true,next:4+i,shot:null})):[];
       this.fortification=this.world?MarchGame.fortress(this.castle):null;
       this.mobs=[];this.garrisonWaves=0;this.garrisonIn=4.5;this.gateOpenLeft=0;this.mobId=100;
       this.warnings=[]; this.follow=false; this.pitch=0; this.lastHurt=-10;
@@ -230,6 +236,14 @@
           windupTime:training?this.stage.windup:undefined,flank:training?this.stageIndex===6?0:.5:undefined,
           action:'march',state:training?'陪练接近':'接近中',dodgeIn:training&&this.stageIndex!==8?999:1.8+i*.7,dodgeLeft:0};
       });
+      if(training && hero.type==='ranger'){
+        // Archer evolution trains range first, then tracking, then evasive movement.
+        this.mobs.forEach((m,i)=>{
+          const a=this.yaw+(i-(this.mobs.length-1)/2)*.48,d=this.stageIndex===6?11:this.stageIndex===7?13:10;
+          m.x=clamp(hero.x+Math.cos(a)*d,5,94);m.y=clamp(hero.y+Math.sin(a)*d*ASPECT,5,95);
+          if(this.stageIndex!==6){m.bow=true;m.flank=1;m.state='游射陪练';}
+        });
+      }
       this.target=this.mobs[0];
     }
 
@@ -240,11 +254,11 @@
       const gate=this.fortification.gate;
       // Hold a closing gate while a body is in its doorway.
       if(wasOpen && this.gateOpenLeft===0 && [...this.units,...this.mobs].some(u=>u.hp && Math.abs(u.x-gate.x)<.85 && u.y>gate.y-.7 && u.y<gate.y+gate.d+.7))this.gateOpenLeft=.2;
-      const engaged=this.units.some(u=>u.hp && distance(u,this.castle)<34);
-      if(!engaged || this.garrisonWaves>=2+this.stageIndex)return;
+      const engaged=[...this.units,...this.troops].some(u=>u.hp && distance(u,this.castle)<34);
+      if(!engaged || this.garrisonWaves>=6+this.stageIndex)return;
       this.garrisonIn=Math.max(0,this.garrisonIn-dt);
       if(this.garrisonIn || this.mobs.filter(m=>m.hp).length>=5)return;
-      this.garrisonWaves++;this.garrisonIn=18-this.stageIndex*2;this.gateOpenLeft=3.5;
+      this.garrisonWaves++;this.garrisonIn=11-this.stageIndex;this.gateOpenLeft=3.5;
       const count=this.stageIndex===2?3:2;
       for(let i=0;i<count;i++) {
         const bow=i===count-1,hp=bow?48+this.stageIndex*8:68+this.stageIndex*10;
@@ -265,7 +279,7 @@
           if(mob.x<this.fortification.gate.x-.9)mob.exiting=false;
           continue;
         }
-        const victim=this.units.filter(u=>u.hp).sort((a,b)=>distance(mob,a)-distance(mob,b))[0];
+        const victim=[...this.units,...this.troops].filter(u=>u.hp).sort((a,b)=>distance(mob,a)-distance(mob,b))[0];
         const gap=distance(mob,victim);
         const range=mob.bow?11:3.2;
         mob.heading=Math.atan2((victim.y-mob.y)/ASPECT,victim.x-mob.x);
@@ -275,7 +289,7 @@
           mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';
           if(mob.windup.left<=0) {
             const spot=mob.aimSpot;mob.swing=this.elapsed;
-            for(const u of this.units)if(u.hp && distance(u,spot)<2.4)
+            for(const u of [...this.units,...this.troops])if(u.hp && distance(u,spot)<2.4)
               this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
             mob.windup=null;mob.aimSpot=null;mob.cooldown=mob.bow?2.4:1.65;
             mob.action='attack';mob.state='攻击后收势';
@@ -337,6 +351,7 @@
 
     aim(id, x, y) {
       if (!this.canOrder(id) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+      if(this.world){this.soldierGoal={x:clamp(x,3,96),y:clamp(y,5,95)};this.line=[23,55,82].reduce((best,v,i,a)=>Math.abs(v-y)<Math.abs(a[best]-y)?i:best,1);return true;}
       const unit = this.units[id];
       const tx = clamp(x, 0, 100);
       const ty = clamp(y, 0, 100);
@@ -420,7 +435,7 @@
         }
         if (!this.swarm && this.target.hp > 0) {
           if (this.duel) this.rivalAttack(step);
-          else this.defend(step);
+          else {this.defend(step);this.advanceSiege(step);}
         }
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
@@ -556,7 +571,7 @@
         Math.cos(Math.atan2((m.y-u.y)/ASPECT,m.x-u.x)-this.yaw)>cosine && this.lineOfSight(u,m)).sort((a,b)=>distance(u,a)-distance(u,b));
     }
 
-    enemies(){return this.swarm?this.mobs:this.world?[...this.mobs,this.castle]:[this.target];}
+    enemies(){return this.swarm?this.mobs:this.world?[...this.mobs,...this.bastions,this.castle]:[this.target];}
 
     unitTarget(unit) {
       if(!this.world)return this.target;
@@ -577,7 +592,12 @@
       if(!this.canUse(u.type,'primary'))return false;
       const t=TYPES[u.type];u.nextSkill=t.cooldown;u.skillSwing=this.elapsed;
       this.lessonUsed.primary=true;
-      if(u.type==='guard'||u.type==='knight') {
+      if(u.type==='warden'){
+        for(const a of [u,...this.troops])if(a.hp&&distance(a,u)<14)a.hp=Math.min(a.maxHp,a.hp+42);
+        u.shield=Math.max(u.shield||0,18);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
+      }else if(u.type==='storm'){
+        const first=this.frontEnemies(u,18,.85)[0];if(first){const chain=this.enemies().filter(e=>e!==first&&e.hp&&distance(e,first)<7&&this.lineOfSight(first,e)).slice(0,2);[first,...chain].forEach((e,i)=>this.skillHit(u,e,54-i*12));}this.emit('cast',t.skill,u,first||u);
+      }else if(u.type==='guard'||u.type==='knight') {
         u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
       }else if(u.type==='ranger') {
@@ -604,7 +624,7 @@
         const targets=u.type==='ranger'?this.frontEnemies(u,TYPES[u.type].range+2,.65):
           this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
         for(const enemy of targets){
-          if(u.type==='mage')enemy.slowUntil=this.elapsed+4;
+          if(['mage','warden','storm'].includes(u.type))enemy.slowUntil=this.elapsed+4;
           this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:u.type==='ranger'?32:24);
         }
       }
@@ -734,6 +754,8 @@
     hitTarget(kind, unit, amount, text, target=this.target) {
       const dealt = Math.min(target.hp, amount);
       target.hp -= dealt;
+      if(target.post&&dealt&&!target.hp){this.castle.hp=Math.max(0,this.castle.hp-Math.ceil(this.castle.maxHp*.25));this.emit('breach','碉堡失守，城防下降',unit,target);}
+
       if(kind==='attack')unit.swing=this.elapsed;
       if(dealt)target.hurtAt=this.elapsed;
       if(dealt && unit.id===this.captain)unit.lastHit=this.elapsed;
@@ -742,7 +764,7 @@
         target.practiceAwarded=true;this.awardPractice(target===this.target && this.duel?30:10);
       }
       const event=this.emit(kind,text,unit,target,dealt);
-      if(dealt>0){event.impact=target===this.castle?'stone':unit.type==='mage'?'arcane':target.bow?'leather':'metal';event.defeated=!target.hp;}
+      if(dealt>0){event.impact=target===this.castle||target.post?'stone':unit.type==='mage'?'arcane':target.bow?'leather':'metal';event.defeated=!target.hp;}
     }
 
     moveRival(dt) {
@@ -808,6 +830,25 @@
       this.target.volleyIn = this.stage.volleyInterval;
     }
 
+    orderLane(lane){if(!this.world)return;this.line=lane;this.soldierGoal=null;}
+    advanceSiege(dt){
+      const laneY=[23,55,82][this.line],bank=this.world.riverX(laneY);
+      for(const u of this.troops){if(!u.hp)continue;
+        u.nextAttack=Math.max(0,u.nextAttack-dt);
+        const post=this.bastions[this.line===0?0:1],dest=this.soldierGoal||(this.line!==1&&post.hp?post:this.castle);
+        const foe=this.enemies().filter(e=>e.hp&&distance(e,u)<3.9&&this.lineOfSight(u,e)).sort((a,b)=>distance(a,u)-distance(b,u))[0];
+        if(foe){if(!u.nextAttack){this.hitTarget('attack',u,9,'步卒攻击',foe);u.nextAttack=1.7;}continue;}
+        let goal=dest;
+        if(dest.x>bank+3&&u.x<bank+5)goal=Math.abs(u.y-laneY)>1.3&&u.x<bank-2?{x:bank-5,y:laneY}:{x:bank+6,y:laneY};
+        if(!this.soldierGoal||goal!==dest)goal={x:goal.x,y:goal.y+(u.id+5)*1.6};
+        const d=distance(u,goal);if(d>.8){const f=Math.min(1,dt*3/d);this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);}
+      }
+      for(const b of this.bastions){if(!b.hp)continue;
+        if(b.shot){b.shot.left-=dt;if(b.shot.left<=0){for(const u of [...this.units,...this.troops])if(u.hp&&distance(u,b.shot)<3)this.hurtUnit(u,20,b,'碉堡落石');b.shot=null;}continue;}
+        b.next-=dt;const u=[...this.units,...this.troops].find(u=>u.hp&&distance(u,b)<13);
+        if(u&&b.next<=0){b.next=7;b.shot={x:u.x,y:u.y,radius:3,left:1.5};}
+      }
+    }
     route(unit,goal) {
       if(!this.world)return goal;
       const w=this.world,b=w.bridge,side=unit.x<w.riverX(unit.y)?-1:1;
@@ -835,7 +876,7 @@
     solidParts() {
       if(!this.fortification)return [];
       const f=this.fortification;
-      return [...f.walls,...f.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2})),...(this.gateOpenLeft>0 || !this.castle.hp?[]:[f.gate])];
+      return [...this.bastions.filter(b=>b.hp).map(b=>({x:b.x-1,y:b.y-1.6,w:2,d:3.2})),...f.walls,...f.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2})),...(this.gateOpenLeft>0 || !this.castle.hp?[]:[f.gate])];
     }
 
     walkable(x,y,r=.48) {
@@ -844,7 +885,7 @@
     }
 
     lineOfSight(a,b) {
-      if(!this.fortification || b===this.castle)return true;
+      if(!this.fortification || b===this.castle || b.post)return true;
       const dx=b.x-a.x,dy=b.y-a.y;
       return !this.solidParts().some(box=>{
         let low=0,high=1;

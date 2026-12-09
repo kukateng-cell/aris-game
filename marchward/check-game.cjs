@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 vm.runInThisContext(fs.readFileSync(path.join(__dirname,'dist/engine.js'),'utf8'));
-const fullGame=(stage=0)=>new MarchGame(stage,{completed:[0,1,6,7,8],primaryUnlockedTypes:['guard','ranger','mage'],mobilityUnlockedTypes:['guard','ranger','mage'],trainedTypes:['guard','ranger','mage'],practiceXP:{guard:120,ranger:120,mage:120}});
+const fullGame=(stage=0)=>new MarchGame(stage,{completed:[0,1,3,4,6,7,8],primaryUnlockedTypes:['guard','ranger','mage'],mobilityUnlockedTypes:['guard','ranger','mage'],trainedTypes:['guard','ranger','mage'],practiceXP:{guard:120,ranger:120,mage:120}});
 const step=(g,seconds)=>{for(let i=0;i<seconds*30;i++){if(g.phase==='command')g.resumeCommand();g.tick(1/30);}};
 
 // A river blocks free movement, while the bridge allows movement in both directions.
@@ -149,12 +149,12 @@ assert.equal(recruit.start(),false,'an untrained character cannot enter a siege'
 assert.equal(recruit.setType(0,'ranger'),false);assert.equal(recruit.setType(0,'mage'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
 recruit.reset(0);recruit.start();recruit.hitTarget('attack',recruit.units[0],9999,'test');recruit.tick(1/30);
-assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,['ranger']);assert.equal(recruit.units.length,1);
-recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);
+assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,[]);assert.equal(recruit.units.length,1);
+recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);
 recruit.start();recruit.hitTarget('attack',recruit.units[0],9999,'test');recruit.tick(1/30);
-assert.deepEqual(recruit.newUnlocks,['mage']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(recruit.unlockedTypes.includes('mage'));
+assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('mage'));
 const restored=new MarchGame(0,JSON.parse(JSON.stringify({completed:recruit.completedStages})));
-assert.deepEqual(restored.unlockedTypes,['guard','ranger','mage']);
+assert.deepEqual(restored.unlockedTypes,['guard','warden']);
 assert.equal(restored.start(),false,'siege records cannot certify lessons');
 assert.deepEqual(new MarchGame(0,{completed:[null,-1,0,'1',1.5,88,0]}).completedStages,[0]);
 

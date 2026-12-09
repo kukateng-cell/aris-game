@@ -132,12 +132,19 @@
         if (foe.aimSpot) this.drawMark(ctx,foe.aimSpot,width,height,'#a13f2e',true);
         this.fort.classList.toggle('charging',Boolean(foe.aimSpot));
       }
+      if(game.world){
+        const marker=(x,y,label,color)=>{ctx.save();ctx.font='bold 11px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(label,x*width/100,y*height/100);ctx.restore();};
+        game.troops.filter(u=>u.hp).forEach(u=>marker(u.x,u.y,'◆','#2a644b'));
+        game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
+        for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
+        if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
+      }
       for (const unit of game.units) {
         const selected = game.selected === unit.id;
         if(ordering && selected && unit.order && unit.id!==game.captain) this.drawMark(ctx,unit.order,width,height,"#2c6555",false);
         this.displayPiece(unit, selected, game, reduced);
         const moving = unit.action === 'march' || unit.action === 'charge' || unit.action === 'channel';
-        if (unit.hp > 0 && (ordering || (game.phase === 'running' && moving))) {
+        if (!game.world && unit.hp > 0 && (ordering || (game.phase === 'running' && moving))) {
           this.drawRoute(ctx, unit, game, width, height, selected, reduced);
         }
       }

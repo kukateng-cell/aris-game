@@ -12,16 +12,21 @@
   <script defer src="icons.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="battlefield.js"></script>
+  <script defer src="skill-icons.js"></script>
   <script defer src="firstperson.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <section id="home-screen" class="home-screen" aria-label="游戏主界面">
     <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
-    <div class="home-intro"><small>你的征途，从一柄剑开始</small><h2>整装，再出发。</h2><p>选择一名角色，经历他的训练与战役。每次出征，只有你一人上场。</p></div>
+    <div class="home-intro"><small>你的征途，从一柄剑开始</small><h2>整装，再出发。</h2><p>从营地出发，跨过灰石桥，向王冠堡垒前进。跟着「下一站」开始你的单人战役。</p></div>
     <div class="home-layout">
       <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
-      <section class="home-campaign"><div class="home-section-label">02 / 选择战役 <span>角色独立学习</span></div><div id="home-stages" class="home-stages"></div><footer class="home-launch"><div><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">进入战役 →</button></footer></section>
+      <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
+        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
+        <div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
+        <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
+        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵达</span><button id="route-back">回到推荐关卡</button></div></section>
     </div>
   </section>
   <main id="battle-screen" class="war-table" hidden>
@@ -34,13 +39,10 @@
     </section>
     <div id="combat-hud" hidden aria-label="统领攻击与技能">
       <div class="practice-status"><span id="practice-label">经验 0 / 30 · 下一招破阵冲锋</span><span class="skill-track"><i id="practice-fill"></i></span></div>
-      <div class="combat-action"><kbd>左键</kbd><strong id="basic-label">挥剑</strong><small id="basic-ready">普通攻击</small></div>
-      <div class="combat-action skill-action"><kbd>右键</kbd><strong id="skill-label">破阵冲锋</strong><small id="skill-ready">就绪</small><span class="skill-track"><i id="skill-fill"></i></span></div>
-      <div id="aux-skills"><button data-key="KeyR"><kbd>R</kbd><span id="secondary-name">旋风斩</span><small id="secondary-state">70 经验解锁</small></button><button data-key="KeyT"><kbd>T</kbd><span id="ultimate-name">战意护盾</span><small id="ultimate-state">120 经验解锁</small></button></div>
-      <div class="movement-status"><span id="mobility-label">Shift · 战术滑铲</span><b id="evade-ready">体力 100</b><span class="stamina-track"><i id="stamina-fill"></i></span></div>
+      <div class="ability-row"><button class="ability-tile basic-action" data-slot="basic" data-key="KeyJ" aria-label="LMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>LMB</kbd></button><button class="ability-tile skill-action" data-slot="primary" data-key="KeyE" aria-label="RMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>RMB</kbd></button><button class="ability-tile movement-status" data-slot="mobility" data-key="ShiftLeft" aria-label="Shift"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>Shift</kbd></button><div id="aux-skills"><button class="ability-tile " data-slot="secondary" data-key="KeyR" aria-label="R"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>R</kbd></button><button class="ability-tile " data-slot="ultimate" data-key="KeyT" aria-label="T"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>T</kbd></button></div></div>
     </div>
     <div id="pilot-help">选中角色并任命统领；选士兵后点地图指定驻守地点。</div>
-    <div id="pilot-pad" hidden><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button><button data-key="KeyJ">普攻</button><button data-key="KeyE">技能</button><button data-key="ShiftLeft" id="mobility-button">滑铲</button></div>
+    <div id="pilot-pad" hidden><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
     <header class="hud-top">
       <div class="mission-seal panel"><img src="assets/crest.svg" alt="行军手记"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
       <nav class="hud-nav panel" aria-label="战役工具">
@@ -60,7 +62,7 @@
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
       <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
-      <div class="order-tools"><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
+      <div class="order-tools"><button id="troop-map" hidden>军令沙盘</button><button id="lane-order" hidden>步卒军令</button><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
     </section>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="关闭"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>

@@ -22,10 +22,10 @@ assert.deepEqual(fresh.unlockedTypes,['guard','spearman']);assert.ok(fresh.train
 const saved=JSON.parse(JSON.stringify({completed:fresh.completedStages,practiceXP:fresh.practiceXP,primaryUnlockedTypes:fresh.primaryUnlockedTypes,mobilityUnlockedTypes:fresh.mobilityUnlockedTypes,trainedTypes:fresh.trainedTypes}));
 const restored=new MarchGame(undefined,saved);assert.equal(restored.stageIndex,0);assert.equal(restored.practiceXP.guard,120);
 restored.start();restored.finish('lost','test');restored.reset(6);assert.equal(restored.practiceXP.guard,120);
-assert.deepEqual(MarchGame.normalizePractice({guard:-5,ranger:Infinity,mage:42.9}),{guard:0,ranger:0,mage:42,knight:0,spearman:0});
+assert.deepEqual(MarchGame.normalizePractice({guard:-5,ranger:Infinity,mage:42.9}),{guard:0,ranger:0,mage:42,knight:0,spearman:0,warden:0,storm:0});
 
 function arena(type){
-  const g=new MarchGame(5,{completed:[0,1,6,7,8],primaryUnlockedTypes:['guard','ranger','mage'],mobilityUnlockedTypes:['guard','ranger','mage'],trainedTypes:['guard','ranger','mage'],practiceXP:{guard:120,ranger:120,mage:120}});
+  const g=new MarchGame(5,{completed:[0,1,3,4,6,7,8],primaryUnlockedTypes:['guard','ranger','mage'],mobilityUnlockedTypes:['guard','ranger','mage'],trainedTypes:['guard','ranger','mage'],practiceXP:{guard:120,ranger:120,mage:120}});
   g.setType(0,type);g.start();Object.assign(g.units[0],{x:10,y:50});g.yaw=0;
   g.mobs=[13,14,27].map((x,id)=>({id,x,y:50,hp:1000,maxHp:1000,bow:false,cooldown:99,dodgeIn:99}));g.target=g.mobs[0];return g;
 }
@@ -37,7 +37,7 @@ const arrows=arena('ranger');arrows.heroAux(arrows.units[0],'secondary');assert.
 arrows.heroAux(arrows.units[0],'ultimate');arrows.input={attack:true};control(arrows,.3);assert.equal(arrows.mobs[0].hp,943);
 const frost=arena('mage');frost.heroAux(frost.units[0],'secondary');assert.deepEqual(frost.mobs.map(m=>m.hp),[976,976,1000]);
 assert.ok(frost.mobs[0].slowUntil>frost.elapsed);frost.heroAux(frost.units[0],'ultimate');assert.equal(frost.hurtUnit(frost.units[0],50,null,'test'),12);
-const shared=new MarchGame(6,{completed:[0]});shared.setType(0,'ranger');shared.start();
+const shared=new MarchGame(6,{completed:[3]});shared.setType(0,'ranger');shared.start();
 const defeated=shared.mobs[0];shared.hitTarget('attack',shared.units[0],1000,'test',defeated);
 assert.equal(shared.practiceXP.ranger,10);assert.equal(shared.practiceXP.guard,0);
 shared.hitTarget('attack',shared.units[0],1000,'test',defeated);assert.equal(shared.practiceXP.ranger,10,'a defeated enemy awards experience once');
