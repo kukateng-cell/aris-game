@@ -12,11 +12,25 @@
   <script defer src="icons.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="battlefield.js"></script>
+  <script defer src="firstperson.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <main class="war-table">
     <div id="map-scene" aria-label="战场地图，选择部队后可点击地图指定方向"></div>
+    <canvas id="eyes" hidden aria-label="统领第一人称战场"></canvas>
+    <section id="mouse-lock-overlay" hidden aria-label="鼠标控制与战斗暂停">
+      <strong>继续战斗</strong><p id="mouse-lock-message">点击继续后，鼠标会锁在游戏内。</p>
+      <button id="capture-mouse" class="primary-button">点击继续战斗</button>
+      <small>Esc 释放鼠标并暂停 · 切换窗口后也会暂停</small>
+    </section>
+    <div id="combat-hud" hidden aria-label="统领攻击与技能">
+      <div class="combat-action"><kbd>左键</kbd><strong id="basic-label">挥剑</strong><small id="basic-ready">普通攻击</small></div>
+      <div class="combat-action skill-action"><kbd>右键</kbd><strong id="skill-label">破阵冲锋</strong><small id="skill-ready">就绪</small><span class="skill-track"><i id="skill-fill"></i></span></div>
+      <div class="movement-status"><span>Shift 滑铲 · 空格翻滚</span><b id="evade-ready">体力 100</b><span class="stamina-track"><i id="stamina-fill"></i></span></div>
+    </div>
+    <div id="pilot-help">选中角色并任命统领；选士兵后点地图指定驻守地点。</div>
+    <div id="pilot-pad" hidden><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button><button data-key="KeyJ">普攻</button><button data-key="KeyE">技能</button><button data-key="ShiftLeft">滑铲</button><button data-key="Space">翻滚</button></div>
     <header class="hud-top">
       <div class="mission-seal panel"><img src="assets/crest.svg" alt="行军手记"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
       <nav class="hud-nav panel" aria-label="战役工具">
@@ -34,7 +48,7 @@
     <section class="orders-hud panel" aria-label="战场指挥">
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
-      <button id="main-action" class="primary-button"></button>
+      <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
       <div class="order-tools"><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
     </section>
   </main>

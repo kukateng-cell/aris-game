@@ -15,6 +15,7 @@
   const numerals = ["I","II","III"];
   const phases = {ready:"整备中",running:"行军中",command:"指挥中",won:"已攻克",lost:"已撤军"};
   const game = new MarchGame();
+  const pilot=new FirstPerson(game);
   const dialog = $("dialog");
   const formatTime = seconds => String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(Math.floor(seconds % 60)).padStart(2,"0");
   const elIcon = (name) => '<i aria-hidden="true">' + icon(name) + '</i>';
@@ -103,10 +104,10 @@
     text("target-name",stage.fort);
     text("objective-kind",game.swarm ? "敌方小兵" : game.duel ? "决斗对手" : "攻城目标");
     text("hp-label",game.swarm ? "剩余敌军" : game.duel ? "对手生命" : "城防耐久");
-    text("enemy-detail",game.swarm ? "第 "+game.wave+" / 3 波 · 场上 "+game.mobs.filter(m=>m.hp).length+" 名" : game.duel ? game.target.state : "");
+    text("enemy-detail",game.swarm ? "第 "+game.wave+" / 3 波 · 场上 "+game.mobs.filter(m=>m.hp).length+" 名" : game.duel ? game.target.state : game.warnings.length ? "箭雨预警 · 离开红圈！" : game.gateOpenLeft>0 ? "城门开启 · 守军出击！" : "城外守军 "+game.mobs.filter(m=>m.hp).length+" 名 · 目标仍为城门");
     keyed("objective-icon",stage.fort,elIcon(game.swarm?"squad":game.duel ? classes[game.stage.portrait==="hunter"?"ranger":"mage"].icon : "castle"));
     text("roster-heading",game.swarm ? "遭遇战阵容" : game.duel ? "对决双方" : "出征编队");
-    const status = game.paused ? "已暂停" : game.duel && phase==="won" ? "已胜出" : phases[phase];
+    const status = game.paused || pilot.suspended && phase==='running' ? "已暂停" : game.duel && phase==="won" ? "已胜出" : phases[phase];
     keyed("phase-badge",status,"<b></b>"+status);
     $("phase-badge").className = "phase-badge " + (phase === "command" ? "command" : phase === "running" || phase === "won" ? "active":"");
     text("health-numbers",game.swarm ? (9-game.defeated)+" / 9" : game.target.hp.toLocaleString("en-US")+" / "+game.target.maxHp.toLocaleString("en-US"));
@@ -121,8 +122,8 @@
     const timing=selected.skillDelay ? "延后 "+selected.skillDelay+" 秒" : "就绪即放";
     text("quick-timing",numerals[selected.id]+" · "+timing);
     $("quick-orders").setAttribute("aria-label","查看"+selected.name+"施法时机，当前"+timing);
-    const mainMode = game.paused ? "paused" : phase;
-    const buttons = {ready:["swords","开始行军"],running:["pause","暂停行军"],paused:["play","继续行军"],command:["flag","完成指挥"],won:["trophy","查看战果"],lost:["book","查看战报"]};
+    const mainMode = game.paused ? "paused" : pilot.suspended && phase==='running' ? 'mouse' : phase;
+    const buttons = {ready:["swords","开始行军"],running:["pause","暂停行军"],mouse:["play","继续战斗"],paused:["play","继续行军"],command:["flag","完成指挥"],won:["trophy","查看战果"],lost:["book","查看战报"]};
     const [actionIcon,label] = buttons[mainMode];
     keyed("main-action",mainMode+game.stageIndex,elIcon(actionIcon)+"<span>"+(game.swarm && mainMode==="ready" ? "开始迎战" : game.duel && mainMode==="ready" ? "开始决斗" : label)+"</span>");
     keyed("speed",speed,elIcon("speed")+"<span>"+speed+"× 速度</span>");
@@ -134,8 +135,10 @@
       card.querySelector(".unit-select").setAttribute("aria-pressed",String(selected));
       card.querySelector(".life").textContent="生命 "+unit.hp+"/"+unit.maxHp;
       card.querySelector(".life-track i").style.width=(unit.hp/unit.maxHp*100)+"%";
+      card.querySelector(".fighter-info strong").textContent=(unit.id===game.captain?"★ ":"")+unit.name;
       card.title=unit.status+" · "+MarchGame.types[unit.type].skill;
     }
+    $("appoint").hidden=game.phase!=="ready";
     syncSound();
   }
   function syncSound() {
@@ -145,6 +148,7 @@
     $("sound").setAttribute("aria-pressed",String(soundEnabled));
   }
   function showDialog(html, view) {
+    pilot.release();
     const sameView = dialog.open && dialog.dataset.view === view;
     const oldFocus = sameView && document.activeElement?.closest("#dialog-content button");
     const focusIndex = oldFocus ? Array.from($("dialog-content").querySelectorAll("button")).indexOf(oldFocus) : -1;
@@ -155,7 +159,7 @@
     $("nav-codex").classList.toggle("current",view === "codex");
 
   }
-  function closeDialog(){ if (dialog.open) dialog.close(); }
+  function closeDialog(){ if (dialog.open) {dialog.close();if(pilot.active())pilot.engage();} }
   function title(eyebrow,name) { return '<div class="dialog-label" lang="en">'+eyebrow+'</div><h2 id="dialog-title">'+name+'</h2>'; }
   function dialogButton(action, label, primary=false, image="") {
     return '<button class="'+(primary?"primary-button":"paper-button")+'" data-action="'+action+'">'+(image?elIcon(image):"")+label+'</button>';
@@ -176,6 +180,17 @@
       ["squad","选择角色","整备时用角色卡上的设置选择剑士、游侠或法师。"],
       ["compass","指挥方向","每 9 秒可以调整方向和技能。点击小兵会转向它，并在射程内优先攻击它。"],
       ["flag","击退三波巡兵","首波两名、次波三名、末波四名。盾兵逼近挥砍，弓兵会在远处停步射击。"]);
+    rows.splice(0,rows.length,
+      ["squad","任命统领","整备时选角色并任命为统领。其余两人自动执行沙盘军令。"],
+      ["compass","部署士兵","选一名士兵，再点地图指定地点。士兵沿途自动接敌，到达后驻守。每九秒返回沙盘调整指令。"],
+      ["swords","亲自出战","开始或继续战斗时会锁定鼠标，光标不会跑出游戏窗口。Esc 释放鼠标并暂停；切换窗口或锁定意外中断也会暂停，点击继续后再战。WASD 移动，左键普通攻击，右键技能；J 与 E 也可分别触发。按住 Q 回望。"],
+      ["compass","滑铲与翻滚","Shift 向移动方向滑铲，压低身体并快速滑行，前段可以避开直射箭；空格向移动方向翻滚，前段可以闪避攻击。没有方向输入时向前闪避。消耗体力并有短暂恢复间隔，停止闪避后体力自动回复。滑铲不能躲掉原地的范围箭雨，仍需离开红圈。"],
+      ["target","观察敌人","盾兵会侧移包抄，举剑后朝预先锁定的位置挥砍；弓兵会后撤、侧步与拉弓。部分敌人能侧翻躲避技能，抓住他们攻击后的收势时机反击。"],
+      ["castle","城门守军","接近要塞后，守军会分批开门出击，队友也会迎击附近的小兵。墙体、塔楼和关闭的城门无法穿过，滑铲与翻滚也不能穿墙。清理小兵能缓解压力，攻破城门才会取得攻城胜利。"],
+      ["spark","普攻与技能","剑士普攻挥剑、技能冲锋；游侠普攻单箭、技能三连射（可边连射边瞄准）；法师普攻法弹、技能对紫色瞄准圈释放范围落星。普攻与技能各自计时，技能冷却时仍可普攻。"],
+      ["squad","协同推进","绿色标记和小地图显示队友方位。F 召集队友，再按一次恢复沙盘军令。队友会自行寻桥过河，留意他们的生命。"],
+      ["target","突破桥头","河流不能直接穿过，需从桥面通过。城头箭雨和弓兵会预先锁定地面，出现红圈后马上离开；技能命中可打断城头箭雨。"],
+      ["flag","战斗目标",stages[game.stageIndex].description+" 统领生命归零则战败。"]);
     showDialog(title("FIELD MANUAL","玩法指南")+'<ol class="guide-list">'+rows.map(row=>'<li>'+elIcon(row[0])+'<div><strong>'+row[1]+'</strong><p>'+row[2]+'</p></div></li>').join("")+'</ol><div class="dialog-actions">'+dialogButton("close","返回沙盘",true,"map")+'</div>',"guide");
   }
   function codex(type=game.units[game.selected].type) {
@@ -197,7 +212,7 @@
       return '<button class="stage-choice '+(i===game.stageIndex?"chosen":"")+'" data-stage="'+i+'"><img class="stage-thumb '+(s.portrait?"duel-thumb":"")+'" src="assets/'+thumbnail+'" alt=""><span><strong>'+MarchGame.stages[i].name+'</strong><small>'+s.chapter+' · '+s.region+'</small></span><span class="choice-status">'+(typeof best[i]==="number"?"最佳 "+formatTime(best[i]):(i===game.stageIndex?"当前战役":"待攻克"))+'</span></button>';
     });
     const group=(name,items)=>'<h3 class="atlas-group">'+name+'</h3><div class="choice-list">'+items.join("")+'</div>';
-    showDialog(title("CAMPAIGN ATLAS",duelsOnly?"角色决斗":"选择战役")+(duelsOnly?"":group("入门篇 · 城池攻坚",options.slice(0,3)))+group("试炼篇 · 一对一决斗",options.slice(3,5))+(duelsOnly?"":group("遭遇篇 · 一人迎战多兵",options.slice(5))),"stages");
+    showDialog(title("CAMPAIGN ATLAS",duelsOnly?"角色决斗":"选择战役")+(duelsOnly?"":group("入门篇 · 城池攻坚",options.slice(0,3)))+group("试炼篇 · 首领挑战",options.slice(3,5))+(duelsOnly?"":group("遭遇篇 · 一人迎战多兵",options.slice(5))),"stages");
   }
   function resetStage(i) {
     closeDialog();
@@ -223,10 +238,13 @@
     if(game.phase==="ready") {game.start(); chime([261.63,329.63,392]);}
     else if(game.paused) game.togglePause();
     else if(game.phase==="command") game.resumeCommand();
+    else if(game.phase==="running" && pilot.suspended) { /* A click below reacquires the mouse. */ }
     else if(game.phase==="running") game.togglePause();
     else result();
+    if(pilot.active() && !dialog.open)pilot.engage();else pilot.release();
     updateHUD();
   }
+  $("appoint").onclick=()=>{game.captain=game.selected;updateHUD();notify(game.units[game.captain].name+"已任命为统领");};
   $("main-action").addEventListener("click",onMainAction);
   $("speed").addEventListener("click",()=>{speed=speed===1?2:1; updateHUD();});
   $("reset").addEventListener("click",()=>confirmReset(game.stageIndex));
@@ -273,6 +291,7 @@
   document.addEventListener("keydown",e=>{
     if(dialog.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if(["1","2","3"].includes(e.key)){select(Number(e.key)-1);return;}
+    if(game.phase==="running" && !game.paused)return;
     if(e.code==="Space" && !e.target.closest("button,select,input")){
       e.preventDefault(); onMainAction();
     }
@@ -282,7 +301,8 @@
   function advance(now) {
     const step=Math.max(0,Math.min(.15,(now-lastFrame)/1000));
     lastFrame=now;
-    if (!document.hidden && !dialog.open) game.tick(step*(game.phase==="command"?1:speed));
+    pilot.syncInputState();
+    if (!document.hidden && !dialog.open && !pilot.suspended) game.tick(step*(game.phase==="command"?1:speed));
     if(game.phase!==lastPhase) {
       if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"指挥时机 · 选中部队，点击城门转向",3100);}
       lastPhase=game.phase; updateHUD();
@@ -303,7 +323,7 @@
         if(recent.kind==="skill")chime([440,554],.012);
         lastCombatSound=recent.id;
       }
-      field.draw(game,now/1000);
+      if(!pilot.draw())field.draw(game,now/1000);
       if(now-lastHud>180){updateHUD();lastHud=now;}
     }
     requestAnimationFrame(advance);

@@ -86,6 +86,7 @@ for (const [name, [type, encoded]] of Object.entries(EMBEDDED_ASSETS)) {
 </script>""".replace("EMBEDDED_ASSETS", packed)
     html = html.replace("</head>", setup + "\n</head>")
     html = html.replace("</body>", "\n".join(script(name) for name in scripts) + "\n</body>")
+    html = re.sub(r"(?m)^[ \t]+$", "", html)
     OUTPUT.write_bytes(html.encode("utf-8"))
     print(f"Offline HTML: {OUTPUT.stat().st_size:,} bytes, {len(assets)} assets, {len(scripts)} scripts")
 

@@ -52,6 +52,8 @@
         this.onAim(hit?hit.x:x,hit?hit.y:y);
         return;
       }
+      const soldier=this.game.mobs.find(m=>m.hp && Math.abs(x-m.x)*rect.width/100<13 && (m.y-y)*rect.height/100>=-3 && (m.y-y)*rect.height/100<30);
+      if(soldier){this.onAim(soldier.x,soldier.y);return;}
       const gate = this.game.target;
       // Hitting a tower or wall should aim at that fortress's gate.
       const onFort = !this.game.duel && Math.abs(x - gate.x) < 9 && y >= gate.y - 32 && y <= gate.y + 6;
@@ -111,9 +113,18 @@
       ctx.setTransform(this.canvas.width / width, 0, 0, this.canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
       const reduced = this.prefersReducedMotion.matches;
+      for(const warning of game.warnings)this.drawMark(ctx,warning,width,height,'#b64e35',true);
+      if(game.world && ordering) {
+        const b=game.world.bridge;
+        ctx.strokeStyle='#ecda9ab0';ctx.lineWidth=2;
+        ctx.strokeRect(b.left*width/100,(b.y-b.halfWidth)*height/100,(b.right-b.left)*width/100,b.halfWidth*2*height/100);
+      }
 
-      if(game.swarm){
-        for(const mob of game.mobs) if(mob.hp) this.drawSoldier(ctx,mob,width,height,game.target===mob);
+      if(game.mobs.length){
+        for(const mob of game.mobs) if(mob.hp) {
+          if(mob.aimSpot)this.drawMark(ctx,mob.aimSpot,width,height,'#a13f2e',true);
+          this.drawSoldier(ctx,mob,width,height,game.target===mob);
+        }
       }
       if (game.duel) {
         const foe=game.target;
@@ -123,6 +134,7 @@
       }
       for (const unit of game.units) {
         const selected = game.selected === unit.id;
+        if(ordering && selected && unit.order && unit.id!==game.captain) this.drawMark(ctx,unit.order,width,height,"#2c6555",false);
         this.displayPiece(unit, selected, game, reduced);
         const moving = unit.action === 'march' || unit.action === 'charge' || unit.action === 'channel';
         if (unit.hp > 0 && (ordering || (game.phase === 'running' && moving))) {
@@ -372,7 +384,7 @@
       const y = event.y * height / 100 - handY;
       const tx = event.tx * width / 100;
       const ty = event.ty * height / 100 - (event.kind==='volley' && !event.amount ? 2 : handY*.7);
-      const guard = unit?.type==='guard' || (game.swarm && event.text==='盾兵挥砍');
+      const guard = unit?.type==='guard' || event.text==='盾兵挥砍';
       const magic = unit?.type==='mage' || (!unit && game.stage.portrait==='oracle');
       const skill = event.kind==='skill';
       const shots = unit?.type==='ranger' && skill ? 3 : 1;
