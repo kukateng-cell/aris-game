@@ -3,6 +3,20 @@ class FirstPerson {
     this.g=game;
     this.canvas=document.getElementById('eyes');
     this.ctx=this.canvas.getContext('2d',{alpha:false});
+    this.thirdPerson=false;
+    try{this.thirdPerson=window.localStorage.getItem('marchward-view')==='third';}catch{}
+    const viewButton=document.getElementById('switch-view');
+    const labelView=()=>{
+      viewButton.textContent=this.thirdPerson?'切换到第一人称':'切换到第三人称';
+      this.canvas.ariaLabel=this.thirdPerson?'统领第三人称战场':'统领第一人称战场';
+    };
+    const switchView=()=>{
+      this.thirdPerson=!this.thirdPerson;
+      labelView();
+      try{window.localStorage.setItem('marchward-view',this.thirdPerson?'third':'first');}catch{}
+    };
+    viewButton.onclick=switchView;
+    labelView();
     this.keys=new Set();this.lookBack=false;this.mouseAttack=false;
     this.reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.requiresLock=window.matchMedia('(pointer:fine)').matches;
@@ -39,6 +53,7 @@ class FirstPerson {
     window.addEventListener('keydown',e=>{
       if(e.code==='Escape' && this.active() && !document.querySelector('dialog[open]')){this.suspended=this.requiresLock;this.release();this.syncInputState();return;}
       if(blocked() || e.target.closest('input,select,textarea'))return;
+      if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)switchView();return;}
       if(e.code==='KeyM' && !e.repeat && game.world){game.phase='command';game.commandLeft=Infinity;this.release();e.preventDefault();return;}
       if(e.code==='KeyF' && !e.repeat){if(game.world)game.orderLane((game.line+1)%3);e.preventDefault();return;}
       if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)game.tapSkill=true;return;}
@@ -132,9 +147,10 @@ class FirstPerson {
     if(document.querySelector('dialog[open]') && (this.lockPending || document.pointerLockElement===c))this.release();
     this.syncInputState();
     document.getElementById('pilot-pad').hidden=!active;
-    document.getElementById('combat-hud').hidden=!active;
+    const combatHud=document.getElementById('combat-hud');
+    combatHud.hidden=!active;
     document.getElementById('pilot-help').textContent=active?
-      (document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · F 切换步卒路线 · M 点图集结':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):''):
+      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · F 切换步卒路线 · M 点图集结':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
       g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 可从中央石桥或南北浅滩过河'):'战斗已暂停 · 可返回主界面';
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
@@ -142,13 +158,16 @@ class FirstPerson {
     if(c.width!==Math.round(w*dpr) || c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
     const ctx=this.ctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();
     const evade=hero.evade,progress=evade?evade.age/evade.total:0;
-    if(evade?.kind==='roll'){ctx.translate(w/2,h/2);ctx.rotate(Math.sin(progress*Math.PI)*.09);ctx.translate(-w/2,-h/2);}
-    const yaw=g.yaw+(this.lookBack?Math.PI:0),f=w*.49,H=h*.46-g.pitch*h*.55;
-    g.aimDistance=Math.min(21,1.7/Math.max(.025,(h/2-H)/f));
+    if(!this.thirdPerson && evade&&!this.reduceMotion){const pulse=Math.sin(progress*Math.PI);if(evade.kind==='backstep')ctx.translate(0,-9*pulse);if(evade.kind==='gallop')ctx.translate(0,7*Math.sin(progress*4*Math.PI));}
+    if(!this.thirdPerson && !this.reduceMotion&&evade?.kind==='roll'){ctx.translate(w/2,h/2);ctx.rotate(Math.sin(progress*Math.PI)*.26);ctx.translate(-w/2,-h/2);}
+    const yaw=g.yaw+(this.lookBack?Math.PI:0),f=w*.49,aimH=h*.46-g.pitch*h*.55;
+    const aimSlope=(h/2-aimH)/f;
+    g.aimDistance=Math.min(21,1.7/Math.max(.025,aimSlope));
     const type=MarchGame.types[hero.type],basicNames={guard:'挥剑',ranger:'射箭',mage:'星芒法弹',knight:'骑枪刺击',spearman:'长枪刺击',warden:'藤刺',storm:'电芒'};
     const ability=type.mobility;
     const lessons=MarchGame.skillbook[hero.type],xp=g.practiceXP[hero.type],nextLesson=lessons.find(s=>!g.learned(hero.type,s.slot));
     document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成营地初试后学会右键技能':nextLesson?'经验 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'经验 '+xp+' · 三招已学会';
+    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 经验 · 可用能力点 '+g.points(hero.type);
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
     if(g.stageIndex===6)document.getElementById('practice-label').textContent='营地初试 · 鼠标左键普攻';
     else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右键演练 · 鼠标右键施放技能';
@@ -172,10 +191,20 @@ class FirstPerson {
     document.getElementById('aux-skills').hidden=!g.canUse(hero.type,'secondary')&&!g.canUse(hero.type,'ultimate');
     this.w=w;this.h=h;this.f=f;this.yaw=yaw;
     const moving=Math.hypot(g.input.forward||0,g.input.side||0)>0;
-    const low=evade && evade.kind!=='blink'?Math.sin(Math.min(1,progress*4)*Math.PI/2)*(evade.kind==='slide'?.9:.55)*Math.min(1,(1-progress)*5):0;
-    const eye=(hero.type==='knight'?2.55:1.7)-low+(moving && !evade?Math.sin(g.elapsed*10)*.035:0)+(g.world && g.world.water(hero.x,hero.y)?.28:0);
+    const low=evade && evade.kind!=='blink'?Math.sin(Math.min(1,progress*4)*Math.PI/2)*(evade.kind==='slide'?.95:evade.kind==='roll'?.56:evade.kind==='backstep'?.14:0)*Math.min(1,(1-progress)*5):0;
+    const heroEye=(hero.type==='knight'?2.55:1.7)-low+(moving && !evade?Math.sin(g.elapsed*10)*.035:0)+(g.world && g.world.water(hero.x,hero.y)?.28:0);
+    const desiredDistance=Math.max(2.5,(hero.type==='knight'?9:7)*f/h);
+    const shoulder=.12*Math.min(w,h)/f;
+    const backX=-Math.cos(yaw)-shoulder*Math.sin(yaw),backY=(-Math.sin(yaw)+shoulder*Math.cos(yaw))*1.95;
+    const distance=this.thirdPerson?this.followDistance(hero,backX,backY,desiredDistance):0;
+    const camera={x:hero.x+backX*distance,y:hero.y+backY*distance};
+    const eye=distance?heroEye+distance*.18:heroEye;
+    // Ease back to the eye-level framing as a wall closes in behind the hero.
+    const footY=this.thirdPerson?Math.max(h*.44,Math.min(h*.79,combatHud.offsetTop-16-h*.065))-g.pitch*h*.1:0;
+    const followH=footY-f*(heroEye/desiredDistance+.18);
+    const H=aimH+(followH-aimH)*distance/desiredDistance;
     this.camera=o=>{
-      const dx=o[0]-hero.x,dy=(o[1]-hero.y)/1.95;
+      const dx=o[0]-camera.x,dy=(o[1]-camera.y)/1.95;
       return {x:-dx*Math.sin(yaw)+dy*Math.cos(yaw),z:dx*Math.cos(yaw)+dy*Math.sin(yaw),up:o[2]||0};
     };
     this.project=o=>{const p=this.camera(o);return {x:w/2+f*p.x/p.z,y:H+f*(eye-p.up)/p.z,z:p.z};};
@@ -198,7 +227,7 @@ class FirstPerson {
       }});
     };
     this.sky(ctx,w,h,H,yaw,g.stageIndex);
-    this.ground(ctx,hero,w,h,H,eye);
+    this.ground(ctx,camera,w,h,H,eye);
     if(g.world)this.landscape(g.world);else this.arena();
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
@@ -206,6 +235,10 @@ class FirstPerson {
     if(g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
+    for(const e of g.events.slice(-20)){
+      const age=g.elapsed-e.t;
+      if(e.kind==='bossImpact' && age<.32)this.danger({x:e.tx,y:e.ty,radius:e.radius*(.55+age)},'#ffdc8c48','#ffdf99');
+    }
     if(hero.type==='mage') {
       const aim=hero.meteor || g.skillAim(hero),points=[];
       for(let i=0;i<40;i++){const a=i*Math.PI/20;points.push([aim.x+Math.cos(a)*3.5,aim.y+Math.sin(a)*3.5*1.95,.08]);}
@@ -216,6 +249,8 @@ class FirstPerson {
     this.landmarks();
     const decorations=[...this.trees,...this.rocks].filter(o=>!g.world || (!g.world.water(o.x,o.y) && Math.abs(o.y-55)>5));
     const actors=g.units.filter(u=>u!==hero && u.hp).map(u=>({...u,ally:true,kind:u.type}));
+    if(distance>.3)actors.push({...hero,kind:hero.type,ally:true,player:true,
+      opacity:Math.min(1,Math.max(0,(distance/desiredDistance-.32)/.38))});
     actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
     if(g.world){
       for(const y of [23,82]){const x=g.world.riverX(y);for(let i=-4;i<=4;i++){const yy=y+Math.sin(i*3)*.6;this.poly([[x+i-.5,yy-2,.08],[x+i+.48,yy-2.5,.08],[x+i+.51,yy+2,.08],[x+i-.42,yy+2.4,.08]],i%2?'#b9aa82':'#a89e7c');} }
@@ -223,7 +258,7 @@ class FirstPerson {
         if(b.shot){const t=1-b.shot.left/1.5,q=this.project([b.x+(b.shot.x-b.x)*t,b.y+(b.shot.y-b.y)*t,2.5*(1-t)+Math.sin(t*Math.PI)*4]);if(q.z>.4)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#615849';ctx.beginPath();ctx.arc(q.x,q.y,Math.min(60,this.f/q.z*.22),0,Math.PI*2);ctx.fill();}});}
       }
     }
-    actors.push(...g.mobs.filter(m=>m.hp).map(m=>({...m,kind:m.bow?'ranger':'guard'})));
+    actors.push(...g.mobs.filter(m=>m.hp).map(m=>({...m,kind:m.bossType||(m.bow?'ranger':'guard')})));
     if(g.duel)actors.push({...g.target,kind:g.stage.portrait==='hunter'?'ranger':'mage'});
     else if(g.world)this.fortress(g.castle,g.stageIndex);
     for(const o of [...decorations,...actors]) {
@@ -232,7 +267,13 @@ class FirstPerson {
     }
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());
     this.grass(ctx);
-    this.effects(ctx);this.weapon(ctx,hero,w,h);this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
+    if(evade&&!this.reduceMotion){
+      ctx.save();const v=Math.sin(Math.PI*progress);
+      if(evade.kind==='surge'||evade.kind==='gallop'||evade.kind==='slide'){ctx.globalAlpha=v*.65;ctx.strokeStyle=evade.kind==='surge'?'#aff4ff':evade.kind==='slide'?'#c3b691':'#f0d5a1';ctx.lineWidth=2;
+        for(let j=0;j<7;j++)for(const side of [-1,1]){const x=w/2+side*w*(.35+(j%3)*.024),y=h*(evade.kind==='slide'?.68+j*.04:.16+j*.1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+side*w*.1,y+(y-h/2)*.3);ctx.stroke();}}
+      if(evade.kind==='rootstep'){ctx.strokeStyle='#9bd38c';ctx.globalAlpha=v*.7;ctx.lineWidth=3;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(w/2+side*w*.19,h);ctx.quadraticCurveTo(w/2+side*w*.46,h*.92,w/2+side*w*.4,h*(.8-.3*v));ctx.stroke();}}
+      ctx.restore();}
+    this.effects(ctx);if(!this.thirdPerson)this.weapon(ctx,hero,w,h);this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
     if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
       ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻击预警 · 立即离开红圈',w/2,h*.23+23);
@@ -243,10 +284,12 @@ class FirstPerson {
     vignette.addColorStop(0,blink?`rgba(184,163,230,${blink*.16})`:'#00000000');vignette.addColorStop(1,blink?`rgba(137,108,199,${blink*.8})`:hurt?`rgba(132,39,23,${hurt*.6})`:'#17251d80');
     ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
     ctx.strokeStyle=g.elapsed-(hero.lastHit??-10)<.16?'#ffda85':'#fff7dfdd';ctx.lineWidth=g.elapsed-(hero.lastHit??-10)<.16?3:1.5;ctx.beginPath();
-    ctx.moveTo(w/2-9,h/2);ctx.lineTo(w/2-3,h/2);ctx.moveTo(w/2+3,h/2);ctx.lineTo(w/2+9,h/2);
-    ctx.moveTo(w/2,h/2-9);ctx.lineTo(w/2,h/2-3);ctx.moveTo(w/2,h/2+3);ctx.lineTo(w/2,h/2+9);ctx.stroke();
+    const aimY=H+f*(eye-heroEye+aimSlope*g.aimDistance)/(distance+g.aimDistance);
+    const aimX=w/2-f*shoulder*distance/(distance+g.aimDistance);
+    ctx.moveTo(aimX-9,aimY);ctx.lineTo(aimX-3,aimY);ctx.moveTo(aimX+3,aimY);ctx.lineTo(aimX+9,aimY);
+    ctx.moveTo(aimX,aimY-9);ctx.lineTo(aimX,aimY-3);ctx.moveTo(aimX,aimY+3);ctx.lineTo(aimX,aimY+9);ctx.stroke();
     const confirm=1-(g.elapsed-(hero.lastHit??-10))/.19;
-    if(confirm>0){ctx.save();ctx.translate(w/2,h/2);ctx.globalAlpha=Math.min(1,confirm*2);ctx.strokeStyle='#ffe4a6';ctx.lineWidth=2.5;
+    if(confirm>0){ctx.save();ctx.translate(aimX,aimY);ctx.globalAlpha=Math.min(1,confirm*2);ctx.strokeStyle='#ffe4a6';ctx.lineWidth=2.5;
       ctx.beginPath();for(const x of [-1,1])for(const y of [-1,1]){ctx.moveTo(x*5,y*5);ctx.lineTo(x*10,y*10);}ctx.stroke();ctx.restore();}
     if(hurt>0){ctx.save();ctx.globalAlpha=Math.min(.9,hurt*2);ctx.textAlign='center';ctx.font='bold 14px sans-serif';ctx.strokeStyle='#493028';ctx.lineWidth=3;
       ctx.strokeText('受击',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受击',w/2,h*.37);ctx.restore();}
@@ -254,10 +297,23 @@ class FirstPerson {
     if(this.lookBack)ctx.fillText('观察后方',w/2,h*.24);
     ctx.restore();return true;
   }
+  followDistance(hero,dx,dy,desired){
+    const clear=d=>{
+      const end={x:hero.x+dx*d,y:hero.y+dy*d};
+      return end.x>=0 && end.x<=100 && end.y>=0 && end.y<=100 && this.g.lineOfSight(hero,end);
+    };
+    if(clear(desired))return desired;
+    let near=0,far=desired;
+    for(let i=0;i<8;i++){
+      const mid=(near+far)/2;
+      if(clear(mid))near=mid;else far=mid;
+    }
+    return Math.max(0,near-.2);
+  }
   sky(ctx,w,h,H,yaw,stage){
     const sky=ctx.createLinearGradient(0,0,0,Math.max(1,H));
     const skyTints=[['#8daeb7','#e5dfc8'],['#718994','#cdd7d0'],['#ae9a81','#f2dbab'],['#779b9a','#d9dfbb'],['#797f9c','#d5cbd7'],['#839590','#d9d6b7'],['#8aadb4','#f0e0ba'],['#839e9b','#dae1c0'],['#939da6','#e7d7bb']];
-    sky.addColorStop(0,skyTints[stage][0]);sky.addColorStop(1,skyTints[stage][1]);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    sky.addColorStop(0,skyTints[stage===9?5:stage][0]);sky.addColorStop(1,skyTints[stage===9?5:stage][1]);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     for(let layer=0;layer<3;layer++) {
       ctx.fillStyle=['#94a6a1','#809187','#647f6e'][layer];ctx.beginPath();ctx.moveTo(0,H+8);
       for(let x=0;x<=w+12;x+=12){
@@ -269,8 +325,8 @@ class FirstPerson {
     ctx.fillStyle='#f8f2d12a';
     for(let i=0;i<5;i++) {ctx.beginPath();ctx.ellipse(((i*353-yaw*160)%(w+400)+w+400)%(w+400)-200,h*.12+(i%3)*19,100+(i%2)*30,10,0,0,Math.PI*2);ctx.fill();}
   }
-  ground(ctx,hero,w,h,H,eye){
-    const key=[w,h,hero.x.toFixed(2),hero.y.toFixed(2),this.yaw.toFixed(3),H.toFixed(1),eye.toFixed(2),this.g.stageIndex].join(':');
+  ground(ctx,camera,w,h,H,eye){
+    const key=[w,h,camera.x.toFixed(2),camera.y.toFixed(2),this.yaw.toFixed(3),H.toFixed(1),eye.toFixed(2),this.g.stageIndex].join(':');
     if(key!==this.groundKey) {
       this.groundKey=key;
       const canvas=this.groundCanvas ||= document.createElement('canvas');
@@ -282,7 +338,7 @@ class FirstPerson {
         const z=eye*this.f/Math.max(1,Math.max(0,H)+y*2-H);
         const fog=Math.min(.9,z/150);
         for(let x=0;x<width;x++) {
-          const side=(x*2-w/2)*z/this.f,wx=hero.x+z*c-side*s,wy=hero.y+(z*s+side*c)*1.95;
+          const side=(x*2-w/2)*z/this.f,wx=camera.x+z*c-side*s,wy=camera.y+(z*s+side*c)*1.95;
           const noise=Math.sin(Math.floor(wx*11)*127.1+Math.floor(wy*7)*311.7)*43758.5453;
           const fine=(noise-Math.floor(noise)-.5)*Math.max(.1,1-z/70);
           const broad=Math.sin(wx*.7+Math.cos(wy*.4))*Math.cos(wy*.6);
@@ -364,7 +420,7 @@ class FirstPerson {
     const palette=['#69776b','#59777c','#99594a','#65806c','#81738c','#78674f','#ae8861','#6b8465','#8b6a51'];
     const flag=(x,y,h)=>{
       post(x,y,h);const wave=Math.sin(this.g.elapsed*2+x)*.16;
-      P([[x,y,h-.16],[x+.17,y+1.5,h-.18],[x+wave,y+2.4,h-.35],[x+.12,y+1.92,h-.62],[x+wave,y+2.26,h-.88],[x,y,h-.79]],palette[stage],'#d4bc8a');
+      P([[x,y,h-.16],[x+.17,y+1.5,h-.18],[x+wave,y+2.4,h-.35],[x+.12,y+1.92,h-.62],[x+wave,y+2.26,h-.88],[x,y,h-.79]],palette[stage===9?5:stage],'#d4bc8a');
       P([[x-.01,y+.23,h-.22],[x+.04,y+.43,h-.22],[x+.04,y+.43,h-.74],[x-.01,y+.23,h-.74]],'#e4cb96');
     };
     const tent=(x,y)=>{
@@ -387,7 +443,7 @@ class FirstPerson {
     };
     if(stage===6){tent(53,34);tent(57,39);target(51,70);target(54,75);fence(40,76,4);flag(50,39,3.5);}
     if(stage===7||stage===3){target(59,36);target(63,31);fence(48,32,4);flag(56,69,3.2);if(stage===7)tent(55,77);}
-    if(stage===8||stage===5){fence(49,35,5);fence(57,74,4);flag(50,38,3.3);flag(63,68,3.8);tent(70,81);}
+    if(stage===8||stage===5||stage===9){fence(49,35,5);fence(57,74,4);flag(50,38,3.3);flag(63,68,3.8);tent(70,81);}
     if(stage===4){for(let i=0;i<8;i++){const a=i*Math.PI/4,x=60+14*Math.cos(a),y=50+27*Math.sin(a),h=2.7+i%3*.55;this.cuboid(x,y,0,.74,1.1,h,'#818581');P([[x-.02,y+.55,h-.55],[x-.02,y+.86,h-.95],[x-.02,y+.55,h-1.4],[x-.02,y+.24,h-.95]],'#cfc0df');}}
     if(stage<3){flag(43,49,3.8);flag(62,62,3.6);fence(29,43,4);if(stage===0)tent(37,33);if(stage===1)fence(61,67,4);if(stage===2){flag(71,57,4.8);flag(72,32,4.8);}}
   }
@@ -416,6 +472,7 @@ class FirstPerson {
   }
   sprite(o,p,ctx){
     const s=Math.min(this.f/p.z,700);ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+    if(o.player)ctx.globalAlpha=o.opacity;
     if(o.kind==='tree') {
       ctx.fillStyle='#263e312c';ctx.beginPath();ctx.ellipse(.4,0,1.5,.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#74634a';ctx.fillRect(-.12,-o.height,.25,o.height);
       const colors=this.g.stageIndex===2?['#8e6837','#aa813e','#c29b4f']:['#385d47','#476d50','#5c7c55'];
@@ -450,12 +507,12 @@ class FirstPerson {
       ctx.fillStyle='#39443a';ctx.beginPath();ctx.arc(.94,-1.33,.035,0,Math.PI*2);ctx.fill();
       ctx.translate(-.08,-.83);
     }
-    const ally=o.ally,robe=o.kind==='mage',guard=['guard','knight','spearman'].includes(o.kind);
+    const ally=o.ally,robe=['mage','warden','storm'].includes(o.kind),guard=['guard','knight','spearman'].includes(o.kind);
     ctx.fillStyle='#21372b35';ctx.beginPath();ctx.ellipse(0,0,.52,.14,0,0,Math.PI*2);ctx.fill();
-    const moving=['march','charge','commanding','retreat','strafe','dodge'].includes(o.action);
+    const moving=o.player?!!(this.g.input.forward||this.g.input.side||o.evade):['march','charge','commanding','retreat','strafe','dodge'].includes(o.action);
     const step=moving?Math.sin(this.g.elapsed*9+(o.id||0))*.2:0;
     const swing=Math.max(0,1-(this.g.elapsed-(o.swing??-10))/.38);
-    const ready=o.action==='windup'||!!o.aimSpot;
+    const ready=o.action==='windup'||!!o.aimSpot||o.player&&this.attackPose(o).phase==='windup';
     const dodge=o.action==='dodge' && o.dodgeLeft>0;
     ctx.translate(dodge?.18:0,dodge?.45:moving?Math.abs(step)*-.12:0);
     ctx.rotate(dodge?-.65:o.action==='retreat'?-.08:Math.sin(this.g.elapsed*3+(o.id||0))*.018);
@@ -521,7 +578,14 @@ class FirstPerson {
       shape('M-20 10 Q-26 -7 -17 -22 L-5 -33 Q13 -32 22 -13 L19 12 14 16 14 -4 7 -12 Q-3 -16 -11 -8 L-14 9 -12 16Z',robe?'#656078':'#4f604a','#39463d',1.5);
       shape('M-16 -11 Q-7 -23 5 -19 M-17 2 L-18 -3',null,robe?'#a49ab0':'#899477',1.5);
     }
+    if(o.player && !this.lookBack){
+      shape('M-18 -7 Q-21 -29 0 -31 Q22 -31 20 -6 L17 12 Q5 23 -13 17Z',guard?steel:robe?'#69647d':'#51664e','#485349',1.4);
+    }
     ctx.restore();
+    if(o.player && !this.lookBack){
+      shape('M-.24 -1.36 Q0 -1.25 .24 -1.36 L.32 -.61 Q0 -.48 -.32 -.61Z',robe?'#655f77':'#375c50','#304b41');
+      shape('M-.19 -1.30 Q0 -1.2 .19 -1.30',null,'#c3ad79',.026);
+    }
     const right=guard?[.34+Math.sin(swing*Math.PI)*.4,ready?-1.75:-.95-swing*.5]:robe?[.42,-1.1-(ready?.3:0)]:[.2+(ready?.1:0),ready?-1.45:-1.12];
     const left=guard?[-.39,-1.07]:robe?[-.4,-1.15-(ready?.2:0)]:[-.55,ready?-1.45:-1.12];
     limb([.26,-1.3],[.43,-1.08],right,ally?'#45695b':'#85523f',.14);
@@ -536,16 +600,16 @@ class FirstPerson {
       ctx.save();ctx.translate(...left);shape('M-.15 -.19 L-.096 -.19 .14 .14 .1 .2Z','#a8956c');shape('M0 -.09 L.069 -.003 0 .089 -.065 -.003Z',steel,'#4c5b55');ctx.restore();
     }else if(robe){
       ctx.strokeStyle='#8d7451';ctx.lineWidth=.07;ctx.beginPath();ctx.moveTo(right[0],right[1]+.6);ctx.lineTo(right[0],right[1]-.7);ctx.stroke();
-      ctx.fillStyle=ready?'#fff0c2':'#dbcaee';ctx.beginPath();ctx.arc(right[0],right[1]-.75,ready?.16:.12,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=ready?'#fff0c2':o.kind==='warden'?'#95db85':o.kind==='storm'?'#99dff2':'#dbcaee';ctx.beginPath();ctx.arc(right[0],right[1]-.75,ready?.16:.12,0,Math.PI*2);ctx.fill();
     }else {
       ctx.strokeStyle='#bca16a';ctx.lineWidth=.045;ctx.beginPath();ctx.moveTo(left[0],left[1]-.47);ctx.quadraticCurveTo(left[0]-.35,left[1],left[0],left[1]+.47);ctx.stroke();
       ctx.strokeStyle='#e4d9b9';ctx.lineWidth=.014;ctx.beginPath();ctx.moveTo(left[0],left[1]-.47);ctx.lineTo(...right);ctx.lineTo(left[0],left[1]+.47);ctx.stroke();
       if(ready){ctx.strokeStyle='#d0b987';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(...right);ctx.lineTo(left[0]-.3,left[1]);ctx.stroke();}
     }
-    ctx.restore();if(p.z>40 && !ally)return;
-    const width=Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
+    ctx.restore();if(o.player || p.z>40 && !ally)return;
+    const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(o.footman?'友军 · 步卒':ally?['I','II','III','IV','V'][o.id]+' '+o.name:o.state||'敌军',p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · 步卒':ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -559,9 +623,9 @@ class FirstPerson {
     }
     ctx.stroke();
   }
-  danger(spot){
+  danger(spot,fill='#b941294f',stroke='#f5b46c'){
     const points=[];for(let i=0;i<40;i++){const a=i*Math.PI/20;points.push([spot.x+Math.cos(a)*spot.radius,spot.y+Math.sin(a)*spot.radius*1.95,.07]);}
-    this.poly(points,'#b941294f','#f5b46c');
+    this.poly(points,fill,stroke);
   }
   effects(ctx){
     const g=this.g;
@@ -657,12 +721,13 @@ class FirstPerson {
     const g=this.g,age=g.elapsed-(hero.swing??-10),hit=Math.max(0,1-age/.38),compact=w<650,scale=Math.min(w/(compact?850:1100),h/650);
     const moving=Math.hypot(g.input.forward||0,g.input.side||0)>0;
     const recoil=this.reduceMotion?0:Math.max(0,1-(g.elapsed-(hero.lastHit??-10))/.14)*7;
-    const bob=recoil+(moving?Math.sin(g.elapsed*9)*5:Math.sin(g.elapsed*2)*1.5);
+    const gait=hero.evade?.kind==='gallop'?Math.sin(hero.evade.age*24)*8:hero.evade?.kind==='backstep'?-14*Math.sin(hero.evade.age/hero.evade.total*Math.PI):0;
+    const bob=recoil+(this.reduceMotion?0:gait)+(moving?Math.sin(g.elapsed*9)*5:Math.sin(g.elapsed*2)*1.5);
     const low=hero.evade?hero.evade.kind==='slide'?45:hero.evade.kind==='roll'?90:0:0;
     const pose=this.attackPose(hero),recover=1-pose.recovery;
     if(hero.type==='knight'||hero.type==='spearman'){
-      const thrust=pose.active?pose.sweep*recover:0;
-      ctx.save();ctx.translate(w*.64-thrust*45*scale,h*(compact?.48:.79)-thrust*80*scale+bob);ctx.scale(scale,scale);
+      const thrust=Math.max(pose.active?pose.sweep*recover:0,hero.type==='knight'&&hero.chargeLeft>0?Math.min(1,(2-hero.chargeLeft)*3,hero.chargeLeft*5):0);
+      ctx.save();ctx.translate(w*.64-thrust*45*scale,h*(compact?.48:.79)-thrust*80*scale+bob);ctx.scale(scale,scale);if(hero.type==='knight'&&hero.chargeLeft>0)ctx.rotate(-.22*thrust);
       const knight=hero.type==='knight',front=[0,-120],rear=[-81,60],offhand=knight?[-150,69]:front;
       this.arm(ctx,[280,220],[125,125],rear,true);this.arm(ctx,[-390,230],[-205,55],offhand,knight);
       ctx.strokeStyle='#806b48';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-140,190);ctx.lineTo(90,-320);ctx.stroke();

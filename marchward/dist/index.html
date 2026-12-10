@@ -21,10 +21,10 @@
     <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
     <div class="home-intro"><small>你的征途，从一柄剑开始</small><h2>整装，再出发。</h2><p>从营地出发，跨过灰石桥，向王冠堡垒前进。跟着「下一站」开始你的单人战役。</p></div>
     <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
+      <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研习 · 分配能力点</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
       <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
-        <div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
+        <div class="endless-entry"><div><strong>无尽哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑战无尽 →</button></div><div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
         <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
         <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵达</span><button id="route-back">回到推荐关卡</button></div></section>
     </div>
@@ -38,7 +38,9 @@
       <small>Esc 释放鼠标并暂停 · 切换窗口后也会暂停</small>
     </section>
     <div id="combat-hud" hidden aria-label="统领攻击与技能">
-      <div class="practice-status"><span id="practice-label">经验 0 / 30 · 下一招破阵冲锋</span><span class="skill-track"><i id="practice-fill"></i></span></div>
+      <div class="combat-controls"><div class="practice-status"><span id="practice-label">经验 0 / 30 · 下一招破阵冲锋</span><span class="skill-track"><i id="practice-fill"></i></span></div>
+        <button id="switch-view" type="button" aria-keyshortcuts="V">切换到第三人称</button>
+      </div>
       <div class="ability-row"><button class="ability-tile basic-action" data-slot="basic" data-key="KeyJ" aria-label="LMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>LMB</kbd></button><button class="ability-tile skill-action" data-slot="primary" data-key="KeyE" aria-label="RMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>RMB</kbd></button><button class="ability-tile movement-status" data-slot="mobility" data-key="ShiftLeft" aria-label="Shift"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>Shift</kbd></button><div id="aux-skills"><button class="ability-tile " data-slot="secondary" data-key="KeyR" aria-label="R"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>R</kbd></button><button class="ability-tile " data-slot="ultimate" data-key="KeyT" aria-label="T"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>T</kbd></button></div></div>
     </div>
     <div id="pilot-help">选中角色并任命统领；选士兵后点地图指定驻守地点。</div>

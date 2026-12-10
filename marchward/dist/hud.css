@@ -53,6 +53,13 @@ html,body{height:100%;min-width:0;overflow:hidden}
 
 #combat-hud{width:max-content;max-width:calc(100% - 20px);align-items:center;flex-direction:column;gap:5px}
 #combat-hud .practice-status{width:max-content;max-width:100%;align-self:center}
+.combat-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+#dialog[data-view=run-upgrade] .close-dialog{display:none}
+.run-choice{text-align:left;color:var(--pine);cursor:pointer}
+.run-choice:hover,.run-choice:focus-visible{outline:2px solid #57755b;outline-offset:2px}
+#switch-view{pointer-events:auto;padding:6px 10px;color:#f5e5b8;background:#203c33ed;border:1px solid #ac9e75;border-radius:4px;font:600 13px system-ui;touch-action:manipulation}
+@media(pointer:fine){#switch-view::after{content:' V';color:#c8bd98}}
+@media(pointer:coarse){#switch-view{min-height:40px}}
 .ability-row{display:flex;align-items:center;justify-content:center;gap:6px}
 #combat-hud #aux-skills{display:contents}
 #combat-hud .ability-tile{--ink:#edd6a3;position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px;min-width:0;padding:3px 5px 9px;margin:0;overflow:hidden;border:1px solid #b2a075;border-radius:5px;background:radial-gradient(ellipse at 30% 14%,#516351,#203a32 73%);box-shadow:inset 0 0 0 2px #22392d,0 2px 6px #10221966;color:var(--ink);touch-action:none;user-select:none}
@@ -72,3 +79,5 @@ html,body{height:100%;min-width:0;overflow:hidden}
 @media(max-width:850px){.home-campaign{grid-row:1}.home-campaign .home-launch{padding:16px}.route-nav,.route-legend{padding:10px 15px}.route-stop b{font-size:10px}.home-campaign .home-launch #home-stage-name{font-size:22px}}
 
 #lane-order[hidden],#troop-map[hidden]{display:none}.home-heroes{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.order-tools{flex-wrap:wrap}
+
+#home-talents{margin-top:16px;width:100%}.endless-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px;background:#323c35;border-top:1px solid #af9b7044}.endless-entry small{display:block;margin-top:4px;color:#cecaad;font-size:11px}.talent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.talent-card{display:grid;gap:8px;padding:12px;background:#fff9ea;border:1px solid #bea979;border-radius:4px}.talent-card header{display:flex;align-items:center}.talent-card kbd{margin-left:auto}.talent-card p{font-size:13px;line-height:1.65}.talent-card small{color:#766440}.talent-card button{align-self:end}

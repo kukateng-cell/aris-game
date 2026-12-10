@@ -29,7 +29,7 @@
       hp: 115, speed: 2.12, range: 17, damage: 26, interval: 2.2, cooldown: 10, power: 79
     },
     knight:{name:'游骑骑士',role:'骑兵',art:'knight.svg',skill:'骑枪冲锋',color:'#718795',
-      description:'骑马作战，以骑枪刺击，行军速度更快。',skillDescription:'策马向前冲锋，以骑枪重击沿途的敌人。',
+      description:'骑马作战，以骑枪刺击，行军速度更快。',skillDescription:'策马先蓄速再冲锋，以骑枪撞退沿途小兵。建筑不会被推动。',
       mobility:{kind:'gallop',name:'策马疾行',short:'疾行',cost:34,cooldown:3,duration:.8,resource:'体力',description:'短暂策马加速，不提供翻滚式的闪避保护。'},
       hp:230,speed:2.7,range:5.2,damage:30,interval:1.9,cooldown:11,power:72},
     spearman:{name:'边境枪兵',role:'长兵器',art:'spearman.svg',skill:'疾风突刺',color:'#a58d58',
@@ -53,14 +53,15 @@
       description:"独自迎战三波巡兵。盾兵会包抄，弓兵会预瞄射击；击退全部九名小兵即可获胜。"},
     {name:'营地初试',swarm:true,training:true,hp:3,limit:180,waveSizes:[1,1,1],enemyHp:40,enemyDamage:5,enemySpeed:1.7,windup:1,
       chapter:'序章 I',region:'西岸训练营',english:'First Steps',art:'arena.webp',fort:'营地陪练',
-      description:'只用 WASD 移动和左键普攻，逐个击退三名陪练。击退全部陪练并通关后，学会右键技能。'},
+      description:'只用 WASD 移动和左键普攻，逐个击退三名陪练。击退全部陪练后，可用能力点点亮右键技能。'},
     {name:'右键技能演练',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
       chapter:'序章 II',region:'营地林缘',english:'Edge of the Woods',art:'arena.webp',fort:'林缘巡兵',
-      description:'本关至少使用一次右键技能，并击退巡兵。完成后学会当前角色的 Shift 专属位移。'},
+      description:'本关至少使用一次右键技能，并击退巡兵。完成后可在技能研习点亮 Shift 位移。'},
     {name:'专属位移演练',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
       chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
       description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后开放攻城，并解锁边境枪兵。'}
   ];
+  STAGES.push({name:'无尽哨站',chapter:'无尽挑战',region:'边境哨站',fort:'无尽巡兵',art:'arena.webp',description:'每通过三波选择一次本局强化，每十波单挑一位英雄首领。',swarm:true,endless:true,hp:1,limit:Infinity});
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -68,7 +69,18 @@
   ];
   TYPES.warden={...TYPES.mage,name:'苔林守望者',art:'warden.svg',role:'支援',skill:'春潮',skillDescription:'为自己与附近的步卒恢复 42 生命，并获得短时护盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
   TYPES.storm={...TYPES.mage,name:'鸣雷使',art:'storm.svg',role:'雷术',skill:'连锁雷鸣',skillDescription:'击中前方目标，电弧再跳向附近两个敌人。',damage:22,range:15,cooldown:9,color:'#689fab'};
+  TYPES.warden.mobility={...TYPES.mage.mobility,kind:'rootstep',name:'藤甲踏步',short:'藤步',cost:32,cooldown:4,duration:.68,description:'以藤甲护身前移，获得 20 点护盾，持续 3 秒。适合顶住一次反击。'};
+  TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣电穿行',short:'雷驰',cost:36,cooldown:4.8,duration:.32,description:'沿选定方向极速突进，近身掠过敌人时造成一次 24 点电击。'};
   const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
+  const BOSS_SKILLS={
+    guard:{name:'裂地回旋',hint:'剑士原地蓄力，退到圆外',range:5,radius:4.6,windup:1.35},
+    ranger:{name:'三连追矢',hint:'三次箭击会分别瞄准，持续走位',range:19,radius:1.8,windup:.85},
+    mage:{name:'双重星陨',hint:'同一片落点会被击中两次',range:20,radius:3.8,windup:1.4},
+    knight:{name:'铁骑奔袭',hint:'向侧面移动，让开冲锋路线',range:14,radius:2.1,windup:1.45},
+    spearman:{name:'贯阵长枪',hint:'向侧面走，避开直线枪阵',range:8,radius:1.35,windup:.95},
+    warden:{name:'林息复苏',hint:'命中正在施法的守望者可打断回血',range:22,windup:2.2},
+    storm:{name:'十字雷阵',hint:'离开中心，斜向穿过雷圈间隙',range:20,radius:2.1,windup:1.5}
+  };
   const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
   const SKILLS={
@@ -132,6 +144,7 @@
     static world = WORLD;
     static unlocks=UNLOCKS;
     static skillbook=SKILLS;
+    static bossSkills=BOSS_SKILLS;
     static campaign=CAMPAIGN;
     static artwork(type){return `assets/${TYPES[type].art || type+'.webp'}`;}
     static recommendedStage(completed=[]){return CAMPAIGN.find(i=>!completed.includes(i))??0;}
@@ -163,24 +176,41 @@
       this.primaryUnlockedTypes=this.unlockedTypes.filter(t=>cleared(6)&&primary.includes(t));
       this.mobilityUnlockedTypes=this.primaryUnlockedTypes.filter(t=>cleared(7)&&record('mobilityUnlockedTypes').includes(t));
       this.trainedTypes=this.mobilityUnlockedTypes.filter(t=>cleared(8)&&record('trainedTypes').includes(t));
+      this.waveBest=MarchGame.normalizePractice(progress.waveBest);
+      this.ranks={};
+      for(const t of CLASS_ORDER){
+        this.ranks[t]={};
+        for(const slot of ['primary','mobility','secondary','ultimate']){
+          const old=slot==='mobility'?this.mobilityLearned(t):this.learned(t,slot);
+          this.ranks[t][slot]=progress.ranks?clamp(Math.floor(Number(progress.ranks[t]?.[slot])||0),0,3):Number(old);
+        }
+      }
       this.chosenType=this.unlockedTypes.includes(progress.selectedType)?progress.selectedType:'guard';
       this.reset(stageIndex??MarchGame.recommendedStage(this.completedStages));
     }
 
     get unlockedTypes(){return CLASS_ORDER.filter(type=>UNLOCKS[type]===null || this.completedStages.includes(UNLOCKS[type]));}
-    get waveCount(){return this.stage.waveSizes?.length||3;}
-    get swarmTotal(){return this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
+    get waveCount(){return this.stage.endless?Infinity:this.stage.waveSizes?.length||3;}
+    get swarmTotal(){return this.stage.endless?Infinity:this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
     learned(type,slot='primary'){return slot==='primary'?this.primaryUnlockedTypes.includes(type):(slot==='secondary'?this.mobilityLearned(type):this.trainingComplete(type)) && this.practiceXP[type]>=(SKILLS[type].find(s=>s.slot===slot)?.xp??Infinity);}
     mobilityLearned(type){return this.mobilityUnlockedTypes.includes(type);}
     trainingComplete(type){return this.trainedTypes.includes(type);}
+    level(t){return 1+Math.floor(this.practiceXP[t]/30);}
+    points(t){return Math.max(0,this.level(t)-1+Math.floor(this.waveBest[t]/3)-Object.values(this.ranks[t]).reduce((a,b)=>a+b,0));}
+    eligible(t,slot){return slot==='mobility'?this.mobilityLearned(t):this.learned(t,slot);}
+    invest(t,slot){
+      if(this.phase!=='ready'||!this.unlockedTypes.includes(t)||!Object.hasOwn(this.ranks[t],slot)||!this.eligible(t,slot)||this.ranks[t][slot]>=3||!this.points(t))return false;
+      this.ranks[t][slot]++;this.practiceRevision++;return true;
+    }
+    cdFactor(t,slot){return 1-.18*Math.max(0,this.ranks[t][slot]-1);}
     canUse(type,slot){
-      if(slot==='mobility')return this.mobilityLearned(type)&&![6,7].includes(this.stageIndex);
-      if(!this.learned(type,slot)||this.stageIndex===6)return false;
-      if(slot==='primary')return true;
-      return this.stageIndex!==7 && (slot!=='ultimate'||this.stageIndex!==8);
+      if(this.stageIndex===6)return false;
+      if(this.stageIndex===7)return slot==='primary'&&this.learned(type);
+      if(this.stageIndex===8&&slot==='mobility')return this.mobilityLearned(type);
+      return !!this.ranks[type][slot]&&this.eligible(type,slot)&&(this.stageIndex!==8||slot!=='ultimate');
     }
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
-    canEnterStage(index){const type=this.units[this.captain].type;return index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index<6&&this.trainingComplete(type);}
+    canEnterStage(index){const type=this.units[this.captain].type;return index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index<6&&this.trainingComplete(type);}
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
@@ -188,6 +218,8 @@
       this.phase = "ready";
       this.paused = false;
       this.elapsed = 0;
+      this.runRanks={vitality:0,power:0,recovery:0};
+      this.upgradePending=false;
       this.commandIn = Infinity;
       this.commandLeft = 0;
       this.commandCount = 0;
@@ -226,7 +258,9 @@
       this.waveRest=null;
       this.priority=null;
       const hero=this.units[this.captain],training=this.stage.training;
-      this.mobs=Array.from({length:this.stage.waveSizes?.[this.wave-1]??this.wave+1},(_,i)=>{
+      const bossWave=this.stage.endless&&this.wave%10===0;
+      const count=bossWave?1:this.stage.endless?Math.min(8,2+Math.floor((this.wave-1)/2)):this.stage.waveSizes?.[this.wave-1]??Math.min(10,this.wave+1);
+      this.mobs=Array.from({length:count},(_,i)=>{
         const bow=training?this.stageIndex===8 && i===this.stage.waveSizes[this.wave-1]-1:i%2===1;
         const hp=training?this.stage.enemyHp-(bow?18:0):bow?110:160;
         const heading=hero.x>84?Math.PI:this.yaw,a=heading+(i-(this.stage.waveSizes?.[this.wave-1]||1)/2)*.4;
@@ -236,6 +270,29 @@
           windupTime:training?this.stage.windup:undefined,flank:training?this.stageIndex===6?0:.5:undefined,
           action:'march',state:training?'陪练接近':'接近中',dodgeIn:training&&this.stageIndex!==8?999:1.8+i*.7,dodgeLeft:0};
       });
+      if(this.stageIndex===5){this.mobs.forEach((m,i)=>{
+        m.bow=this.wave===2?i>0:this.wave===3?i===1:m.bow;
+        if(this.wave===3&&i===0){m.elite=true;m.hp=m.maxHp=216;m.damage=23;m.windupTime=1.05;}
+        const a=this.yaw+(i-(this.mobs.length-1)/2)*.72,d=14+i%2*4;
+        m.x=clamp(hero.x+Math.cos(a)*d,4,96);m.y=clamp(hero.y+Math.sin(a)*d*ASPECT,5,95);
+      });}
+      if(this.stage.endless){
+        const w=this.wave,angle=this.yaw+(w%3-1)*.7;
+        this.mobs.forEach((m,i)=>{
+          const a=angle+(i-(this.mobs.length-1)/2)*.55;
+          m.x=clamp(hero.x+Math.cos(a)*(10+i%3),4,96);m.y=clamp(hero.y+Math.sin(a)*(19+i%3),6,94);
+          m.elite=w%3===0&&i===0;m.bow=w%3===2?i%3!==0:i%3===2;
+          m.hp=m.maxHp=(m.bow?32:46)+w*8+(m.elite?55+w*3:0);
+          m.damage=6+Math.floor(w*1.4)+(m.elite?6:0);m.speed=Math.min(4.4,1.95+w*.14);m.windupTime=Math.max(.4,.9-w*.023);
+          if(bossWave){
+            const type=CLASS_ORDER[(w/10-1)%CLASS_ORDER.length];
+            m.bossType=type;m.name=TYPES[type].name;m.elite=false;
+            m.bow=['ranger','mage','warden','storm'].includes(type);
+            m.hp=m.maxHp=Math.round(TYPES[type].hp*(1.6+w*.055));
+            m.specialIn=1.8;m.state='首领迎战';
+          }
+        });
+      }
       if(training && hero.type==='ranger'){
         // Archer evolution trains range first, then tracking, then evasive movement.
         this.mobs.forEach((m,i)=>{
@@ -284,6 +341,7 @@
         const range=mob.bow?11:3.2;
         mob.heading=Math.atan2((victim.y-mob.y)/ASPECT,victim.x-mob.x);
         mob.cooldown=Math.max(0,mob.cooldown-dt);
+        if(mob.bossType && this.advanceBossSkill(mob,victim,dt))continue;
         if(this.enemyDodge(mob,victim,dt))continue;
         if(mob.windup) {
           mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';
@@ -317,6 +375,60 @@
       const nearest=this.mobs.filter(m=>m.hp).sort((a,b)=>distance(a,hero)-distance(b,hero))[0];
       const priority=this.mobs[this.priority];
       this.target=priority?.hp && distance(priority,hero)<=TYPES[hero.type].range ? priority : nearest || this.target;
+    }
+
+    advanceBossSkill(boss,hero,dt){
+      const type=boss.bossType,skill=BOSS_SKILLS[type];
+      if(!boss.cast){
+        boss.specialIn=Math.max(0,boss.specialIn-dt);
+        if(boss.specialIn || boss.windup || boss.dodgeLeft || distance(boss,hero)>skill.range ||
+          type==='warden' && boss.hp>=boss.maxHp)return false;
+        const mark=(x,y)=>({x:clamp(x,2,97),y:clamp(y,4,96),radius:skill.radius});
+        const dx=Math.cos(boss.heading),dy=Math.sin(boss.heading);
+        let spots=[mark(hero.x,hero.y)];
+        if(type==='guard')spots=[mark(boss.x,boss.y)];
+        if(type==='knight'||type==='spearman'){
+          const reach=type==='knight'?Math.min(14,distance(boss,hero)+2):8;
+          spots=Array.from({length:Math.ceil(reach)+1},(_,i)=>{
+            const d=Math.min(i,reach);return mark(boss.x+dx*d,boss.y+dy*d*ASPECT);
+          });
+        }
+        if(type==='storm')for(const [sx,sy] of [[1,0],[-1,0],[0,1],[0,-1]])
+          spots.push(mark(hero.x+sx*4,hero.y+sy*4*ASPECT));
+        if(type==='warden')spots=[];
+        this.warnings=spots;
+        boss.cast={left:skill.windup,hitsLeft:type==='ranger'?3:type==='mage'?2:1};
+        boss.action='windup';boss.state=skill.name;
+        return true;
+      }
+      boss.cast.left-=dt;
+      if(boss.cast.left>0)return true;
+      if(type==='warden')boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.12));
+      else{
+        if(type==='knight'){
+          const end=this.warnings[this.warnings.length-1];this.moveUnit(boss,end.x,end.y);
+        }
+        if(this.warnings.some(s=>distance(s,hero)<=s.radius))
+          this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area');
+        for(const s of this.warnings)this.emit('bossImpact',skill.name,boss,s).radius=s.radius;
+      }
+      if(--boss.cast.hitsLeft){
+        boss.cast.left=type==='mage'?.9:.7;
+        if(type==='ranger')this.warnings=[{x:hero.x,y:hero.y,radius:skill.radius}];
+      }else this.endBossCast(boss);
+      return true;
+    }
+
+    endBossCast(boss){
+      boss.cast=null;this.warnings=[];boss.specialIn=5.5;boss.cooldown=1.1;
+      boss.swing=this.elapsed;boss.action='recover';boss.state='收势中';
+    }
+
+    chooseRunUpgrade(key){
+      if(!this.upgradePending || !Object.hasOwn(this.runRanks,key))return false;
+      this.runRanks[key]++;this.upgradePending=false;
+      if(key==='vitality'){const u=this.units[this.captain];u.maxHp+=35;u.hp+=35;}
+      return true;
     }
 
     start() {
@@ -419,7 +531,7 @@
           if (this.commandLeft < 1e-8) this.resumeCommand();
           continue;
         }
-        if (this.phase !== "running") return;
+        if (this.phase !== "running" || this.upgradePending) return;
         const step = Math.min(left, 1 / 30, this.commandIn);
         left -= step;
         this.elapsed += step;
@@ -441,7 +553,14 @@
           const next=this.mobs.find(m=>m.hp);
           if (next) this.target=next;
           else if (this.wave<this.waveCount){
-            if(this.stage.training){
+            if(this.stage.training||this.stage.endless){
+              if(this.stage.endless&&this.waveRest==null){const t=this.chosenType;
+                if(this.wave>this.waveBest[t]){this.waveBest[t]=this.wave;this.practiceRevision++;}
+                const u=this.units[0];if(u.hp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.16));
+                if(u.hp && this.wave%3===0){
+                  this.upgradePending=true;this.waveRest=2.5;return;
+                }
+              }
               this.waveRest=(this.waveRest??2.5)-step;
               if(this.waveRest<=0)this.spawnWave();
             }else this.spawnWave();
@@ -472,10 +591,11 @@
       if(!u.evade && !u.staminaWait)u.stamina=Math.min(100,u.stamina+22*dt);
       u.chargeLeft=Math.max(0,u.chargeLeft-dt);
       if(u.chargeLeft>0)f=Math.max(1,f);
-      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?1.85:1)*dt/Math.max(1,Math.hypot(f,side));
+      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):1)*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
-        const e=u.evade,progress=e.age/e.total,speed=e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
+        const e=u.evade,progress=e.age/e.total,speed=e.kind==='rootstep'?6:e.kind==='surge'?21:e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
         if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
+        if(e.kind==='surge')for(const foe of this.enemies())if(foe.hp&&distance(u,foe)<2.8&&!e.struck.has(foe)&&this.lineOfSight(u,foe)){e.struck.add(foe);this.skillHit(u,foe,24);}
         e.age+=dt;e.left=Math.max(0,e.left-dt);if(e.left<1e-8)u.evade=null;
       }else this.moveUnit(u,u.x+stride*(f*Math.cos(this.yaw)-side*Math.sin(this.yaw)),
         u.y+ASPECT*stride*(f*Math.sin(this.yaw)+side*Math.cos(this.yaw)));
@@ -529,9 +649,10 @@
         Object.assign(u,landing);u.blinkAt=this.elapsed;
         this.emit('blink',ability.name,from,landing);
       }
-      u.evade={kind,total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
+      if(kind==='rootstep'){u.shield=Math.max(u.shield||0,20);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);}
+      u.evade={kind,struck:new Set(),total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
       this.lessonUsed.mobility=true;
-      u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown;u.chargeLeft=0;
+      u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown*this.cdFactor(u.type,'mobility');u.chargeLeft=0;
       if(kind==='roll')u.attackAnimation=null;
       this.emit('evade',ability.name,u,u);return true;
     }
@@ -590,7 +711,7 @@
 
     heroSkill(u) {
       if(!this.canUse(u.type,'primary'))return false;
-      const t=TYPES[u.type];u.nextSkill=t.cooldown;u.skillSwing=this.elapsed;
+      const t=TYPES[u.type];u.nextSkill=t.cooldown*this.cdFactor(u.type,'primary');u.skillSwing=this.elapsed;
       this.lessonUsed.primary=true;
       if(u.type==='warden'){
         for(const a of [u,...this.troops])if(a.hp&&distance(a,u)<14)a.hp=Math.min(a.maxHp,a.hp+42);
@@ -616,7 +737,7 @@
     heroAux(u,slot){
       const skill=SKILLS[u.type].find(s=>s.slot===slot);
       if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
-      u.auxCooldowns[slot]=skill.cooldown;u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
+      u.auxCooldowns[slot]=skill.cooldown*this.cdFactor(u.type,slot);u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
@@ -644,6 +765,7 @@
       if(u.chargeLeft>0)for(const enemy of this.frontEnemies(u,t.range+1,.72)) {
         if(u.chargeHits?.has(enemy))continue;
         u.chargeHits?.add(enemy);this.skillHit(u,enemy,t.power);
+        if(u.type==='knight'&&enemy.hp&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
       }
       if(u.burstShots>0) {
         u.burstIn-=dt;
@@ -752,8 +874,14 @@
     }
 
     hitTarget(kind, unit, amount, text, target=this.target) {
+      if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
+        amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
+      }
       const dealt = Math.min(target.hp, amount);
       target.hp -= dealt;
+      if(dealt && target.cast && (!target.hp || target.bossType==='warden'))this.endBossCast(target);
+      if(dealt && !target.hp && this.runRanks.recovery && unit.hp)
+        unit.hp=Math.min(unit.maxHp,unit.hp+5*this.runRanks.recovery);
       if(target.post&&dealt&&!target.hp){this.castle.hp=Math.max(0,this.castle.hp-Math.ceil(this.castle.maxHp*.25));this.emit('breach','碉堡失守，城防下降',unit,target);}
 
       if(kind==='attack')unit.swing=this.elapsed;

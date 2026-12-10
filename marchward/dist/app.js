@@ -36,7 +36,7 @@
   const pilot=new FirstPerson(game);
   const dialog = $("dialog");
   function saveProgress(){
-    try{localStorage.setItem('marchward-progress',JSON.stringify({version:6,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
+    try{localStorage.setItem('marchward-progress',JSON.stringify({version:7,ranks:game.ranks,waveBest:game.waveBest,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
   }
   function unlockText(type){return game.unlockedTypes.includes(type)?'已解锁':'通关'+MarchGame.stages[MarchGame.unlocks[type]].name+'解锁';}
   let lastPhase = game.phase;
@@ -112,7 +112,7 @@
       if(now-lastHurtSound<.065)return;lastHurtSound=now;layer('sine',128,43,.22,.16);layer('noise',740,260,.14,.13);
     }else if(e.kind==='swing'){
       if(type==='ranger')layer('triangle',470,155,.12,.055);
-      else if(type==='mage')layer('sine',310,680,.15,.06);
+      else if(['mage','warden','storm'].includes(type))layer('sine',310,680,.15,.06);
       else layer('noise',720,2600,.16,.145);
     }else if(['cast','technique','meteor'].includes(e.kind)||e.kind==='skill'&&!e.amount){layer('triangle',220,550,.18,.04);}
   }
@@ -159,8 +159,21 @@
     $("phase-badge").className = "phase-badge " + (phase === "command" ? "command" : phase === "running" || phase === "won" ? "active":"");
     text("health-numbers",game.swarm ? (game.swarmTotal-game.defeated)+" / "+game.swarmTotal : game.target.hp.toLocaleString("en-US")+" / "+game.target.maxHp.toLocaleString("en-US"));
     $("hp-fill").style.width = ((game.swarm ? (game.swarmTotal-game.defeated)/game.swarmTotal : game.target.hp/game.target.maxHp)*100)+"%";
+    if(game.stage.endless){const alive=game.mobs.filter(m=>m.hp).length;
+      text('objective-kind','无尽哨站 · 第 '+game.wave+' 波');text('health-numbers',alive+' / '+game.mobs.length);
+      text('enemy-detail',game.waveRest!=null?'波次完成 · 休整恢复生命':'本波'+(game.wave%3===0?'精锐突击':game.wave%3===2?'弓手压阵':'步兵推进')+' · 累计击退 '+game.defeated);
+      $('hp-fill').style.width=100*alive/game.mobs.length+'%';}
+    if(game.stage.endless){
+      const boss=game.mobs[0];
+      if(boss.bossType){
+        const ability=MarchGame.bossSkills[boss.bossType];
+        text('target-name','英雄首领 · '+boss.name);text('hp-label','首领生命');
+        text('health-numbers',boss.hp+' / '+boss.maxHp);$('hp-fill').style.width=100*boss.hp/boss.maxHp+'%';
+        text('enemy-detail',!boss.hp?'首领已击退 · 休整中':(boss.cast?'正在施放':'绝技')+'「'+ability.name+'」 · '+ability.hint);
+      }else if(game.wave%10===9 && game.waveRest!=null)text('enemy-detail','下一波将迎战英雄首领');
+    }
     const time = formatTime(game.elapsed);
-    const limit = formatTime(game.stage.limit);
+    const limit = game.stage.endless?'无时限':formatTime(game.stage.limit);
     keyed("time-value",time+limit,"<b>"+time+"</b> / "+limit);
     const inCommand = phase === "command";
     text('window-label',game.world?'步卒军令':'单人战斗');
@@ -183,6 +196,7 @@
       card.classList.toggle("selected",selected);
       card.querySelector(".unit-select").setAttribute("aria-pressed",String(selected));
       card.querySelector(".life").textContent="生命 "+unit.hp+"/"+unit.maxHp;
+      if(game.stage.endless)card.querySelector('.fighter-stats span:last-child').textContent='攻击 '+Math.round(MarchGame.types[unit.type].damage*(1+.12*game.runRanks.power));
       card.querySelector(".life-track i").style.width=(unit.hp/unit.maxHp*100)+"%";
       card.querySelector(".fighter-info strong").textContent=(unit.id===game.captain?"★ ":"")+unit.name;
       card.title=unit.status+" · "+MarchGame.types[unit.type].skill;
@@ -209,7 +223,17 @@
     $("nav-codex").classList.toggle("current",view === "codex");
 
   }
-  function closeDialog(){ if (dialog.open) {dialog.close();if(pilot.active())pilot.engage();} }
+  function closeDialog(){ if (dialog.open && !(dialog.dataset.view==='run-upgrade' && game.upgradePending)) {dialog.close();if(pilot.active())pilot.engage();} }
+  function runUpgrade(){
+    const u=game.units[game.captain],r=game.runRanks;
+    const choices=[
+      ['vitality','强健体魄','生命上限 '+u.maxHp+' → '+(u.maxHp+35)+'，同时恢复 35 点生命。'],
+      ['power','战技精通','技能伤害加成 '+25*r.power+'% → '+25*(r.power+1)+'%，普攻加成 '+12*r.power+'% → '+12*(r.power+1)+'%。'],
+      ['recovery','乘胜回春','每击退一名敌人，恢复生命 '+5*r.recovery+' → '+5*(r.recovery+1)+' 点。']
+    ];
+    showDialog(title('ENDLESS WATCH','第 '+game.wave+' 波已通过')+'<p class="dialog-desc">选择一项本局强化。相同强化可以叠加，选好后继续迎战。</p><div class="talent-grid">'+
+      choices.map(([key,name,detail])=>'<button type="button" class="talent-card run-choice" data-run-upgrade="'+key+'"><strong>'+name+'</strong><p>'+detail+'</p><small>选择强化 →</small></button>').join('')+'</div>','run-upgrade');
+  }
   function title(eyebrow,name) { return '<div class="dialog-label" lang="en">'+eyebrow+'</div><h2 id="dialog-title">'+name+'</h2>'; }
   function dialogButton(action, label, primary=false, image="") {
     return '<button class="'+(primary?"primary-button":"paper-button")+'" data-action="'+action+'">'+(image?elIcon(image):"")+label+'</button>';
@@ -217,8 +241,8 @@
   function guide() {
     const rows=[
       ['squad','独自出征','在主界面选择一名已解锁角色与关卡。每场只有一位英雄。攻城另带三名普通步卒，F 切换北滩、中桥或南滩。按 M 打开沙盘，点击地面指定步卒集结点。每座碉堡被摧毁后削减四分之一城防，技能训练也只由该角色完成。新进度只有剑士，角色通关后逐步解锁。'],
-      ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试学会右键技能；通关右键技能演练学会 Shift；位移演练需实际使用 Shift，完成后开放攻城与试炼。每名角色独立训练。'],
-      ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后学习 R，完成位移演练并达到 120 经验后学习 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
+      ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后开放攻城与试炼。每名角色独立训练。'],
+      ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
       ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城可经中央石桥、北滩或南滩过河，攻击城门或逐座击破外围碉堡，留意开门出击的守军。'],
       ['camp','返回主界面','结算时点击返回主界面，或按 Esc 后点击顶部主界面按钮。中途返回会结束本场战斗，已获得的经验与解锁会保存。']
@@ -229,8 +253,18 @@
   function codex(type=game.units[game.selected].type) {
     const t=MarchGame.types[type];
     const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解锁')+'</button>').join("");
-    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.learned(type,s.slot)?'已学会':s.slot==='primary'?'通关营地初试解锁':(s.slot==='secondary'?'完成右键演练':'完成位移演练')+'并累计 '+s.xp+' 经验解锁')+' · 冷却 '+s.cooldown+' 秒</p>').join('');
-    showDialog(title("FIELD BESTIARY","兵种图鉴")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 练习经验 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</strong><p>'+(game.mobilityLearned(type)?'已学会。':'通关该角色的右键技能演练解锁。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷却 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已点亮':game.learned(type,s.slot)?'可在技能研习点亮':s.slot==='primary'?'通关营地初试解锁':(s.slot==='secondary'?'完成右键演练':'完成位移演练')+'并累计 '+s.xp+' 经验解锁')+' · 冷却 '+s.cooldown+' 秒</p>').join('');
+    showDialog(title("FIELD BESTIARY","兵种图鉴")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 练习经验 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已点亮。':game.mobilityLearned(type)?'可在技能研习点亮。':'通关该角色的右键技能演练解锁。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷却 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+  }
+  function talents(){
+    const t=game.chosenType,hero=MarchGame.types[t],points=game.points(t);
+    const list=[...MarchGame.skillbook[t],{slot:'mobility',key:'Shift',...hero.mobility}];
+    const cards=list.map(({slot,key,name,description,cooldown})=>{
+      const r=game.ranks[t][slot],ready=game.eligible(t,slot);
+      const need={primary:'完成营地初试',mobility:'完成右键演练',secondary:'完成右键演练并积累 70 经验',ultimate:'完成位移演练并积累 120 经验'}[slot];
+      return '<article class="talent-card"><header>'+inlineSkill(t,slot)+'<strong>'+name+'</strong><kbd>'+key+'</kbd></header><p>'+description+'</p><small>'+(!ready?need:r?'已点亮 '+r+' / 3 阶':'可点亮')+' · 冷却 '+(cooldown*game.cdFactor(t,slot)).toFixed(1)+' 秒</small><button class="paper-button" data-invest="'+slot+'" '+(!ready||!points||r===3?'disabled':'')+'>'+(r===3?'已满阶':!ready?'尚未开放':!points?'需要 1 能力点':r?'强化 · 1 点':'点亮 · 1 点')+'</button></article>';
+    }).join('');
+    showDialog(title('SKILL BOOK',hero.name+' · 技能研习')+'<p class="dialog-desc">等级 '+game.level(t)+'　可用能力点 '+points+'。每 30 经验升一级，获得 1 点。无尽首次通过每组三波再得 1 点。训练课提供试用招式，实战技能在这里点亮。二阶、三阶分别缩短基础冷却 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
   }
   function stagePicker(duelsOnly=false) {
     const options=stages.map((s,i)=>{
@@ -256,13 +290,14 @@
   }
   function result() {
     const won=game.phase==="won";
+    if(game.stage.endless){showDialog(title('ENDLESS WATCH','无尽挑战结束')+'<p class="dialog-desc">抵达第 '+game.wave+' 波，累计击退 '+game.defeated+' 名敌人。经验与波次奖励已保留，当前可分配 '+game.points(game.chosenType)+' 点。</p><div class="dialog-actions">'+dialogButton('home','返回主界面',true,'camp')+'</div>','result');return;}
     const next=MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
     let note=won ? stages[game.stageIndex].fort+"的旗帜已经降下，你赢得了这场战役。" : "留意敌人的蓄力与地面预警，利用走位和攻击收势寻找反击机会。经验已保留。";
     if(won && !game.duel && [0,1,2].every(i=>typeof best[i]==="number")) note="三座城池均已攻克。你可以尝试不同角色，刷新各关的最佳用时。";
     if(game.duel) note=won ? game.stage.rival+"收起武器，向你的角色致意。" : game.stage.tactic;
     if(game.swarm) note=won?(game.stage.training?'本次训练完成，继续下一场练习。':'巡兵已经全部退场。'):"已击退 "+game.defeated+" 名巡兵。经验已保留，可以重新练习。";
-    if(game.learnedThisBattle.length)note+=' 本场学会：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
+    if(game.learnedThisBattle.length)note+=' 开放研习：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
     if(won && game.newUnlocks.length)note+=' 新角色已解锁：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（Shift · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色库，可在主界面单独选择出战。';
     showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"攻城胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"攻城超时"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'城防剩余')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
   }
@@ -284,18 +319,20 @@
     '独自击败逐风猎手，招募森林游侠。随后选她进入专属训练。',
     '击败星镜术士以招募星辉法师。',
     '在林道独自迎战三波巡兵，击退全部九名敌人，招募鸣雷使。',
-    '用移动和左键普攻击退三名陪练。通关后学会右键技能。',
-    '至少使用一次右键技能，并击退巡兵。通关后学会 Shift 位移。',
+    '用移动和左键普攻击退三名陪练。通关后可点亮右键技能。',
+    '至少使用一次右键技能，并击退巡兵。通关后可点亮 Shift 位移。',
     '用一次 Shift 专属位移，再击退所有巡兵。通关后开放攻城。'
   ];
   let routePage;
   function renderHome(resetRoute=true){
     const type=game.chosenType,t=MarchGame.types[type];
+    text('home-talents','技能研习 · '+game.points(type)+' 点可分配');
+    text('endless-record','最高通过 '+game.waveBest[type]+' 波 · 每三波选强化 · 每十波战首领');
     $('home-portrait').src=MarchGame.artwork(type);$('home-portrait').alt=t.name;
-    text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','练习经验 '+game.practiceXP[type]);
+    text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','Lv.'+game.level(type)+' · '+game.practiceXP[type]+' 经验');
     text('home-collection','已解锁 '+game.unlockedTypes.length+' / '+Object.keys(classes).length);
     $('home-heroes').innerHTML=Object.keys(classes).map(k=>'<button data-hero="'+k+'" aria-pressed="'+(type===k)+'" '+(game.unlockedTypes.includes(k)?'':'disabled')+' title="'+unlockText(k)+'"><img src="'+MarchGame.artwork(k)+'" alt=""><strong>'+MarchGame.types[k].name+'</strong><small>'+(game.unlockedTypes.includes(k)?(type===k?'已选择':'可出战'):unlockText(k))+'</small></button>').join('');
-    $('home-skills').innerHTML='<div><b>'+inlineSkill(type,'basic')+'左键 · 普通攻击</b><span>已掌握</span></div><div><b>'+inlineSkill(type,'primary')+'右键 · '+t.skill+'</b><span>'+(game.learned(type)?'已学会':'通关营地初试解锁')+'</span></div><div><b>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</b><span>'+(game.mobilityLearned(type)?'已学会':'通关右键技能演练解锁')+'</span></div>';
+    $('home-skills').innerHTML='<div><b>'+inlineSkill(type,'basic')+'左键 · 普通攻击</b><span>已掌握</span></div><div><b>'+inlineSkill(type,'primary')+'右键 · '+t.skill+'</b><span>'+(game.ranks[type].primary?'已点亮':game.learned(type)?'可在技能研习点亮':'先完成营地初试')+'</span></div><div><b>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</b><span>'+(game.ranks[type].mobility?'已点亮':game.mobilityLearned(type)?'可在技能研习点亮':'先完成右键演练')+'</span></div>';
     const order=MarchGame.campaign,done=i=>i===6?game.learned(type):i===7?game.mobilityLearned(type):i===8?game.trainingComplete(type):game.completedStages.includes(i);
     const next=order.find(i=>!done(i)),num=i=>String(order.indexOf(i)+1).padStart(2,'0');
     if(resetRoute)routePage=Math.floor(order.indexOf(homeStage)/3);
@@ -303,7 +340,7 @@
     text('route-progress',count+' / '+order.length+' 站已完成');
     text('route-caption',(next==null?'全程完成 · 自由重玩':homeStage===next?'◆ 下一站':done(homeStage)?'✓ 重温战役':'自选挑战')+'　／　第 '+num(homeStage)+' 站');
     text('home-stage-name',MarchGame.stages[homeStage].name);
-    text('home-stage-detail',type==='ranger'&&homeStage>=6?['游侠进化一 · 在远处用单箭击退陪练，学会穿云连射。','游侠进化二 · 用右键连射追踪游射陪练，通关学会翻滚。','游侠进化三 · 用 Shift 翻滚避箭，击退弓手完成训练。'][homeStage-6]:routeGoals[homeStage]);
+    text('home-stage-detail',type==='ranger'&&homeStage>=6?['游侠进化一 · 在远处用单箭击退陪练，开放穿云连射研习。','游侠进化二 · 用右键连射追踪游射陪练，通关开放翻滚研习。','游侠进化三 · 用 Shift 翻滚避箭，击退弓手完成训练。'][homeStage-6]:routeGoals[homeStage]);
     $('home-enter').disabled=!game.canEnterStage(homeStage);
     text('home-enter',done(homeStage)?'重玩此关 →':current===0?'开始训练 →':'进入此关 →');
     text('route-chapter','第 '+['一','二','三'][routePage]+' 章 · '+(routePage+1)+' / 3');text('route-name',chapters[routePage]);
@@ -335,6 +372,8 @@
   $('route-back').onclick=()=>{homeStage=game.recommendedFor();renderHome();};
   $('troop-map').onclick=()=>{if(game.world&&game.phase==='running'){game.paused=false;game.phase='command';game.commandLeft=Infinity;pilot.release();updateHUD();}};
   $('lane-order').onclick=()=>{game.orderLane((game.line+1)%3);updateHUD();};
+  $('home-talents').onclick=talents;
+  $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
   $('home-guide').onclick=guide;$('home-codex').onclick=()=>codex();
   function unitSettings(id){codex(game.units[id].type);}
@@ -367,6 +406,7 @@
   $("stages").addEventListener("click",()=>stagePicker());
   $("duels").addEventListener("click",()=>stagePicker(true));
   $("close-dialog").addEventListener("click",closeDialog);
+  dialog.addEventListener('cancel',e=>{if(dialog.dataset.view==='run-upgrade' && game.upgradePending)e.preventDefault();});
   dialog.addEventListener("close",()=>{$("nav-codex").classList.remove("current");lastFrame=performance.now();});
   dialog.addEventListener("click",e=>{if(e.target===dialog)closeDialog();});
   $("roster").addEventListener("click",e=>{
@@ -377,6 +417,11 @@
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.runUpgrade){
+      if(game.chooseRunUpgrade(b.dataset.runUpgrade)){closeDialog();updateHUD();}
+      return;
+    }
+    if(b.dataset.invest){if(game.invest(game.chosenType,b.dataset.invest)){saveProgress();renderHome();talents();}return;}
     if(b.dataset.codex)codex(b.dataset.codex);
     else if(b.dataset.delay!==undefined){game.setSkillDelay(Number(b.dataset.id),Number(b.dataset.delay));chime([392],.015);unitSettings(Number(b.dataset.id));}
     else if(b.dataset.stage!==undefined){const i=Number(b.dataset.stage); if(i===game.stageIndex) closeDialog(); else confirmReset(i);}
@@ -400,11 +445,12 @@
     lastFrame=now;
     pilot.syncInputState();
     if (!homeVisible && !document.hidden && !dialog.open && !pilot.suspended) game.tick(step*(game.phase==="command"?1:speed));
+    if(!homeVisible && game.upgradePending && !dialog.open)runUpgrade();
     if(game.practiceRevision!==lastPracticeRevision){
       lastPracticeRevision=game.practiceRevision;
       if(!saveProgress())notify('当前浏览器无法保存经验，本次学习在当前窗口有效。',4000);
       const learned=game.latestLearned.splice(0);
-      if(learned.length){notify('学会新技能：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
+      if(learned.length){notify('可在技能研习点亮：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
     }
     if(game.phase!==lastPhase) {
       if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"点击沙盘指定步卒的集结点，再点击完成指挥",3100);}

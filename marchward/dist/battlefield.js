@@ -2,7 +2,7 @@
   'use strict';
 
   const roman = ['I', 'II', 'III','IV','V'];
-  const terrains = ['terrain.webp', 'terrain-2.webp', 'terrain-3.webp', 'arena.webp', 'arena.webp', 'arena.webp','arena.webp','arena.webp','arena.webp'];
+  const terrains = ['terrain.webp', 'terrain-2.webp', 'terrain-3.webp', 'arena.webp', 'arena.webp', 'arena.webp','arena.webp','arena.webp','arena.webp','arena.webp'];
   const forts = ['灰石城堡', '雾松要塞', '王冠堡垒'];
   const colors = {guard: '#943f32', ranger: '#365a3f', mage: '#615077',knight:'#526c7c',spearman:'#8a764c'};
   const fullCircle = Math.PI * 2;

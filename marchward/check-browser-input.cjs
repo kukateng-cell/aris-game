@@ -27,6 +27,13 @@ async function main(){
     await page.waitForFunction(()=>document.pointerLockElement===document.getElementById('eyes'));
     await page.evaluate(()=>{testGame.commandIn=3600;});
     checkpoint('capture on start');
+    const view=page.locator('#switch-view');
+    await page.keyboard.down('w');
+    await page.keyboard.press('v');
+    await page.waitForFunction(()=>localStorage.getItem('marchward-view')==='third');
+    assert(await page.evaluate(()=>document.pointerLockElement===document.getElementById('eyes') && testGame.input.forward===1));
+    await page.keyboard.up('w');
+    checkpoint('V switches to third person while moving');
     const yaw=await page.evaluate(()=>testGame.yaw);
     await page.mouse.move(-300,200);await page.mouse.move(1700,600);await page.mouse.move(640,400);
     assert(await page.evaluate(()=>!!document.pointerLockElement));
@@ -39,7 +46,11 @@ async function main(){
     await page.waitForTimeout(220);
     assert.deepEqual(await page.evaluate(()=>({time:testGame.elapsed,x:testGame.units[0].x})),stopped);
     assert.equal(await page.evaluate(()=>testGame.input.attack),false);
-    await page.mouse.up();await page.keyboard.up('w');await capture();
+    await page.mouse.up();await page.keyboard.up('w');
+    await view.click();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('marchward-view')),'first');
+    assert(await page.locator('#mouse-lock-overlay').isVisible());
+    await capture();
     await page.waitForFunction(t=>testGame.elapsed>t,stopped.time);
     checkpoint('Escape freezes time and clears movement/attack; click resumes');
     await page.evaluate(()=>document.exitPointerLock());
