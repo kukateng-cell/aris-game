@@ -203,6 +203,7 @@ class FirstPerson {
     const footY=this.thirdPerson?Math.max(h*.44,Math.min(h*.79,combatHud.offsetTop-16-h*.065))-g.pitch*h*.1:0;
     const followH=footY-f*(heroEye/desiredDistance+.18);
     const H=aimH+(followH-aimH)*distance/desiredDistance;
+    this.horizon=H;
     this.camera=o=>{
       const dx=o[0]-camera.x,dy=(o[1]-camera.y)/1.95;
       return {x:-dx*Math.sin(yaw)+dy*Math.cos(yaw),z:dx*Math.cos(yaw)+dy*Math.sin(yaw),up:o[2]||0};
@@ -259,7 +260,7 @@ class FirstPerson {
       }
     }
     actors.push(...g.mobs.filter(m=>m.hp).map(m=>({...m,kind:m.bossType||(m.bow?'ranger':'guard')})));
-    if(g.duel)actors.push({...g.target,kind:g.stage.portrait==='hunter'?'ranger':'mage'});
+    if(g.duel)actors.push({...g.target,rival:true,kind:g.stage.portrait==='hunter'?'ranger':'mage'});
     else if(g.world)this.fortress(g.castle,g.stageIndex);
     for(const o of [...decorations,...actors]) {
       const p=this.project([o.x,o.y,0]);if(p.z<.3 || p.z>100 || p.x<-w*.4 || p.x>w*1.4)continue;
@@ -273,7 +274,19 @@ class FirstPerson {
         for(let j=0;j<7;j++)for(const side of [-1,1]){const x=w/2+side*w*(.35+(j%3)*.024),y=h*(evade.kind==='slide'?.68+j*.04:.16+j*.1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+side*w*.1,y+(y-h/2)*.3);ctx.stroke();}}
       if(evade.kind==='rootstep'){ctx.strokeStyle='#9bd38c';ctx.globalAlpha=v*.7;ctx.lineWidth=3;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(w/2+side*w*.19,h);ctx.quadraticCurveTo(w/2+side*w*.46,h*.92,w/2+side*w*.4,h*(.8-.3*v));ctx.stroke();}}
       ctx.restore();}
-    this.effects(ctx);if(!this.thirdPerson)this.weapon(ctx,hero,w,h);this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
+    this.effects(ctx);drawSkillMotion(this,ctx,hero);
+    if(!this.thirdPerson){
+      ctx.save();
+      const motion=hero.skillMotion,age=g.elapsed-(motion?.start??-10);
+      if(age>=0 && age<.72){
+        const lift=Math.sin(Math.PI*age/.72)*(this.reduceMotion?.35:1);
+        const sweep=motion.slot==='secondary'&&['guard','spearman'].includes(hero.type);
+        ctx.translate(sweep?w*.075*lift:0,-h*(sweep?.04:.065)*lift);
+        if(sweep){ctx.translate(w/2,h);ctx.rotate(lift*.23);ctx.translate(-w/2,-h);}
+      }
+      this.weapon(ctx,hero,w,h);ctx.restore();
+    }
+    this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
     if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
       ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻击预警 · 立即离开红圈',w/2,h*.23+23);
@@ -471,8 +484,12 @@ class FirstPerson {
     }
   }
   sprite(o,p,ctx){
+    if(o.player || o.bossType || o.rival || o.ally && !o.footman){
+      if(o.opacity!==0)FieldFigures.draw(this,o,p,ctx);
+      this.actorLabel(o,p,ctx);
+      return;
+    }
     const s=Math.min(this.f/p.z,700);ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-    if(o.player)ctx.globalAlpha=o.opacity;
     if(o.kind==='tree') {
       ctx.fillStyle='#263e312c';ctx.beginPath();ctx.ellipse(.4,0,1.5,.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#74634a';ctx.fillRect(-.12,-o.height,.25,o.height);
       const colors=this.g.stageIndex===2?['#8e6837','#aa813e','#c29b4f']:['#385d47','#476d50','#5c7c55'];
@@ -509,10 +526,10 @@ class FirstPerson {
     }
     const ally=o.ally,robe=['mage','warden','storm'].includes(o.kind),guard=['guard','knight','spearman'].includes(o.kind);
     ctx.fillStyle='#21372b35';ctx.beginPath();ctx.ellipse(0,0,.52,.14,0,0,Math.PI*2);ctx.fill();
-    const moving=o.player?!!(this.g.input.forward||this.g.input.side||o.evade):['march','charge','commanding','retreat','strafe','dodge'].includes(o.action);
+    const moving=['march','charge','commanding','retreat','strafe','dodge'].includes(o.action);
     const step=moving?Math.sin(this.g.elapsed*9+(o.id||0))*.2:0;
     const swing=Math.max(0,1-(this.g.elapsed-(o.swing??-10))/.38);
-    const ready=o.action==='windup'||!!o.aimSpot||o.player&&this.attackPose(o).phase==='windup';
+    const ready=o.action==='windup'||!!o.aimSpot;
     const dodge=o.action==='dodge' && o.dodgeLeft>0;
     ctx.translate(dodge?.18:0,dodge?.45:moving?Math.abs(step)*-.12:0);
     ctx.rotate(dodge?-.65:o.action==='retreat'?-.08:Math.sin(this.g.elapsed*3+(o.id||0))*.018);
@@ -578,14 +595,7 @@ class FirstPerson {
       shape('M-20 10 Q-26 -7 -17 -22 L-5 -33 Q13 -32 22 -13 L19 12 14 16 14 -4 7 -12 Q-3 -16 -11 -8 L-14 9 -12 16Z',robe?'#656078':'#4f604a','#39463d',1.5);
       shape('M-16 -11 Q-7 -23 5 -19 M-17 2 L-18 -3',null,robe?'#a49ab0':'#899477',1.5);
     }
-    if(o.player && !this.lookBack){
-      shape('M-18 -7 Q-21 -29 0 -31 Q22 -31 20 -6 L17 12 Q5 23 -13 17Z',guard?steel:robe?'#69647d':'#51664e','#485349',1.4);
-    }
     ctx.restore();
-    if(o.player && !this.lookBack){
-      shape('M-.24 -1.36 Q0 -1.25 .24 -1.36 L.32 -.61 Q0 -.48 -.32 -.61Z',robe?'#655f77':'#375c50','#304b41');
-      shape('M-.19 -1.30 Q0 -1.2 .19 -1.30',null,'#c3ad79',.026);
-    }
     const right=guard?[.34+Math.sin(swing*Math.PI)*.4,ready?-1.75:-.95-swing*.5]:robe?[.42,-1.1-(ready?.3:0)]:[.2+(ready?.1:0),ready?-1.45:-1.12];
     const left=guard?[-.39,-1.07]:robe?[-.4,-1.15-(ready?.2:0)]:[-.55,ready?-1.45:-1.12];
     limb([.26,-1.3],[.43,-1.08],right,ally?'#45695b':'#85523f',.14);
@@ -606,7 +616,11 @@ class FirstPerson {
       ctx.strokeStyle='#e4d9b9';ctx.lineWidth=.014;ctx.beginPath();ctx.moveTo(left[0],left[1]-.47);ctx.lineTo(...right);ctx.lineTo(left[0],left[1]+.47);ctx.stroke();
       if(ready){ctx.strokeStyle='#d0b987';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(...right);ctx.lineTo(left[0]-.3,left[1]);ctx.stroke();}
     }
-    ctx.restore();if(o.player || p.z>40 && !ally)return;
+    ctx.restore();this.actorLabel(o,p,ctx);
+  }
+  actorLabel(o,p,ctx){
+    const ally=o.ally,mounted=o.kind==='knight',s=Math.min(this.f/p.z,700);
+    if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
     ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · 步卒':ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
@@ -630,13 +644,6 @@ class FirstPerson {
   effects(ctx){
     const g=this.g;
     const hero=g.units[g.captain];
-    if(hero.shieldUntil>g.elapsed && hero.shield>0){ctx.strokeStyle='#bbd5b050';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(this.w/2,this.h*.6,this.w*.4,this.h*.42,0,0,Math.PI*2);ctx.stroke();}
-    const techniqueAge=g.elapsed-(hero.auxAt??-10);
-    if(techniqueAge<.55){
-      ctx.save();ctx.globalAlpha=(1-techniqueAge/.55)*.6;
-      ctx.strokeStyle=hero.type==='mage'?'#c0e4ed':'#f4d78d';ctx.lineWidth=4;ctx.beginPath();
-      ctx.ellipse(this.w/2,this.h*.62,this.w*(.12+techniqueAge*.5),this.h*.11,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-    }
     for(const e of g.events.slice(-20)) {
       const age=g.elapsed-e.t;
       if(e.impact && e.amount>0 && age>=0 && age<.46){
@@ -653,11 +660,7 @@ class FirstPerson {
           ctx.strokeText(label,0,y);ctx.fillText(label,0,y);ctx.restore();
         }
       }
-      if(e.kind==='meteor' && age>=0 && age<.55) {
-        const p=this.project([e.tx,e.ty,Math.max(.2,8*(1-age/.3))]);
-        if(p.z>.3){ctx.save();ctx.strokeStyle='#efddac';ctx.lineWidth=Math.max(2,this.f/p.z*.15);ctx.beginPath();ctx.moveTo(p.x-8,p.y-90);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff2ce';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,this.f/p.z*.35),0,Math.PI*2);ctx.fill();ctx.restore();}
-        continue;
-      }
+      if(e.burstArrow)continue;
       if(age<0||age>.5||(!e.amount && e.kind!=='shot')||!['attack','skill','volley','shot'].includes(e.kind))continue;
       const t=Math.min(1,age/.35),p=this.project([e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t,1.2+Math.sin(t*Math.PI)*.4]);if(p.z<.3)continue;
       const type=g.units[e.unitId]?.type;

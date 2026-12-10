@@ -403,14 +403,14 @@
       }
       boss.cast.left-=dt;
       if(boss.cast.left>0)return true;
-      if(type==='warden')boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.12));
+      if(type==='warden'){boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.12));this.emit('bossHeal',skill.name,boss,boss);}
       else{
         if(type==='knight'){
           const end=this.warnings[this.warnings.length-1];this.moveUnit(boss,end.x,end.y);
         }
         if(this.warnings.some(s=>distance(s,hero)<=s.radius))
           this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area');
-        for(const s of this.warnings)this.emit('bossImpact',skill.name,boss,s).radius=s.radius;
+        for(const s of this.warnings)Object.assign(this.emit('bossImpact',skill.name,boss,s),{radius:s.radius,bossType:type});
       }
       if(--boss.cast.hitsLeft){
         boss.cast.left=type==='mage'?.9:.7;
@@ -709,15 +709,25 @@
       return {x:clamp(u.x+Math.cos(this.yaw)*gap,2,97),y:clamp(u.y+Math.sin(this.yaw)*gap*ASPECT,4,96)};
     }
 
+    recordSkillMotion(u,slot){
+      u.skillMotion={slot,start:this.elapsed,x:u.x,y:u.y,heading:this.yaw};
+      (u.skillMotions??={})[slot]=u.skillMotion;
+    }
+
     heroSkill(u) {
       if(!this.canUse(u.type,'primary'))return false;
       const t=TYPES[u.type];u.nextSkill=t.cooldown*this.cdFactor(u.type,'primary');u.skillSwing=this.elapsed;
       this.lessonUsed.primary=true;
+      this.recordSkillMotion(u,'primary');
       if(u.type==='warden'){
         for(const a of [u,...this.troops])if(a.hp&&distance(a,u)<14)a.hp=Math.min(a.maxHp,a.hp+42);
         u.shield=Math.max(u.shield||0,18);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
       }else if(u.type==='storm'){
-        const first=this.frontEnemies(u,18,.85)[0];if(first){const chain=this.enemies().filter(e=>e!==first&&e.hp&&distance(e,first)<7&&this.lineOfSight(first,e)).slice(0,2);[first,...chain].forEach((e,i)=>this.skillHit(u,e,54-i*12));}this.emit('cast',t.skill,u,first||u);
+        const first=this.frontEnemies(u,18,.85)[0];
+        const chain=first?[first,...this.enemies().filter(e=>e!==first&&e.hp&&distance(e,first)<7&&this.lineOfSight(first,e)).slice(0,2)]:[];
+        chain.forEach((e,i)=>this.skillHit(u,e,54-i*12));
+        const cast=this.emit('cast',t.skill,u,first||this.skillAim(u));
+        cast.chain=chain.map(e=>({x:e.x,y:e.y}));
       }else if(u.type==='guard'||u.type==='knight') {
         u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
@@ -738,6 +748,7 @@
       const skill=SKILLS[u.type].find(s=>s.slot===slot);
       if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
       u.auxCooldowns[slot]=skill.cooldown*this.cdFactor(u.type,slot);u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
+      this.recordSkillMotion(u,slot);
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
@@ -773,7 +784,8 @@
           u.burstShots--;u.burstIn+=.16;u.swing=this.elapsed;u.shotAt=this.elapsed;
           const enemy=this.frontEnemies(u,t.range+4,.94)[0];
           if(enemy)this.skillHit(u,enemy,t.power/3);
-          else this.emit('shot',t.skill,u,this.skillAim(u));
+          const end=enemy||this.skillAim(u);
+          this.emit(enemy?'arrowFlight':'shot',t.skill,u,end).burstArrow=true;
         }
       }
       if(u.meteor) {
