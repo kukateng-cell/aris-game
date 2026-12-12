@@ -134,7 +134,17 @@
       }
       if(game.world){
         const marker=(x,y,label,color)=>{ctx.save();ctx.font='bold 11px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(label,x*width/100,y*height/100);ctx.restore();};
-        game.troops.filter(u=>u.hp).forEach(u=>marker(u.x,u.y,'◆','#2a644b'));
+        for(const group of ['infantry','engineers']){
+          const troops=game.troops.filter(u=>u.hp&&u.company===group),lead=troops.find(u=>u.path.length);
+          const color=group==='engineers'?'#79481a':'#18554d';
+          if(lead){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.beginPath();
+            ctx.moveTo(lead.x*width/100,lead.y*height/100);
+            for(const p of lead.path)ctx.lineTo(p.x*width/100,p.y*height/100);
+            ctx.stroke();ctx.restore();
+            const end=lead.path.at(-1);marker(end.x,end.y,'⚑',color);}
+          for(const u of troops)marker(u.x,u.y,group==='engineers'?'工':'◆',color);
+        }
+        marker(game.project.x,game.project.y-2,game.project.name,'#623d19');
         game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
         for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);

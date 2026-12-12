@@ -20,7 +20,7 @@ async function main(){
     const filename=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';await p.goto(pathToFileURL(path.join(__dirname,filename)).href);
     assert(await p.locator('#home-screen').isVisible());assert(await p.locator('#battle-screen').isHidden());
     assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard']);assert.equal(await p.locator('[data-hero]:enabled').count(),1);
-    assert.equal(await p.locator('[data-home-stage]:enabled').count(),1);await shot('home-fresh');
+    assert.equal(await p.locator('[data-home-stage]:enabled').count(),2);await shot('home-fresh');
     assert.equal(await p.locator('.route-stop:visible').count(),3);assert.match(await p.locator('#route-caption').innerText(),/下一站/);
     await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'北境攻城战');
     await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'林地与星阵');
@@ -45,7 +45,7 @@ async function main(){
     await home();await shot('home-graduated');await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),0);
     assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['guard']);await shot('single-swordsman');
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();await p.locator('[data-hero="spearman"]').click();
-    assert.equal(await p.evaluate(()=>testGame.units[0].type),'spearman');assert(await p.locator('[data-home-stage="0"]').isDisabled());assert(await p.locator('[data-home-stage="7"]').isDisabled());
+    assert.equal(await p.evaluate(()=>testGame.units[0].type),'spearman');assert(await p.locator('[data-home-stage="0"]').isEnabled());assert(await p.locator('[data-home-stage="7"]').isDisabled());
     await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),6);assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['spearman']);
     await clear();await p.locator('dialog[open]').waitFor();await home();await enter();await p.keyboard.press('e');await p.waitForFunction(()=>testGame.lessonUsed.primary);await clear();await p.locator('dialog[open]').waitFor();
     await home();await enter();await p.keyboard.press('Shift');await p.waitForFunction(()=>testGame.lessonUsed.mobility);await clear();await p.locator('dialog[open]').waitFor();await home();

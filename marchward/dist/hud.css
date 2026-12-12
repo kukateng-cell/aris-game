@@ -79,5 +79,8 @@ html,body{height:100%;min-width:0;overflow:hidden}
 @media(max-width:850px){.home-campaign{grid-row:1}.home-campaign .home-launch{padding:16px}.route-nav,.route-legend{padding:10px 15px}.route-stop b{font-size:10px}.home-campaign .home-launch #home-stage-name{font-size:22px}}
 
 #lane-order[hidden],#troop-map[hidden]{display:none}.home-heroes{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.order-tools{flex-wrap:wrap}
+#army-orders{grid-column:1/-1;grid-row:1;padding:6px 0}.orders-hud:has(#army-orders:not([hidden])){display:block}
+#army-orders small{display:block;font-size:12px;margin:4px 0;color:#dbcda9}.army-buttons{display:flex;flex-wrap:wrap;gap:4px}
+.army-buttons button{padding:5px 8px;background:#334e40;color:#f5ebcd;border:1px solid #8a9375;border-radius:3px}.army-buttons button[aria-pressed=true]{background:#e2cc93;color:#233b30}
 
 #home-talents{margin-top:16px;width:100%}.endless-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px;background:#323c35;border-top:1px solid #af9b7044}.endless-entry small{display:block;margin-top:4px;color:#cecaad;font-size:11px}.talent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.talent-card{display:grid;gap:8px;padding:12px;background:#fff9ea;border:1px solid #bea979;border-radius:4px}.talent-card header{display:flex;align-items:center}.talent-card kbd{margin-left:auto}.talent-card p{font-size:13px;line-height:1.65}.talent-card small{color:#766440}.talent-card button{align-self:end}

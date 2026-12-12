@@ -38,9 +38,9 @@
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石关隘", hp: 900, limit: 140, volleyDamage: 18, volleyInterval: 5.2},
-    {name: "雾松要塞", hp: 1250, limit: 175, volleyDamage: 22, volleyInterval: 5},
-    {name: "王冠堡垒", hp: 1600, limit: 195, volleyDamage: 26, volleyInterval: 4.5},
+    {name: "灰石关隘", hp: 1150, limit: 180, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "雾松要塞", hp: 1550, limit: 210, volleyDamage: 22, volleyInterval: 5},
+    {name: "王冠堡垒", hp: 2100, limit: 250, volleyDamage: 26, volleyInterval: 4.5},
     {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
       chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
       description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
@@ -59,7 +59,7 @@
       description:'本关至少使用一次右键技能，并击退巡兵。完成后可在技能研习点亮 Shift 位移。'},
     {name:'专属位移演练',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
       chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
-      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后开放攻城，并解锁边境枪兵。'}
+      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后可招募边境枪兵。'}
   ];
   STAGES.push({name:'无尽哨站',chapter:'无尽挑战',region:'边境哨站',fort:'无尽巡兵',art:'arena.webp',description:'每通过三波选择一次本局强化，每十波单挑一位英雄首领。',swarm:true,endless:true,hp:1,limit:Infinity});
   const SPAWNS = [
@@ -210,7 +210,7 @@
       return !!this.ranks[type][slot]&&this.eligible(type,slot)&&(this.stageIndex!==8||slot!=='ultimate');
     }
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
-    canEnterStage(index){const type=this.units[this.captain].type;return index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index<6&&this.trainingComplete(type);}
+    canEnterStage(index){const type=this.units[this.captain].type;return index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));}
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
@@ -238,8 +238,15 @@
       }
       this.swarm = Boolean(this.stage.swarm);
       this.world=this.duel || this.swarm ? null : WORLD;
-      this.line=1;this.soldierGoal=null;
-      this.troops=this.world?Array.from({length:3},(_,i)=>({id:-4-i,name:'步卒',type:'guard',x:20-i,y:52+i*4,hp:85,maxHp:85,nextAttack:0,action:'march'})):[];
+      this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
+      this.orders={infantry:{lane:1,goal:null},engineers:{lane:1,goal:null}};
+      this.project=this.world?{x:[66,65,68][this.stageIndex],y:[55,31,66][this.stageIndex],
+        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:15+this.stageIndex*6,reload:2}:null;
+      this.troops=this.world?Array.from({length:8},(_,i)=>{
+        const engineer=i>=5,hp=engineer?115:155;
+        return {id:-4-i,company:engineer?'engineers':'infantry',name:engineer?'工兵':'前锋',type:'guard',
+          x:22-(engineer?5:0),y:49+(engineer?i-5:i)*2,hp,maxHp:hp,nextAttack:0,action:'ready',path:[]};
+      }):[];
       this.bastions=this.world?[[71,24],[72,72],[91,62],[91,29]].map(([x,y],i)=>({id:300+i,x,y,hp:110,maxHp:110,post:true,next:4+i,shot:null})):[];
       this.fortification=this.world?MarchGame.fortress(this.castle):null;
       this.mobs=[];this.garrisonWaves=0;this.garrisonIn=4.5;this.gateOpenLeft=0;this.mobId=100;
@@ -308,6 +315,7 @@
       if(!this.world || !this.castle.hp)return;
       const wasOpen=this.gateOpenLeft>0;
       this.gateOpenLeft=Math.max(0,this.gateOpenLeft-dt);
+      if(this.stageIndex===1 && this.project.work>=this.project.required)this.gateOpenLeft=4;
       const gate=this.fortification.gate;
       // Hold a closing gate while a body is in its doorway.
       if(wasOpen && this.gateOpenLeft===0 && [...this.units,...this.mobs].some(u=>u.hp && Math.abs(u.x-gate.x)<.85 && u.y>gate.y-.7 && u.y<gate.y+gate.d+.7))this.gateOpenLeft=.2;
@@ -347,7 +355,9 @@
           mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';
           if(mob.windup.left<=0) {
             const spot=mob.aimSpot;mob.swing=this.elapsed;
-            for(const u of [...this.units,...this.troops])if(u.hp && distance(u,spot)<2.4)
+            const victims=this.world?[...this.units,...this.troops].filter(u=>u.hp)
+              .sort((a,b)=>distance(a,spot)-distance(b,spot)).slice(0,1):this.units;
+            for(const u of victims)if(u.hp && distance(u,spot)<2.4)
               this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
             mob.windup=null;mob.aimSpot=null;mob.cooldown=mob.bow?2.4:1.65;
             mob.action='attack';mob.state='攻击后收势';
@@ -463,7 +473,7 @@
 
     aim(id, x, y) {
       if (!this.canOrder(id) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-      if(this.world){this.soldierGoal={x:clamp(x,3,96),y:clamp(y,5,95)};this.line=[23,55,82].reduce((best,v,i,a)=>Math.abs(v-y)<Math.abs(a[best]-y)?i:best,1);return true;}
+      if(this.world)return this.orderCompany({x:clamp(x,3,96),y:clamp(y,5,95)});
       const unit = this.units[id];
       const tx = clamp(x, 0, 100);
       const ty = clamp(y, 0, 100);
@@ -658,6 +668,8 @@
     }
 
     hurtUnit(u,amount,source,text,kind='area') {
+      if(u.company==='engineers' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
+        amount=Math.max(1,Math.round(amount*.35));
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
       const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
@@ -886,6 +898,10 @@
     }
 
     hitTarget(kind, unit, amount, text, target=this.target) {
+      if(this.project && target===this.castle && kind!=='siege'){
+        if(this.project.work<this.project.required)return;
+        amount=Math.max(1,Math.round(amount*.35));
+      }
       if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
         amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
       }
@@ -894,7 +910,7 @@
       if(dealt && target.cast && (!target.hp || target.bossType==='warden'))this.endBossCast(target);
       if(dealt && !target.hp && this.runRanks.recovery && unit.hp)
         unit.hp=Math.min(unit.maxHp,unit.hp+5*this.runRanks.recovery);
-      if(target.post&&dealt&&!target.hp){this.castle.hp=Math.max(0,this.castle.hp-Math.ceil(this.castle.maxHp*.25));this.emit('breach','碉堡失守，城防下降',unit,target);}
+      if(target.post&&dealt&&!target.hp){this.emit('breach','碉堡失守，投石停止',unit,target);}
 
       if(kind==='attack')unit.swing=this.elapsed;
       if(dealt)target.hurtAt=this.elapsed;
@@ -970,18 +986,65 @@
       this.target.volleyIn = this.stage.volleyInterval;
     }
 
-    orderLane(lane){if(!this.world)return;this.line=lane;this.soldierGoal=null;}
+    openOrders(){
+      if(!this.world||this.phase!=='running')return false;
+      this.paused=false;this.watchArmy=false;this.phase='command';this.commandLeft=Infinity;return true;
+    }
+    selectCompany(company){
+      this.company=company;this.line=this.orders[company].lane;this.soldierGoal=this.orders[company].goal;
+    }
+    orderLane(lane){
+      if(!this.world)return;
+      this.line=lane;const order=this.orders[this.company];order.lane=lane;
+      if(order.goal)this.orderCompany(order.goal);
+    }
+    orderCompany(goal){
+      if(!this.world || !this.world.walkable(goal.x,goal.y))return false;
+      if(distance(goal,this.castle)<4)goal={x:this.castle.x-3.1,y:this.castle.y};
+      if(this.solidParts().some(b=>goal.x>b.x && goal.x<b.x+b.w && goal.y>b.y && goal.y<b.y+b.d)){
+        const post=this.bastions.find(b=>b.hp && distance(b,goal)<2);
+        if(!post)return false;
+        goal={x:post.x-1.9,y:post.y};
+      }
+      this.soldierGoal={...goal};this.orders[this.company].goal=this.soldierGoal;
+      const y=[23,55,82][this.line],bank=this.world.riverX(y);
+      for(const u of this.troops.filter(u=>u.hp && u.company===this.company)){
+        const side=Math.sign(u.x-this.world.riverX(u.y)),other=Math.sign(goal.x-this.world.riverX(goal.y));
+        u.path=[];
+        if(side!==other){
+          u.path.push({x:bank+side*9,y},{x:bank+other*9,y});
+        }
+        u.path.push({x:goal.x,y:clamp(goal.y+((Math.abs(u.id)-4)%3-1)*1.25,4,96)});
+      }
+      return true;
+    }
     advanceSiege(dt){
-      const laneY=[23,55,82][this.line],bank=this.world.riverX(laneY);
+      const site=this.project;
+      if(!this.troops.some(u=>u.hp)){this.finish('lost','远征军已撤退，攻城中止');return;}
       for(const u of this.troops){if(!u.hp)continue;
         u.nextAttack=Math.max(0,u.nextAttack-dt);
-        const post=this.bastions[this.line===0?0:1],dest=this.soldierGoal||(this.line!==1&&post.hp?post:this.castle);
-        const foe=this.enemies().filter(e=>e.hp&&distance(e,u)<3.9&&this.lineOfSight(u,e)).sort((a,b)=>distance(a,u)-distance(b,u))[0];
-        if(foe){if(!u.nextAttack){this.hitTarget('attack',u,9,'步卒攻击',foe);u.nextAttack=1.7;}continue;}
-        let goal=dest;
-        if(dest.x>bank+3&&u.x<bank+5)goal=Math.abs(u.y-laneY)>1.3&&u.x<bank-2?{x:bank-5,y:laneY}:{x:bank+6,y:laneY};
-        if(!this.soldierGoal||goal!==dest)goal={x:goal.x,y:goal.y+(u.id+5)*1.6};
-        const d=distance(u,goal);if(d>.8){const f=Math.min(1,dt*3/d);this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);}
+        const engineer=u.company==='engineers';
+        const foe=!engineer && this.enemies().find(e=>e.hp && (e!==this.castle||site.work>=site.required) && distance(e,u)<4.4 && this.lineOfSight(u,e));
+        if(foe && !u.nextAttack){this.hitTarget('attack',u,17,'前锋攻击',foe);u.nextAttack=1.25;}
+        let goal=u.path[0];
+        if(!engineer && !goal && this.orders.infantry.goal){
+          const anchor=this.orders.infantry.goal;
+          const threat=this.mobs.find(m=>m.hp && distance(m,anchor)<10 && this.lineOfSight(u,m));
+          if(threat && distance(threat,u)>3.5)goal=threat;
+          else if(!threat && distance(anchor,u)>2)goal=anchor;
+        }
+        u.action=goal?'march':'ready';
+        if(goal){const d=distance(u,goal),f=Math.min(1,dt*(engineer?3:3.6)/Math.max(.01,d));
+          this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);
+          if(distance(u,goal)<.45)u.path.shift();
+        }
+      }
+      const crew=this.troops.filter(u=>u.hp&&u.company==='engineers'&&distance(u,site)<3);
+      if(crew.length && !this.siteGuarded()){
+        if(site.work<site.required)site.work=Math.min(site.required,site.work+dt*crew.length);
+        else if((site.reload-=dt)<=0){site.reload=3;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);}
+      }else if(!this.troops.some(u=>u.hp&&u.company==='engineers')&&site.work<site.required){
+        this.finish('lost','工兵队已撤退，工程中止');return;
       }
       for(const b of this.bastions){if(!b.hp)continue;
         if(b.shot){b.shot.left-=dt;if(b.shot.left<=0){for(const u of [...this.units,...this.troops])if(u.hp&&distance(u,b.shot)<3)this.hurtUnit(u,20,b,'碉堡落石');b.shot=null;}continue;}
@@ -989,6 +1052,7 @@
         if(u&&b.next<=0){b.next=7;b.shot={x:u.x,y:u.y,radius:3,left:1.5};}
       }
     }
+    siteGuarded(){return this.stageIndex===2 && this.bastions[1].hp>0;}
     route(unit,goal) {
       if(!this.world)return goal;
       const w=this.world,b=w.bridge,side=unit.x<w.riverX(unit.y)?-1:1;
@@ -1053,6 +1117,7 @@
         this.newUnlocks=this.unlockedTypes.filter(type=>!before.includes(type));
       }
       this.phase = phase;
+      this.watchArmy=false;
       this.paused = false;
       this.commandLeft = 0;
       this.emit(phase, text);

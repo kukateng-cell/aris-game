@@ -6,7 +6,7 @@ const fresh=new MarchGame();assert.equal(fresh.stageIndex,6);assert.equal(fresh.
 fresh.start();assert.equal(fresh.heroSkill(fresh.units[0]),false);assert.equal(fresh.heroAux(fresh.units[0],'secondary'),false);
 assert.equal(fresh.units[0].nextSkill,0);assert.equal(fresh.units[0].auxCooldowns.secondary,0);
 assert.equal(fresh.beginEvade(),false,'fresh recruits have only movement and basic attacks');
-assert.equal(fresh.canEnterStage(0),false);assert.equal(fresh.canEnterStage(7),false);assert.equal(fresh.canEnterStage(8),false);
+assert.equal(fresh.canEnterStage(0),true);assert.equal(fresh.canEnterStage(7),false);assert.equal(fresh.canEnterStage(8),false);
 for(const [stage,xp,next,skill] of [[6,30,7,'primary'],[7,70,8,'secondary'],[8,120,0,'ultimate']]){
   fresh.reset(stage);fresh.start();assert.equal(fresh.commandIn,Infinity);
   if(stage===7)assert.ok(fresh.heroSkill(fresh.units[0]));

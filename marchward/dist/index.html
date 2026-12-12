@@ -21,10 +21,11 @@
 <body>
   <section id="home-screen" class="home-screen" aria-label="游戏主界面">
     <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
-    <div class="home-intro"><small>你的征途，从一柄剑开始</small><h2>整装，再出发。</h2><p>从营地出发，跨过灰石桥，向王冠堡垒前进。跟着「下一站」开始你的单人战役。</p></div>
+    <div class="home-intro"><small>岚川王国 · 北境远征</small><h2>带你的军队越过灰石河。</h2><p>岚川要把北方商道纳入版图。河谷三国相继封关，你受命统领前锋与工兵，夺取渡口、打开山道，并争取当地英雄加入远征军。</p></div>
     <div class="home-layout">
       <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研习 · 分配能力点</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
       <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
+        <div class="home-launch"><div><small>北境远征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率军出征 →</button></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
         <div class="endless-entry"><div><strong>无尽哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑战无尽 →</button></div><div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
         <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
@@ -63,6 +64,8 @@
     <div class="map-notice" id="map-notice" role="status"></div>
     <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
     <section class="orders-hud panel" aria-label="战场指挥">
+      <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
+        <div class="army-buttons"><button data-company="infantry">前锋队</button><button data-company="engineers">工兵队</button><button id="objective-order">前往工地</button><button id="watch-army">观察行军</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
       <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>

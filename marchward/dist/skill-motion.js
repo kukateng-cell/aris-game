@@ -94,8 +94,9 @@ function drawSkillMotion(view,ctx,hero){
       if(type==='ranger'){
         for(let i=-2;i<=2;i++)arrow(local(m,m.heading,.65,-.22,1.38),local(m,m.heading+i*.22,14,0,1.05),Math.min(1,t*1.35));
       }else if(type==='guard'||type==='spearman'){
-        const r=type==='guard'?3.8:5.8,a=m.heading-1.9+4.4*t;
-        for(let i=0;i<3;i++)arc(m,r-i*.15,.82+i*.07,gold,fade*(1-i*.25),a-1.9,1.9,.35,3-i*.7);
+        const reach=type==='guard'?3.8:5.8;
+        const r=.65+(reach-.65)*Math.sin(t*Math.PI/2),a=m.heading-.9+2.7*t;
+        for(let i=0;i<3;i++)arc(m,r-i*.15,.82+i*.07,gold,fade*(1-i*.25),a-1.1,1.1,.35,3-i*.7);
       }else if(type==='knight'){
         arc(m,.5+5*t,.14,gold,1-t);arc(m,.4+4*t,.11,'#cdba94',1-t);
         motes(m,t,'#d9c596',1+3*t,.05);

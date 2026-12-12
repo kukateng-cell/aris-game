@@ -145,17 +145,32 @@ assert.ok(gateSafety.gateOpenLeft>0,'an open gate must not close onto a body');
 gateSafety.units[0].x=74;gateSafety.advanceGarrison(.3);assert.equal(gateSafety.gateOpenLeft,0);
 // A fresh run has one swordsman; earned recruits join only on the next deployment.
 const recruit=new MarchGame(0);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);
-assert.equal(recruit.start(),false,'an untrained character cannot enter a siege');recruit.trainedTypes.push('guard');
+assert(recruit.canEnterStage(0),'the first expedition is available immediately');
 assert.equal(recruit.setType(0,'ranger'),false);assert.equal(recruit.setType(0,'mage'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
-recruit.reset(0);recruit.start();recruit.hitTarget('attack',recruit.units[0],9999,'test');recruit.tick(1/30);
+function commandSiege(g,index){
+  g.reset(index);assert(g.start());assert(g.openOrders());
+  g.hitTarget('attack',g.units[0],9999,'test');assert.equal(g.castle.hp,g.castle.maxHp);
+  for(const [team,target] of [['infantry',g.siteGuarded()?g.bastions[1]:g.project],['engineers',g.project]]){
+    g.selectCompany(team);g.orderLane([1,0,2][index]);assert(g.orderCompany(target));
+  }
+  const before=JSON.stringify(g.troops);g.tick(8);assert.equal(g.elapsed,0);assert.equal(JSON.stringify(g.troops),before);
+  g.resumeCommand();let regroup=false;
+  for(let n=0;n<7500 && g.phase==='running';n++){
+    if(index===2&&!g.siteGuarded()&&!regroup){g.selectCompany('infantry');g.orderCompany(g.project);regroup=true;}
+    g.tick(1/30);
+  }
+  assert.equal(g.project.work,g.project.required);assert.equal(g.phase,'won');
+}
+commandSiege(recruit,0);
 assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,[]);assert.equal(recruit.units.length,1);
 recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);
-recruit.start();recruit.hitTarget('attack',recruit.units[0],9999,'test');recruit.tick(1/30);
+commandSiege(recruit,1);
 assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('mage'));
 const restored=new MarchGame(0,JSON.parse(JSON.stringify({completed:recruit.completedStages})));
 assert.deepEqual(restored.unlockedTypes,['guard','warden']);
-assert.equal(restored.start(),false,'siege records cannot certify lessons');
+assert(!restored.trainingComplete('guard'),'siege records cannot certify lessons');
+commandSiege(restored,2);assert(restored.newUnlocks.includes('knight'));
 assert.deepEqual(new MarchGame(0,{completed:[null,-1,0,'1',1.5,88,0]}).completedStages,[0]);
 
 // Shift dispatches exactly one class-specific move; no other class can borrow it.

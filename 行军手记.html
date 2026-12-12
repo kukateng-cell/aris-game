@@ -328,6 +328,9 @@ html,body{height:100%;min-width:0;overflow:hidden}
 @media(max-width:850px){.home-campaign{grid-row:1}.home-campaign .home-launch{padding:16px}.route-nav,.route-legend{padding:10px 15px}.route-stop b{font-size:10px}.home-campaign .home-launch #home-stage-name{font-size:22px}}
 
 #lane-order[hidden],#troop-map[hidden]{display:none}.home-heroes{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.order-tools{flex-wrap:wrap}
+#army-orders{grid-column:1/-1;grid-row:1;padding:6px 0}.orders-hud:has(#army-orders:not([hidden])){display:block}
+#army-orders small{display:block;font-size:12px;margin:4px 0;color:#dbcda9}.army-buttons{display:flex;flex-wrap:wrap;gap:4px}
+.army-buttons button{padding:5px 8px;background:#334e40;color:#f5ebcd;border:1px solid #8a9375;border-radius:3px}.army-buttons button[aria-pressed=true]{background:#e2cc93;color:#233b30}
 
 #home-talents{margin-top:16px;width:100%}.endless-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px;background:#323c35;border-top:1px solid #af9b7044}.endless-entry small{display:block;margin-top:4px;color:#cecaad;font-size:11px}.talent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.talent-card{display:grid;gap:8px;padding:12px;background:#fff9ea;border:1px solid #bea979;border-radius:4px}.talent-card header{display:flex;align-items:center}.talent-card kbd{margin-left:auto}.talent-card p{font-size:13px;line-height:1.65}.talent-card small{color:#766440}.talent-card button{align-self:end}
 
@@ -353,10 +356,11 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 <body>
   <section id="home-screen" class="home-screen" aria-label="游戏主界面">
     <header class="home-header"><div class="home-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
-    <div class="home-intro"><small>你的征途，从一柄剑开始</small><h2>整装，再出发。</h2><p>从营地出发，跨过灰石桥，向王冠堡垒前进。跟着「下一站」开始你的单人战役。</p></div>
+    <div class="home-intro"><small>岚川王国 · 北境远征</small><h2>带你的军队越过灰石河。</h2><p>岚川要把北方商道纳入版图。河谷三国相继封关，你受命统领前锋与工兵，夺取渡口、打开山道，并争取当地英雄加入远征军。</p></div>
     <div class="home-layout">
       <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研习 · 分配能力点</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
       <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
+        <div class="home-launch"><div><small>北境远征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率军出征 →</button></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
         <div class="endless-entry"><div><strong>无尽哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑战无尽 →</button></div><div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
         <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
@@ -395,6 +399,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     <div class="map-notice" id="map-notice" role="status"></div>
     <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
     <section class="orders-hud panel" aria-label="战场指挥">
+      <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
+        <div class="army-buttons"><button data-company="infantry">前锋队</button><button data-company="engineers">工兵队</button><button id="objective-order">前往工地</button><button id="watch-army">观察行军</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
       <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
@@ -508,9 +514,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石关隘", hp: 900, limit: 140, volleyDamage: 18, volleyInterval: 5.2},
-    {name: "雾松要塞", hp: 1250, limit: 175, volleyDamage: 22, volleyInterval: 5},
-    {name: "王冠堡垒", hp: 1600, limit: 195, volleyDamage: 26, volleyInterval: 4.5},
+    {name: "灰石关隘", hp: 1150, limit: 180, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "雾松要塞", hp: 1550, limit: 210, volleyDamage: 22, volleyInterval: 5},
+    {name: "王冠堡垒", hp: 2100, limit: 250, volleyDamage: 26, volleyInterval: 4.5},
     {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
       chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
       description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
@@ -529,7 +535,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       description:'本关至少使用一次右键技能，并击退巡兵。完成后可在技能研习点亮 Shift 位移。'},
     {name:'专属位移演练',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
       chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
-      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后开放攻城，并解锁边境枪兵。'}
+      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后可招募边境枪兵。'}
   ];
   STAGES.push({name:'无尽哨站',chapter:'无尽挑战',region:'边境哨站',fort:'无尽巡兵',art:'arena.webp',description:'每通过三波选择一次本局强化，每十波单挑一位英雄首领。',swarm:true,endless:true,hp:1,limit:Infinity});
   const SPAWNS = [
@@ -680,7 +686,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       return !!this.ranks[type][slot]&&this.eligible(type,slot)&&(this.stageIndex!==8||slot!=='ultimate');
     }
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
-    canEnterStage(index){const type=this.units[this.captain].type;return index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index<6&&this.trainingComplete(type);}
+    canEnterStage(index){const type=this.units[this.captain].type;return index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));}
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
@@ -708,8 +714,15 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       }
       this.swarm = Boolean(this.stage.swarm);
       this.world=this.duel || this.swarm ? null : WORLD;
-      this.line=1;this.soldierGoal=null;
-      this.troops=this.world?Array.from({length:3},(_,i)=>({id:-4-i,name:'步卒',type:'guard',x:20-i,y:52+i*4,hp:85,maxHp:85,nextAttack:0,action:'march'})):[];
+      this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
+      this.orders={infantry:{lane:1,goal:null},engineers:{lane:1,goal:null}};
+      this.project=this.world?{x:[66,65,68][this.stageIndex],y:[55,31,66][this.stageIndex],
+        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:15+this.stageIndex*6,reload:2}:null;
+      this.troops=this.world?Array.from({length:8},(_,i)=>{
+        const engineer=i>=5,hp=engineer?115:155;
+        return {id:-4-i,company:engineer?'engineers':'infantry',name:engineer?'工兵':'前锋',type:'guard',
+          x:22-(engineer?5:0),y:49+(engineer?i-5:i)*2,hp,maxHp:hp,nextAttack:0,action:'ready',path:[]};
+      }):[];
       this.bastions=this.world?[[71,24],[72,72],[91,62],[91,29]].map(([x,y],i)=>({id:300+i,x,y,hp:110,maxHp:110,post:true,next:4+i,shot:null})):[];
       this.fortification=this.world?MarchGame.fortress(this.castle):null;
       this.mobs=[];this.garrisonWaves=0;this.garrisonIn=4.5;this.gateOpenLeft=0;this.mobId=100;
@@ -778,6 +791,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(!this.world || !this.castle.hp)return;
       const wasOpen=this.gateOpenLeft>0;
       this.gateOpenLeft=Math.max(0,this.gateOpenLeft-dt);
+      if(this.stageIndex===1 && this.project.work>=this.project.required)this.gateOpenLeft=4;
       const gate=this.fortification.gate;
       // Hold a closing gate while a body is in its doorway.
       if(wasOpen && this.gateOpenLeft===0 && [...this.units,...this.mobs].some(u=>u.hp && Math.abs(u.x-gate.x)<.85 && u.y>gate.y-.7 && u.y<gate.y+gate.d+.7))this.gateOpenLeft=.2;
@@ -817,7 +831,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';
           if(mob.windup.left<=0) {
             const spot=mob.aimSpot;mob.swing=this.elapsed;
-            for(const u of [...this.units,...this.troops])if(u.hp && distance(u,spot)<2.4)
+            const victims=this.world?[...this.units,...this.troops].filter(u=>u.hp)
+              .sort((a,b)=>distance(a,spot)-distance(b,spot)).slice(0,1):this.units;
+            for(const u of victims)if(u.hp && distance(u,spot)<2.4)
               this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
             mob.windup=null;mob.aimSpot=null;mob.cooldown=mob.bow?2.4:1.65;
             mob.action='attack';mob.state='攻击后收势';
@@ -933,7 +949,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     aim(id, x, y) {
       if (!this.canOrder(id) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-      if(this.world){this.soldierGoal={x:clamp(x,3,96),y:clamp(y,5,95)};this.line=[23,55,82].reduce((best,v,i,a)=>Math.abs(v-y)<Math.abs(a[best]-y)?i:best,1);return true;}
+      if(this.world)return this.orderCompany({x:clamp(x,3,96),y:clamp(y,5,95)});
       const unit = this.units[id];
       const tx = clamp(x, 0, 100);
       const ty = clamp(y, 0, 100);
@@ -1128,6 +1144,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     hurtUnit(u,amount,source,text,kind='area') {
+      if(u.company==='engineers' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
+        amount=Math.max(1,Math.round(amount*.35));
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
       const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
@@ -1356,6 +1374,10 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     hitTarget(kind, unit, amount, text, target=this.target) {
+      if(this.project && target===this.castle && kind!=='siege'){
+        if(this.project.work<this.project.required)return;
+        amount=Math.max(1,Math.round(amount*.35));
+      }
       if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
         amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
       }
@@ -1364,7 +1386,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(dealt && target.cast && (!target.hp || target.bossType==='warden'))this.endBossCast(target);
       if(dealt && !target.hp && this.runRanks.recovery && unit.hp)
         unit.hp=Math.min(unit.maxHp,unit.hp+5*this.runRanks.recovery);
-      if(target.post&&dealt&&!target.hp){this.castle.hp=Math.max(0,this.castle.hp-Math.ceil(this.castle.maxHp*.25));this.emit('breach','碉堡失守，城防下降',unit,target);}
+      if(target.post&&dealt&&!target.hp){this.emit('breach','碉堡失守，投石停止',unit,target);}
 
       if(kind==='attack')unit.swing=this.elapsed;
       if(dealt)target.hurtAt=this.elapsed;
@@ -1440,18 +1462,65 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.target.volleyIn = this.stage.volleyInterval;
     }
 
-    orderLane(lane){if(!this.world)return;this.line=lane;this.soldierGoal=null;}
+    openOrders(){
+      if(!this.world||this.phase!=='running')return false;
+      this.paused=false;this.watchArmy=false;this.phase='command';this.commandLeft=Infinity;return true;
+    }
+    selectCompany(company){
+      this.company=company;this.line=this.orders[company].lane;this.soldierGoal=this.orders[company].goal;
+    }
+    orderLane(lane){
+      if(!this.world)return;
+      this.line=lane;const order=this.orders[this.company];order.lane=lane;
+      if(order.goal)this.orderCompany(order.goal);
+    }
+    orderCompany(goal){
+      if(!this.world || !this.world.walkable(goal.x,goal.y))return false;
+      if(distance(goal,this.castle)<4)goal={x:this.castle.x-3.1,y:this.castle.y};
+      if(this.solidParts().some(b=>goal.x>b.x && goal.x<b.x+b.w && goal.y>b.y && goal.y<b.y+b.d)){
+        const post=this.bastions.find(b=>b.hp && distance(b,goal)<2);
+        if(!post)return false;
+        goal={x:post.x-1.9,y:post.y};
+      }
+      this.soldierGoal={...goal};this.orders[this.company].goal=this.soldierGoal;
+      const y=[23,55,82][this.line],bank=this.world.riverX(y);
+      for(const u of this.troops.filter(u=>u.hp && u.company===this.company)){
+        const side=Math.sign(u.x-this.world.riverX(u.y)),other=Math.sign(goal.x-this.world.riverX(goal.y));
+        u.path=[];
+        if(side!==other){
+          u.path.push({x:bank+side*9,y},{x:bank+other*9,y});
+        }
+        u.path.push({x:goal.x,y:clamp(goal.y+((Math.abs(u.id)-4)%3-1)*1.25,4,96)});
+      }
+      return true;
+    }
     advanceSiege(dt){
-      const laneY=[23,55,82][this.line],bank=this.world.riverX(laneY);
+      const site=this.project;
+      if(!this.troops.some(u=>u.hp)){this.finish('lost','远征军已撤退，攻城中止');return;}
       for(const u of this.troops){if(!u.hp)continue;
         u.nextAttack=Math.max(0,u.nextAttack-dt);
-        const post=this.bastions[this.line===0?0:1],dest=this.soldierGoal||(this.line!==1&&post.hp?post:this.castle);
-        const foe=this.enemies().filter(e=>e.hp&&distance(e,u)<3.9&&this.lineOfSight(u,e)).sort((a,b)=>distance(a,u)-distance(b,u))[0];
-        if(foe){if(!u.nextAttack){this.hitTarget('attack',u,9,'步卒攻击',foe);u.nextAttack=1.7;}continue;}
-        let goal=dest;
-        if(dest.x>bank+3&&u.x<bank+5)goal=Math.abs(u.y-laneY)>1.3&&u.x<bank-2?{x:bank-5,y:laneY}:{x:bank+6,y:laneY};
-        if(!this.soldierGoal||goal!==dest)goal={x:goal.x,y:goal.y+(u.id+5)*1.6};
-        const d=distance(u,goal);if(d>.8){const f=Math.min(1,dt*3/d);this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);}
+        const engineer=u.company==='engineers';
+        const foe=!engineer && this.enemies().find(e=>e.hp && (e!==this.castle||site.work>=site.required) && distance(e,u)<4.4 && this.lineOfSight(u,e));
+        if(foe && !u.nextAttack){this.hitTarget('attack',u,17,'前锋攻击',foe);u.nextAttack=1.25;}
+        let goal=u.path[0];
+        if(!engineer && !goal && this.orders.infantry.goal){
+          const anchor=this.orders.infantry.goal;
+          const threat=this.mobs.find(m=>m.hp && distance(m,anchor)<10 && this.lineOfSight(u,m));
+          if(threat && distance(threat,u)>3.5)goal=threat;
+          else if(!threat && distance(anchor,u)>2)goal=anchor;
+        }
+        u.action=goal?'march':'ready';
+        if(goal){const d=distance(u,goal),f=Math.min(1,dt*(engineer?3:3.6)/Math.max(.01,d));
+          this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);
+          if(distance(u,goal)<.45)u.path.shift();
+        }
+      }
+      const crew=this.troops.filter(u=>u.hp&&u.company==='engineers'&&distance(u,site)<3);
+      if(crew.length && !this.siteGuarded()){
+        if(site.work<site.required)site.work=Math.min(site.required,site.work+dt*crew.length);
+        else if((site.reload-=dt)<=0){site.reload=3;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);}
+      }else if(!this.troops.some(u=>u.hp&&u.company==='engineers')&&site.work<site.required){
+        this.finish('lost','工兵队已撤退，工程中止');return;
       }
       for(const b of this.bastions){if(!b.hp)continue;
         if(b.shot){b.shot.left-=dt;if(b.shot.left<=0){for(const u of [...this.units,...this.troops])if(u.hp&&distance(u,b.shot)<3)this.hurtUnit(u,20,b,'碉堡落石');b.shot=null;}continue;}
@@ -1459,6 +1528,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         if(u&&b.next<=0){b.next=7;b.shot={x:u.x,y:u.y,radius:3,left:1.5};}
       }
     }
+    siteGuarded(){return this.stageIndex===2 && this.bastions[1].hp>0;}
     route(unit,goal) {
       if(!this.world)return goal;
       const w=this.world,b=w.bridge,side=unit.x<w.riverX(unit.y)?-1:1;
@@ -1523,6 +1593,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         this.newUnlocks=this.unlockedTypes.filter(type=>!before.includes(type));
       }
       this.phase = phase;
+      this.watchArmy=false;
       this.paused = false;
       this.commandLeft = 0;
       this.emit(phase, text);
@@ -1670,7 +1741,17 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       }
       if(game.world){
         const marker=(x,y,label,color)=>{ctx.save();ctx.font='bold 11px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(label,x*width/100,y*height/100);ctx.restore();};
-        game.troops.filter(u=>u.hp).forEach(u=>marker(u.x,u.y,'◆','#2a644b'));
+        for(const group of ['infantry','engineers']){
+          const troops=game.troops.filter(u=>u.hp&&u.company===group),lead=troops.find(u=>u.path.length);
+          const color=group==='engineers'?'#79481a':'#18554d';
+          if(lead){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.beginPath();
+            ctx.moveTo(lead.x*width/100,lead.y*height/100);
+            for(const p of lead.path)ctx.lineTo(p.x*width/100,p.y*height/100);
+            ctx.stroke();ctx.restore();
+            const end=lead.path.at(-1);marker(end.x,end.y,'⚑',color);}
+          for(const u of troops)marker(u.x,u.y,group==='engineers'?'工':'◆',color);
+        }
+        marker(game.project.x,game.project.y-2,game.project.name,'#623d19');
         game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
         for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
@@ -2431,8 +2512,9 @@ function drawSkillMotion(view,ctx,hero){
       if(type==='ranger'){
         for(let i=-2;i<=2;i++)arrow(local(m,m.heading,.65,-.22,1.38),local(m,m.heading+i*.22,14,0,1.05),Math.min(1,t*1.35));
       }else if(type==='guard'||type==='spearman'){
-        const r=type==='guard'?3.8:5.8,a=m.heading-1.9+4.4*t;
-        for(let i=0;i<3;i++)arc(m,r-i*.15,.82+i*.07,gold,fade*(1-i*.25),a-1.9,1.9,.35,3-i*.7);
+        const reach=type==='guard'?3.8:5.8;
+        const r=.65+(reach-.65)*Math.sin(t*Math.PI/2),a=m.heading-.9+2.7*t;
+        for(let i=0;i<3;i++)arc(m,r-i*.15,.82+i*.07,gold,fade*(1-i*.25),a-1.1,1.1,.35,3-i*.7);
       }else if(type==='knight'){
         arc(m,.5+5*t,.14,gold,1-t);arc(m,.4+4*t,.11,'#cdba94',1-t);
         motes(m,t,'#d9c596',1+3*t,.05);
@@ -2559,7 +2641,7 @@ class FirstPerson {
       if(e.code==='Escape' && this.active() && !document.querySelector('dialog[open]')){this.suspended=this.requiresLock;this.release();this.syncInputState();return;}
       if(blocked() || e.target.closest('input,select,textarea'))return;
       if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)switchView();return;}
-      if(e.code==='KeyM' && !e.repeat && game.world){game.phase='command';game.commandLeft=Infinity;this.release();e.preventDefault();return;}
+      if(e.code==='KeyM' && !e.repeat && game.openOrders()){this.release();e.preventDefault();return;}
       if(e.code==='KeyF' && !e.repeat){if(game.world)game.orderLane((game.line+1)%3);e.preventDefault();return;}
       if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)game.tapSkill=true;return;}
       if(e.code==='KeyR'||e.code==='KeyT'){e.preventDefault();if(!e.repeat)game.tapAux=e.code==='KeyR'?'secondary':'ultimate';return;}
@@ -2612,7 +2694,7 @@ class FirstPerson {
     }
     this.rocks=Array.from({length:32},(_,i)=>({x:8+(i*19.7)%82,y:10+(i*23.3)%78,kind:'rock',seed:i}));
   }
-  active(){return this.g.phase==='running' && !this.g.paused;}
+  active(){return this.g.phase==='running' && !this.g.paused && !this.g.watchArmy;}
   engage(){
     if(!this.active() || document.querySelector('dialog[open]'))return;
     this.canvas.hidden=false;
@@ -2655,8 +2737,8 @@ class FirstPerson {
     const combatHud=document.getElementById('combat-hud');
     combatHud.hidden=!active;
     document.getElementById('pilot-help').textContent=active?
-      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · F 切换步卒路线 · M 点图集结':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
-      g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 可从中央石桥或南北浅滩过河'):'战斗已暂停 · 可返回主界面';
+      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · M 暂停指挥 · 分派前锋和工兵':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
+      g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 可从中央石桥或南北浅滩过河'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盘观察中 · 点击暂停改令':'时间已暂停 · 分别给前锋和工兵下令'):'战斗已暂停 · 可返回主界面';
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
     if(!w || !h)return true;
@@ -2758,6 +2840,14 @@ class FirstPerson {
     if(distance>.3)actors.push({...hero,kind:hero.type,ally:true,player:true,
       opacity:Math.min(1,Math.max(0,(distance/desiredDistance-.32)/.38))});
     actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
+    if(g.project){
+      const s=g.project,built=s.work>=s.required;
+      this.cuboid(s.x-1,s.y-1.6,0,2,3.2,.22,'#977c50');
+      for(const dx of [-.7,.5])this.cuboid(s.x+dx,s.y-.7,.22,.24,1.4,built?1.7:.6,'#846847');
+      if(built)this.cuboid(s.x-.72,s.y-.3,1.6,1.8,.65,.3,'#9b7955');
+      const q=this.project([s.x,s.y,2.4]);
+      if(q.z>.3)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(q.x-45,q.y-15,90,20);ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText(s.name,q.x,q.y);}});
+    }
     if(g.world){
       for(const y of [23,82]){const x=g.world.riverX(y);for(let i=-4;i<=4;i++){const yy=y+Math.sin(i*3)*.6;this.poly([[x+i-.5,yy-2,.08],[x+i+.48,yy-2.5,.08],[x+i+.51,yy+2,.08],[x+i-.42,yy+2.4,.08]],i%2?'#b9aa82':'#a89e7c');} }
       for(const b of g.bastions){this.cuboid(b.x-1,b.y-1.6,0,2,3.2,b.hp?2.3:.35,'#918a70');if(b.hp){for(const dx of [-1,.5])for(const dy of [-1.6,.7])this.cuboid(b.x+dx,b.y+dy,2.3,.5,.9,.55,'#9b947d');const q=this.project([b.x,b.y,3.2]);if(q.z>1&&q.z<42)this.queue.push({z:q.z-.1,draw:()=>{ctx.fillStyle='#26362bcc';ctx.fillRect(q.x-27,q.y-14,54,17);ctx.fillStyle='#f6dea5';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('碉堡 '+Math.ceil(100*b.hp/b.maxHp)+'%',q.x,q.y-2);}});}
@@ -3128,7 +3218,7 @@ class FirstPerson {
     if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · 步卒':ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -3151,6 +3241,11 @@ class FirstPerson {
     const hero=g.units[g.captain];
     for(const e of g.events.slice(-20)) {
       const age=g.elapsed-e.t;
+      if(e.kind==='siege' && age>=0 && age<.6 && g.project){
+        const t=age/.6,s=g.project,end=g.castle;
+        const p=this.project([s.x+(end.x-s.x)*t,s.y+(end.y-s.y)*t,1.8+Math.sin(Math.PI*t)*4]);
+        if(p.z>.2){ctx.fillStyle='#594c38';ctx.beginPath();ctx.arc(p.x,p.y,Math.min(16,this.f*.20/p.z),0,Math.PI*2);ctx.fill();}
+      }
       if(e.impact && e.amount>0 && age>=0 && age<.46){
         const q=this.project([e.tx,e.ty,e.impact==='stone'?1.65:1.18]);
         if(q.z>.14){
@@ -3461,10 +3556,11 @@ class FirstPerson {
     const unit = game.units[game.selected];
     if (!unit.hp) { notify("角色已撤退，请重新挑战。"); return; }
     if (game.aim(unit.id,x,y)) {
-      notify(game.world?"步卒已收到集结指令":"朝向已调整",1250);
+      notify(game.world?(game.company==='engineers'?'工兵队':'前锋队')+'已收到行军路线':"朝向已调整",1250);
       chime([392,494],.023);
       updateHUD();
-    } else if (game.phase === "running") {
+    } else if(game.world && game.phase==='command'){notify('请选择可通行的地面。');}
+    else if (game.phase === "running") {
       notify("请打开军令沙盘再下达指令");
     }
   }
@@ -3512,8 +3608,24 @@ class FirstPerson {
     keyed("time-value",time+limit,"<b>"+time+"</b> / "+limit);
     const inCommand = phase === "command";
     text('window-label',game.world?'步卒军令':'单人战斗');
-    $('troop-map').hidden=!game.world||phase!=='running';
-    $('lane-order').hidden=!game.world;text('lane-order','步卒 · '+['北滩','中桥','南滩'][game.line]+'　切换 F');
+    const tactical=game.world&&(inCommand||game.watchArmy&&phase==='running');
+    $('army-orders').hidden=!tactical;
+    $('troop-map').hidden=!game.world||phase!=='running'||game.watchArmy;
+    text('troop-map','指挥 M · 暂停');
+    $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路线 · '+['北滩','中桥','南滩'][game.line]);
+    if(game.project){
+      const s=game.project,built=s.work>=s.required;
+      text('enemy-detail',game.siteGuarded()?'南外堡封锁工地 · 先击破南外堡':s.name+' · '+(built?'已就绪 · 工兵留守持续破城':'派工兵施工 '+Math.floor(100*s.work/s.required)+'%'));
+      text('army-state',inCommand?'军令沙盘 · 时间暂停':'观察行军 · 时间流动');
+      text('army-tip',inCommand?'选择部队和渡河路线，点地面或下达目标军令。':'可再次暂停改令，或返回英雄视角。');
+      for(const b of $('army-orders').querySelectorAll('[data-company]')){
+        const group=b.dataset.company;b.disabled=!inCommand;
+        b.setAttribute('aria-pressed',String(group===game.company));
+        b.textContent=(group==='engineers'?'工兵':'前锋')+' '+game.troops.filter(u=>u.hp&&u.company===group).length;
+      }
+      text('objective-order',game.company==='engineers'?'进驻'+s.name:game.siteGuarded()?'攻击南外堡':built?'进攻城门':'护卫工地');
+      $('objective-order').disabled=!inCommand;text('watch-army',inCommand?'观察行军':'暂停改令');
+    }
     text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
     const selected=game.units[game.selected];
     const timing=selected.skillDelay ? "延后 "+selected.skillDelay+" 秒" : "就绪即放";
@@ -3522,9 +3634,9 @@ class FirstPerson {
     const mainMode = phase==='ready'&&!game.canEnterStage(game.stageIndex)?'training':game.paused ? "paused" : pilot.suspended && phase==='running' ? 'mouse' : phase;
     const buttons = {training:['book','前往角色训练'],ready:["swords","开始行军"],running:["pause","暂停行军"],mouse:["play","继续战斗"],paused:["play","继续行军"],command:["flag","完成指挥"],won:["trophy","查看战果"],lost:["book","查看战报"]};
     const [actionIcon,label] = buttons[mainMode];
-    keyed("main-action",mainMode+game.stageIndex,elIcon(actionIcon)+"<span>"+(game.stage.training&&mainMode==='ready'?'开始训练':game.swarm && mainMode==="ready" ? "开始迎战" : game.duel && mainMode==="ready" ? "开始决斗" : label)+"</span>");
+    keyed("main-action",mainMode+game.stageIndex+!!tactical,elIcon(actionIcon)+"<span>"+(tactical?'返回英雄 · M':game.stage.training&&mainMode==='ready'?'开始训练':game.swarm && mainMode==="ready" ? "开始迎战" : game.duel && mainMode==="ready" ? "开始决斗" : label)+"</span>");
     keyed("speed",speed,elIcon("speed")+"<span>"+speed+"× 速度</span>");
-    text('roster-count',game.world?'英雄 1 · 步卒 '+game.troops.filter(u=>u.hp).length+'/3':'单人出战');
+    text('roster-count',game.world?'英雄 1 · 士兵 '+game.troops.filter(u=>u.hp).length+'/8':'单人出战');
     for (const card of $("roster").querySelectorAll("[data-unit]")) {
       const unit = game.units[Number(card.dataset.unit)];
       const selected = game.selected === unit.id;
@@ -3575,11 +3687,11 @@ class FirstPerson {
   }
   function guide() {
     const rows=[
-      ['squad','独自出征','在主界面选择一名已解锁角色与关卡。每场只有一位英雄。攻城另带三名普通步卒，F 切换北滩、中桥或南滩。按 M 打开沙盘，点击地面指定步卒集结点。每座碉堡被摧毁后削减四分之一城防，技能训练也只由该角色完成。新进度只有剑士，角色通关后逐步解锁。'],
-      ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后开放攻城与试炼。每名角色独立训练。'],
+      ['squad','远征军令','攻城时率五名前锋与三名工兵出征。M 打开沙盘并冻结战斗。两队可以分别选渡口、点地面或执行目标军令。「观察行军」让时间流动，按 M 回到英雄。工兵在工地完成建设后须留守操作器械。'],
+      ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后可研习位移并解锁枪兵。每名角色独立训练。'],
       ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
-      ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城可经中央石桥、北滩或南滩过河，攻击城门或逐座击破外围碉堡，留意开门出击的守军。'],
+      ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城可经中央石桥、北滩或南滩过河，掩护工兵施工，击破外堡可消除当地投石威胁，留意开门出击的守军。'],
       ['camp','返回主界面','结算时点击返回主界面，或按 Esc 后点击顶部主界面按钮。中途返回会结束本场战斗，已获得的经验与解锁会保存。']
     ];
     showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
@@ -3629,14 +3741,15 @@ class FirstPerson {
     const next=MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
     let note=won ? stages[game.stageIndex].fort+"的旗帜已经降下，你赢得了这场战役。" : "留意敌人的蓄力与地面预警，利用走位和攻击收势寻找反击机会。经验已保留。";
-    if(won && !game.duel && [0,1,2].every(i=>typeof best[i]==="number")) note="三座城池均已攻克。你可以尝试不同角色，刷新各关的最佳用时。";
+    if(game.world)note=won?['石津签下通商约，第一批车马从灰石河东岸启程。雾松关仍挡在山口。','绞盘升起闸门。守望者交出山道图，带远征军穿过雾松林。','冠岭降旗。三国商道相连，游骑骑士邀你前往林地，争取边境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'远征军撤回营地。');
     if(game.duel) note=won ? game.stage.rival+"收起武器，向你的角色致意。" : game.stage.tactic;
     if(game.swarm) note=won?(game.stage.training?'本次训练完成，继续下一场练习。':'巡兵已经全部退场。'):"已击退 "+game.defeated+" 名巡兵。经验已保留，可以重新练习。";
     if(game.learnedThisBattle.length)note+=' 开放研习：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
     if(won && game.newUnlocks.length)note+=' 新角色已解锁：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（Shift · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色库，可在主界面单独选择出战。';
-    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"攻城胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"攻城超时"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'城防剩余')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
+    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"攻城胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"远征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'城防剩余')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
   }
   function onMainAction() {
+    if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
     if(game.phase==="ready") {if(!game.start()){const reason=game.blockedStart;resetStage(6);notify(reason,4000);return;}chime([261.63,329.63,392]);}
     else if(game.paused) game.togglePause();
     else if(game.phase==="command") game.resumeCommand();
@@ -3648,20 +3761,24 @@ class FirstPerson {
   }
   const chapters=['新兵训练营','北境攻城战','林地与星阵'];
   const routeGoals=[
-    '领三名步卒走中央桥或南北浅滩。打破侧翼碉堡削弱城防。',
-    '越过雾松廊桥，避开守军箭雨。通关后招募苔林守望者。',
-    '攻破王冠堡垒的最后一道城门，解锁游骑骑士。',
-    '独自击败逐风猎手，招募森林游侠。随后选她进入专属训练。',
-    '击败星镜术士以招募星辉法师。',
+    '石津公国封锁灰石河。按 M 分派前锋护卫渡口，让工兵在东岸筑起炮台，打开北境商道。',
+    '雾松侯国放下山门。掩护工兵架设绞盘，吊起闸门。山道重开后，苔林守望者将为远征军效力。',
+    '冠岭王庭以南外堡压制工地。先派前锋拔除南堡，再建围城高台。城破后，游骑骑士将率先归附。',
+    '逐风猎手守着林地商道。赢下她的决斗，森林游侠将加入远征军。',
+    '星镜城邦要求以试炼换取结盟。获胜后，星辉法师将随军出征。',
     '在林道独自迎战三波巡兵，击退全部九名敌人，招募鸣雷使。',
     '用移动和左键普攻击退三名陪练。通关后可点亮右键技能。',
     '至少使用一次右键技能，并击退巡兵。通关后可点亮 Shift 位移。',
-    '用一次 Shift 专属位移，再击退所有巡兵。通关后开放攻城。'
+    '用一次 Shift 专属位移，再击退所有巡兵。通关后招募边境枪兵。'
   ];
   let routePage;
   function renderHome(resetRoute=true){
     const type=game.chosenType,t=MarchGame.types[type];
     text('home-talents','技能研习 · '+game.points(type)+' 点可分配');
+    const expedition=nextExpedition();
+    text('expedition-enter',expedition<3?'率军出征 →':'前往会盟 →');
+    text('expedition-name',MarchGame.stages[expedition].name);
+    text('expedition-brief',routeGoals[expedition]);
     text('endless-record','最高通过 '+game.waveBest[type]+' 波 · 每三波选强化 · 每十波战首领');
     $('home-portrait').src=MarchGame.artwork(type);$('home-portrait').alt=t.name;
     text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','Lv.'+game.level(type)+' · '+game.practiceXP[type]+' 经验');
@@ -3696,18 +3813,33 @@ class FirstPerson {
     $('battle-screen').hidden=true;$('home-screen').hidden=false;
     lastResult='';lastPhase=game.phase;lastFrame=performance.now();renderHome();
   }
-  function enterFromHome(){
+  function enterFromHome(startInCommand=false){
     if(!game.canEnterStage(homeStage))return;
     resetStage(homeStage);homeVisible=false;$('home-screen').hidden=true;$('battle-screen').hidden=false;
-    onMainAction();
+    if(startInCommand===true && game.world && game.start()){game.openOrders();updateHUD();}
+    else onMainAction();
   }
   $('home-heroes').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b||b.disabled)return;if(game.setType(0,b.dataset.hero)){homeStage=game.recommendedFor();saveProgress();renderHome();}});
   $('home-stages').addEventListener('click',e=>{const b=e.target.closest('[data-home-stage]');if(!b||b.disabled)return;homeStage=Number(b.dataset.homeStage);renderHome();});
   for(const [id,delta] of [['route-prev',-1],['route-next',1]])$(id).onclick=()=>{routePage=Math.max(0,Math.min(2,routePage+delta));renderHome(false);};
   $('route-back').onclick=()=>{homeStage=game.recommendedFor();renderHome();};
-  $('troop-map').onclick=()=>{if(game.world&&game.phase==='running'){game.paused=false;game.phase='command';game.commandLeft=Infinity;pilot.release();updateHUD();}};
+  $('troop-map').onclick=()=>{if(game.openOrders()){pilot.release();updateHUD();}};
+  $('army-orders').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.company)game.selectCompany(b.dataset.company);
+    if(b.id==='objective-order'){
+      const target=game.company==='engineers'?game.project:game.siteGuarded()?game.bastions[1]:game.project.work>=game.project.required?game.castle:game.project;
+      aim(target.x,target.y);
+    }
+    if(b.id==='watch-army'){
+      if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
+    }
+    updateHUD();
+  };
   $('lane-order').onclick=()=>{game.orderLane((game.line+1)%3);updateHUD();};
   $('home-talents').onclick=talents;
+  function nextExpedition(){return [0,1,2,3,4,5].find(i=>!game.completedStages.includes(i))??0;}
+  $('expedition-enter').onclick=()=>{homeStage=nextExpedition();enterFromHome(true);};
   $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
   $('home-guide').onclick=guide;$('home-codex').onclick=()=>codex();
@@ -3767,6 +3899,9 @@ class FirstPerson {
   });
   document.addEventListener("keydown",e=>{
     if(homeVisible || dialog.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.code==='KeyM'&&game.world&&(game.phase==='command'||game.watchArmy)){
+      e.preventDefault();e.stopPropagation();onMainAction();return;
+    }
     if(["1","2","3","4","5"].includes(e.key)){select(Number(e.key)-1);return;}
     if(game.phase==="running" && !game.paused)return;
     if(e.code==="Space" && !e.target.closest("button,select,input")){
@@ -3788,7 +3923,7 @@ class FirstPerson {
       if(learned.length){notify('可在技能研习点亮：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
     }
     if(game.phase!==lastPhase) {
-      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"点击沙盘指定步卒的集结点，再点击完成指挥",3100);}
+      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"时间已暂停 · 选择部队后下令",3100);}
       lastPhase=game.phase; updateHUD();
     }
     if((game.phase==="won" || game.phase==="lost") && !lastResult){

@@ -6,7 +6,10 @@ const {chromium}=require(process.env.MARCHWARD_PLAYWRIGHT||'playwright-core');
 async function main(){
   const browser=await chromium.launch({headless:true,executablePath:process.env.MARCHWARD_CHROMIUM});
   try{
-    const page=await browser.newPage({viewport:{width:900,height:620}});
+    const mobile=process.env.MARCHWARD_MOBILE==='1';
+    const page=await browser.newPage(mobile
+      ?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}
+      :{viewport:{width:900,height:620}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,process.argv[2]||'dist/index.html')).href);
     await page.evaluate(()=>{
