@@ -400,7 +400,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
     <section class="orders-hud panel" aria-label="战场指挥">
       <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
-        <div class="army-buttons"><button data-company="infantry">前锋队</button><button data-company="engineers">工兵队</button><button id="objective-order">前往工地</button><button id="watch-army">观察行军</button></div></div>
+        <div class="army-buttons"><button data-company="infantry">前锋队</button><button data-company="engineers">工兵队</button><button id="objective-order">前往工地</button><button id="depot-order">前往料站</button><button id="watch-army">观察行军</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
       <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
@@ -482,6 +482,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
   const ASPECT = 1.95;
   const COMMAND_INTERVAL = 9;
   const COMMAND_DURATION = 7;
+  const COUNTERFIRE_THRESHOLDS = [.8,.5,.25];
   const TYPES = {
     guard: {
       name: "先锋剑士", role: "近战", skill: "破阵冲锋", color: "#a8793a",
@@ -514,9 +515,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石关隘", hp: 1150, limit: 180, volleyDamage: 18, volleyInterval: 5.2},
-    {name: "雾松要塞", hp: 1550, limit: 210, volleyDamage: 22, volleyInterval: 5},
-    {name: "王冠堡垒", hp: 2100, limit: 250, volleyDamage: 26, volleyInterval: 4.5},
+    {name: "灰石关隘", hp: 1150, limit: 150, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "雾松要塞", hp: 1750, limit: 170, volleyDamage: 22, volleyInterval: 5},
+    {name: "王冠堡垒", hp: 2400, limit: 190, volleyDamage: 26, volleyInterval: 4.5},
     {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
       chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
       description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
@@ -717,7 +718,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
       this.orders={infantry:{lane:1,goal:null},engineers:{lane:1,goal:null}};
       this.project=this.world?{x:[66,65,68][this.stageIndex],y:[55,31,66][this.stageIndex],
-        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:15+this.stageIndex*6,reload:2}:null;
+        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:30+this.stageIndex*9,
+        depot:{x:[58,55,64][this.stageIndex],y:[40,27,84][this.stageIndex]},stock:3,reload:2,
+        operators:0,contested:false,barrages:0,warning:null}:null;
       this.troops=this.world?Array.from({length:8},(_,i)=>{
         const engineer=i>=5,hp=engineer?115:155;
         return {id:-4-i,company:engineer?'engineers':'infantry',name:engineer?'工兵':'前锋',type:'guard',
@@ -796,13 +799,14 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       // Hold a closing gate while a body is in its doorway.
       if(wasOpen && this.gateOpenLeft===0 && [...this.units,...this.mobs].some(u=>u.hp && Math.abs(u.x-gate.x)<.85 && u.y>gate.y-.7 && u.y<gate.y+gate.d+.7))this.gateOpenLeft=.2;
       const engaged=[...this.units,...this.troops].some(u=>u.hp && distance(u,this.castle)<34);
-      if(!engaged || this.garrisonWaves>=6+this.stageIndex)return;
+      if(!engaged)return;
       this.garrisonIn=Math.max(0,this.garrisonIn-dt);
       if(this.garrisonIn || this.mobs.filter(m=>m.hp).length>=5)return;
-      this.garrisonWaves++;this.garrisonIn=11-this.stageIndex;this.gateOpenLeft=3.5;
+      const lastStand=this.castle.hp<=this.castle.maxHp*.5;
+      this.garrisonWaves++;this.garrisonIn=11-this.stageIndex-(lastStand?2:0);this.gateOpenLeft=3.5;
       const count=this.stageIndex===2?3:2;
       for(let i=0;i<count;i++) {
-        const bow=i===count-1,hp=bow?48+this.stageIndex*8:68+this.stageIndex*10;
+        const bow=i===count-1,hp=(bow?48+this.stageIndex*8:68+this.stageIndex*10)+(lastStand?12:0);
         this.mobs.push({id:this.mobId++,x:this.castle.x+1+i*.6,y:this.castle.y+(i-(count-1)/2)*1.1,
           hp,maxHp:hp,bow,cooldown:1.3+i*.3,aimSpot:null,action:'march',state:'出城迎战',
           exiting:true,dodgeIn:2+i*.5,dodgeLeft:0});
@@ -1144,7 +1148,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     hurtUnit(u,amount,source,text,kind='area') {
-      if(u.company==='engineers' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
+      if(u.company==='engineers' && kind!=='barrage' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
         amount=Math.max(1,Math.round(amount*.35));
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
@@ -1515,12 +1519,34 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           if(distance(u,goal)<.45)u.path.shift();
         }
       }
-      const crew=this.troops.filter(u=>u.hp&&u.company==='engineers'&&distance(u,site)<3);
-      if(crew.length && !this.siteGuarded()){
+      const allies=[...this.units,...this.troops].filter(u=>u.hp);
+      for(const u of allies){
+        if(distance(u,site.depot)<2)u.cargo=u.company==='infantry'?1:2;
+        if(u.cargo && distance(u,site)<3){site.stock+=u.cargo;u.cargo=0;}
+      }
+      const crew=allies.filter(u=>u.company==='engineers'&&distance(u,site)<3);
+      site.operators=crew.length;
+      site.contested=this.mobs.some(m=>m.hp && distance(m,site)<5) &&
+        !allies.some(u=>u.company!=='engineers' && distance(u,site)<7);
+      if(crew.length && !this.siteGuarded() && !site.contested){
         if(site.work<site.required)site.work=Math.min(site.required,site.work+dt*crew.length);
-        else if((site.reload-=dt)<=0){site.reload=3;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);}
-      }else if(!this.troops.some(u=>u.hp&&u.company==='engineers')&&site.work<site.required){
-        this.finish('lost','工兵队已撤退，工程中止');return;
+        else if(site.stock && (site.reload-=dt*crew.length/3)<=0){
+          site.reload=3;site.stock--;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);
+        }
+      }else if(!allies.some(u=>u.company==='engineers')){
+        this.finish('lost','最后一名工兵已撤退，器械无人操作');return;
+      }
+      if(!this.castle.hp)return;
+      if(site.warning){
+        site.warning.left-=dt;
+        if(site.warning.left<=0){
+          for(const u of allies)if(distance(u,site)<site.warning.radius)this.hurtUnit(u,70+this.stageIndex*8,this.castle,'工地遭到重击','barrage');
+          site.warning=null;
+        }
+      }else if(site.barrages<COUNTERFIRE_THRESHOLDS.length && this.castle.hp/this.castle.maxHp<=COUNTERFIRE_THRESHOLDS[site.barrages]){
+        site.barrages++;
+        site.warning={x:site.x,y:site.y,radius:5.5,left:5-this.stageIndex*.5};
+        this.emit('counterfire','守城反击！工地红圈内人员立即转移',this.castle,site);
       }
       for(const b of this.bastions){if(!b.hp)continue;
         if(b.shot){b.shot.left-=dt;if(b.shot.left<=0){for(const u of [...this.units,...this.troops])if(u.hp&&distance(u,b.shot)<3)this.hurtUnit(u,20,b,'碉堡落石');b.shot=null;}continue;}
@@ -1752,6 +1778,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           for(const u of troops)marker(u.x,u.y,group==='engineers'?'工':'◆',color);
         }
         marker(game.project.x,game.project.y-2,game.project.name,'#623d19');
+        const depot=game.project.depot;
+        marker(depot.x,depot.y,'▧ 料站','#314e36');
+        if(game.project.warning)this.drawMark(ctx,game.project.warning,width,height,'#b83c29',true);
         game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
         for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
@@ -1795,7 +1824,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     drawMark(ctx,point,width,height,color,danger) {
       const x=point.x*width/100, y=point.y*height/100;
-      const radius=width*(danger ? .034 : .023);
+      const radius=width*(point.radius ? point.radius/100 : danger ? .034 : .023);
       ctx.save();
       ctx.strokeStyle=color;
       ctx.fillStyle=color+'30';
@@ -1913,7 +1942,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         const event = game.events[i];
         const age = game.elapsed - event.t;
         if (age > 1.9) break;
-        const unit = game.units[event.unitId];
+        const unit = game.units[event.unitId] ?? game.troops.find(u=>u.id===event.unitId);
         const impact = ['volley', 'skill', 'attack'].includes(event.kind);
         if (impact && age <= .94) this.drawHit(ctx, game, event, unit, age, width, height, reduced);
         if (!impact && event.kind !== 'interrupt') continue;
@@ -1934,13 +1963,13 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     drawCaption(ctx, game, {event, unit, age}, width, height, reduced, boxes) {
       let label;
       if (event.kind === 'volley') {
-        const action = game.swarm ? event.text : game.duel ? game.stage.skill : '守军齐射';
+        const action = game.duel ? game.stage.skill : event.text;
         label = action + (event.amount ? ' −' + event.amount : ' · 闪避');
       } else if (event.kind === 'interrupt') {
         label = MarchGame.types[unit.type].skill + ' · 打断';
       } else {
         const strikes = {guard:'剑士挥砍', ranger:'游侠射箭', mage:'法师星芒'};
-        label = event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit.type];
+        label = unit?.company ? event.text : event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit?.type]||event.text;
         if (event.amount) label += ' −' + event.amount;
       }
       ctx.save();
@@ -2820,6 +2849,7 @@ class FirstPerson {
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
     const dangers=[...g.warnings,...g.bastions.flatMap(b=>b.hp&&b.shot?[b.shot]:[])];
+    if(g.project?.warning)dangers.push(g.project.warning);
     if(g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
@@ -2842,6 +2872,11 @@ class FirstPerson {
     actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
     if(g.project){
       const s=g.project,built=s.work>=s.required;
+      const depot=s.depot;
+      for(const dx of [-.9,.15])this.cuboid(depot.x+dx,depot.y-.8,0,.92,1.6,.72,'#af8654');
+      this.cuboid(depot.x-.6,depot.y-.6,.72,.92,1.3,.62,'#927046');
+      const label=this.project([depot.x,depot.y,1.9]);
+      if(label.z>1&&label.z<55)this.queue.push({z:label.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(label.x-19,label.y-14,38,18);ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText('料站',label.x,label.y);}});
       this.cuboid(s.x-1,s.y-1.6,0,2,3.2,.22,'#977c50');
       for(const dx of [-.7,.5])this.cuboid(s.x+dx,s.y-.7,.22,.24,1.4,built?1.7:.6,'#846847');
       if(built)this.cuboid(s.x-.72,s.y-.3,1.6,1.8,.65,.3,'#9b7955');
@@ -3433,7 +3468,7 @@ class FirstPerson {
 
   const $ = id => document.getElementById(id);
   const stages = [
-    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"灰石城堡", description:"独自穿过溪谷，攻下东岸的灰石城堡。", art:"terrain.webp"},
+    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"灰石城堡", description:"率军穿过溪谷，在东岸建立工地并攻下灰石城堡。", art:"terrain.webp"},
     {chapter:"第二章", region:"雾松高地", english:"Mistpine Hold", fort:"雾松要塞", description:"穿过薄雾笼罩的松林，在守军的箭雨中夺下要塞。", art:"terrain-2.webp"},
     {chapter:"第三章", region:"秋冠王领", english:"Crown Citadel", fort:"王冠堡垒", description:"穿越秋原，攻破王领最后一道城门。", art:"terrain-3.webp"}
   ].concat(MarchGame.stages.filter(s=>s.rival || s.swarm));
@@ -3615,16 +3650,24 @@ class FirstPerson {
     $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路线 · '+['北滩','中桥','南滩'][game.line]);
     if(game.project){
       const s=game.project,built=s.work>=s.required;
-      text('enemy-detail',game.siteGuarded()?'南外堡封锁工地 · 先击破南外堡':s.name+' · '+(built?'已就绪 · 工兵留守持续破城':'派工兵施工 '+Math.floor(100*s.work/s.required)+'%'));
+      const crew=game.troops.filter(u=>u.hp&&u.company===game.company);
+      const cargo=crew.reduce((total,u)=>total+(u.cargo||0),0);
+      let condition=built?(s.stock?'器械就绪':'缺料停机'):'施工 '+Math.floor(100*s.work/s.required)+'%';
+      if(s.contested)condition='守军逼近 · 需要护卫';
+      if(game.siteGuarded())condition='南外堡封锁工地';
+      if(s.warning)condition='工地遭到反击 · '+Math.ceil(s.warning.left)+' 秒后落下';
+      text('enemy-detail',condition+'｜在岗 '+s.operators+' 人 · 存料 '+s.stock+(game.units[game.captain].cargo?' · 英雄携料 2':''));
       text('army-state',inCommand?'军令沙盘 · 时间暂停':'观察行军 · 时间流动');
-      text('army-tip',inCommand?'选择部队和渡河路线，点地面或下达目标军令。':'可再次暂停改令，或返回英雄视角。');
+      text('army-tip',s.warning?'红圈内人员有危险。分队撤离，落点消失后再回工地。':
+        (game.company==='engineers'?'工兵':'前锋')+'携料 '+cargo+' · 到料站取料，回工地自动卸载。');
       for(const b of $('army-orders').querySelectorAll('[data-company]')){
         const group=b.dataset.company;b.disabled=!inCommand;
         b.setAttribute('aria-pressed',String(group===game.company));
         b.textContent=(group==='engineers'?'工兵':'前锋')+' '+game.troops.filter(u=>u.hp&&u.company===group).length;
       }
-      text('objective-order',game.company==='engineers'?'进驻'+s.name:game.siteGuarded()?'攻击南外堡':built?'进攻城门':'护卫工地');
-      $('objective-order').disabled=!inCommand;text('watch-army',inCommand?'观察行军':'暂停改令');
+      text('objective-order',game.company==='infantry'&&game.siteGuarded()?'攻击南外堡':cargo?'运回工地':game.company==='engineers'?'进驻'+s.name:'护卫工地');
+      $('depot-order').disabled=!inCommand||!crew.length;
+      $('objective-order').disabled=!inCommand||!crew.length;text('watch-army',inCommand?'观察行军':'暂停改令');
     }
     text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
     const selected=game.units[game.selected];
@@ -3687,7 +3730,7 @@ class FirstPerson {
   }
   function guide() {
     const rows=[
-      ['squad','远征军令','攻城时率五名前锋与三名工兵出征。M 打开沙盘并冻结战斗。两队可以分别选渡口、点地面或执行目标军令。「观察行军」让时间流动，按 M 回到英雄。工兵在工地完成建设后须留守操作器械。'],
+      ['squad','远征军令','按 M 暂停，分别为前锋与工兵选渡口和目的地。「观察行军」让时间流动。工地开局有三份材料，每次破城消耗一份。派人到料站取料再回工地，每名前锋带一份，工兵和英雄各带两份。工兵越少，施工和操作器械越慢。守军闯进工地时，前锋或英雄要在场护卫。'],
       ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后可研习位移并解锁枪兵。每名角色独立训练。'],
       ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
@@ -3761,7 +3804,7 @@ class FirstPerson {
   }
   const chapters=['新兵训练营','北境攻城战','林地与星阵'];
   const routeGoals=[
-    '石津公国封锁灰石河。按 M 分派前锋护卫渡口，让工兵在东岸筑起炮台，打开北境商道。',
+    '石津公国封锁灰石河。工地只备了三份材料，派一队从东岸料站运料。守城反击时，按 M 让红圈里的部队撤离。',
     '雾松侯国放下山门。掩护工兵架设绞盘，吊起闸门。山道重开后，苔林守望者将为远征军效力。',
     '冠岭王庭以南外堡压制工地。先派前锋拔除南堡，再建围城高台。城破后，游骑骑士将率先归附。',
     '逐风猎手守着林地商道。赢下她的决斗，森林游侠将加入远征军。',
@@ -3828,9 +3871,10 @@ class FirstPerson {
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.company)game.selectCompany(b.dataset.company);
     if(b.id==='objective-order'){
-      const target=game.company==='engineers'?game.project:game.siteGuarded()?game.bastions[1]:game.project.work>=game.project.required?game.castle:game.project;
+      const target=game.company==='infantry'&&game.siteGuarded()?game.bastions[1]:game.project;
       aim(target.x,target.y);
     }
+    if(b.id==='depot-order')aim(game.project.depot.x,game.project.depot.y);
     if(b.id==='watch-army'){
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
@@ -3939,7 +3983,10 @@ class FirstPerson {
       result();
     }
     if(!homeVisible && !document.hidden){
-      for(const event of game.events)if(event.id>lastCombatSound){combatSound(event);lastCombatSound=event.id;}
+      for(const event of game.events)if(event.id>lastCombatSound){
+        if(event.kind==='counterfire'){notify('工地遭到反击！'+(game.watchArmy?'点「暂停改令」':'按 M 下令')+'，让部队撤出红圈。',3500);chime([330,247],.04);}
+        combatSound(event);lastCombatSound=event.id;
+      }
       if(!pilot.draw())field.draw(game,now/1000);
       if(now-lastHud>180){updateHUD();lastHud=now;}
     }

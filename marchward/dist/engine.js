@@ -6,6 +6,7 @@
   const ASPECT = 1.95;
   const COMMAND_INTERVAL = 9;
   const COMMAND_DURATION = 7;
+  const COUNTERFIRE_THRESHOLDS = [.8,.5,.25];
   const TYPES = {
     guard: {
       name: "先锋剑士", role: "近战", skill: "破阵冲锋", color: "#a8793a",
@@ -38,9 +39,9 @@
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石关隘", hp: 1150, limit: 180, volleyDamage: 18, volleyInterval: 5.2},
-    {name: "雾松要塞", hp: 1550, limit: 210, volleyDamage: 22, volleyInterval: 5},
-    {name: "王冠堡垒", hp: 2100, limit: 250, volleyDamage: 26, volleyInterval: 4.5},
+    {name: "灰石关隘", hp: 1150, limit: 150, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "雾松要塞", hp: 1750, limit: 170, volleyDamage: 22, volleyInterval: 5},
+    {name: "王冠堡垒", hp: 2400, limit: 190, volleyDamage: 26, volleyInterval: 4.5},
     {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
       chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
       description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
@@ -241,7 +242,9 @@
       this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
       this.orders={infantry:{lane:1,goal:null},engineers:{lane:1,goal:null}};
       this.project=this.world?{x:[66,65,68][this.stageIndex],y:[55,31,66][this.stageIndex],
-        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:15+this.stageIndex*6,reload:2}:null;
+        name:['渡口炮台','山道绞盘','围城高台'][this.stageIndex],work:0,required:30+this.stageIndex*9,
+        depot:{x:[58,55,64][this.stageIndex],y:[40,27,84][this.stageIndex]},stock:3,reload:2,
+        operators:0,contested:false,barrages:0,warning:null}:null;
       this.troops=this.world?Array.from({length:8},(_,i)=>{
         const engineer=i>=5,hp=engineer?115:155;
         return {id:-4-i,company:engineer?'engineers':'infantry',name:engineer?'工兵':'前锋',type:'guard',
@@ -320,13 +323,14 @@
       // Hold a closing gate while a body is in its doorway.
       if(wasOpen && this.gateOpenLeft===0 && [...this.units,...this.mobs].some(u=>u.hp && Math.abs(u.x-gate.x)<.85 && u.y>gate.y-.7 && u.y<gate.y+gate.d+.7))this.gateOpenLeft=.2;
       const engaged=[...this.units,...this.troops].some(u=>u.hp && distance(u,this.castle)<34);
-      if(!engaged || this.garrisonWaves>=6+this.stageIndex)return;
+      if(!engaged)return;
       this.garrisonIn=Math.max(0,this.garrisonIn-dt);
       if(this.garrisonIn || this.mobs.filter(m=>m.hp).length>=5)return;
-      this.garrisonWaves++;this.garrisonIn=11-this.stageIndex;this.gateOpenLeft=3.5;
+      const lastStand=this.castle.hp<=this.castle.maxHp*.5;
+      this.garrisonWaves++;this.garrisonIn=11-this.stageIndex-(lastStand?2:0);this.gateOpenLeft=3.5;
       const count=this.stageIndex===2?3:2;
       for(let i=0;i<count;i++) {
-        const bow=i===count-1,hp=bow?48+this.stageIndex*8:68+this.stageIndex*10;
+        const bow=i===count-1,hp=(bow?48+this.stageIndex*8:68+this.stageIndex*10)+(lastStand?12:0);
         this.mobs.push({id:this.mobId++,x:this.castle.x+1+i*.6,y:this.castle.y+(i-(count-1)/2)*1.1,
           hp,maxHp:hp,bow,cooldown:1.3+i*.3,aimSpot:null,action:'march',state:'出城迎战',
           exiting:true,dodgeIn:2+i*.5,dodgeLeft:0});
@@ -668,7 +672,7 @@
     }
 
     hurtUnit(u,amount,source,text,kind='area') {
-      if(u.company==='engineers' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
+      if(u.company==='engineers' && kind!=='barrage' && this.troops.some(t=>t.hp && t.company==='infantry' && distance(t,u)<6))
         amount=Math.max(1,Math.round(amount*.35));
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
@@ -1039,12 +1043,34 @@
           if(distance(u,goal)<.45)u.path.shift();
         }
       }
-      const crew=this.troops.filter(u=>u.hp&&u.company==='engineers'&&distance(u,site)<3);
-      if(crew.length && !this.siteGuarded()){
+      const allies=[...this.units,...this.troops].filter(u=>u.hp);
+      for(const u of allies){
+        if(distance(u,site.depot)<2)u.cargo=u.company==='infantry'?1:2;
+        if(u.cargo && distance(u,site)<3){site.stock+=u.cargo;u.cargo=0;}
+      }
+      const crew=allies.filter(u=>u.company==='engineers'&&distance(u,site)<3);
+      site.operators=crew.length;
+      site.contested=this.mobs.some(m=>m.hp && distance(m,site)<5) &&
+        !allies.some(u=>u.company!=='engineers' && distance(u,site)<7);
+      if(crew.length && !this.siteGuarded() && !site.contested){
         if(site.work<site.required)site.work=Math.min(site.required,site.work+dt*crew.length);
-        else if((site.reload-=dt)<=0){site.reload=3;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);}
-      }else if(!this.troops.some(u=>u.hp&&u.company==='engineers')&&site.work<site.required){
-        this.finish('lost','工兵队已撤退，工程中止');return;
+        else if(site.stock && (site.reload-=dt*crew.length/3)<=0){
+          site.reload=3;site.stock--;this.hitTarget('siege',crew[0],120+this.stageIndex*25,'攻城器械破门',this.castle);
+        }
+      }else if(!allies.some(u=>u.company==='engineers')){
+        this.finish('lost','最后一名工兵已撤退，器械无人操作');return;
+      }
+      if(!this.castle.hp)return;
+      if(site.warning){
+        site.warning.left-=dt;
+        if(site.warning.left<=0){
+          for(const u of allies)if(distance(u,site)<site.warning.radius)this.hurtUnit(u,70+this.stageIndex*8,this.castle,'工地遭到重击','barrage');
+          site.warning=null;
+        }
+      }else if(site.barrages<COUNTERFIRE_THRESHOLDS.length && this.castle.hp/this.castle.maxHp<=COUNTERFIRE_THRESHOLDS[site.barrages]){
+        site.barrages++;
+        site.warning={x:site.x,y:site.y,radius:5.5,left:5-this.stageIndex*.5};
+        this.emit('counterfire','守城反击！工地红圈内人员立即转移',this.castle,site);
       }
       for(const b of this.bastions){if(!b.hp)continue;
         if(b.shot){b.shot.left-=dt;if(b.shot.left<=0){for(const u of [...this.units,...this.troops])if(u.hp&&distance(u,b.shot)<3)this.hurtUnit(u,20,b,'碉堡落石');b.shot=null;}continue;}

@@ -35,7 +35,7 @@ async function main(){
     await p.mouse.click(720,450);await p.waitForFunction(()=>testGame.mobs[0].hp<40);
     await p.waitForFunction(()=>window.noiseStarts>=2&&testGame.events.some(e=>e.kind==='attack'&&e.impact==='metal'&&e.amount>0));
     await clear();await p.locator('dialog[open]').waitFor();assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),30);assert(await p.evaluate(()=>testGame.learned('guard')));
-    await home();assert(await p.locator('[data-home-stage="8"]').isDisabled());assert(await p.locator('[data-home-stage="0"]').isDisabled());
+    await home();assert(await p.locator('[data-home-stage="8"]').isDisabled());assert(await p.locator('[data-home-stage="0"]').isEnabled());
     await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),7);await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');
     assert.equal(await p.evaluate(()=>testGame.mobilityLearned('guard')),false);
     await p.mouse.click(720,450,{button:'right'});await p.locator('dialog[open]').waitFor();assert(await p.evaluate(()=>testGame.mobilityLearned('guard')));

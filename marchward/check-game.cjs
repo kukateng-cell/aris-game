@@ -148,20 +148,39 @@ const recruit=new MarchGame(0);assert.deepEqual(recruit.units.map(u=>u.type),['g
 assert(recruit.canEnterStage(0),'the first expedition is available immediately');
 assert.equal(recruit.setType(0,'ranger'),false);assert.equal(recruit.setType(0,'mage'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
-function commandSiege(g,index){
+function commandSiege(g,index,active=true){
   g.reset(index);assert(g.start());assert(g.openOrders());
   g.hitTarget('attack',g.units[0],9999,'test');assert.equal(g.castle.hp,g.castle.maxHp);
   for(const [team,target] of [['infantry',g.siteGuarded()?g.bastions[1]:g.project],['engineers',g.project]]){
     g.selectCompany(team);g.orderLane([1,0,2][index]);assert(g.orderCompany(target));
   }
   const before=JSON.stringify(g.troops);g.tick(8);assert.equal(g.elapsed,0);assert.equal(JSON.stringify(g.troops),before);
-  g.resumeCommand();let regroup=false;
-  for(let n=0;n<7500 && g.phase==='running';n++){
-    if(index===2&&!g.siteGuarded()&&!regroup){g.selectCompany('infantry');g.orderCompany(g.project);regroup=true;}
-    g.tick(1/30);
+  g.resumeCommand();
+  const site=g.project,orders={},post=g.bastions[index===1?0:1];
+  function dispatch(team,goal){
+    if(orders[team]===goal)return;
+    g.openOrders();g.selectCompany(team);assert(g.aim(0,goal.x,goal.y));g.resumeCommand();
+    orders[team]=goal;
   }
-  assert.equal(g.project.work,g.project.required);assert.equal(g.phase,'won');
+  let collecting=false;
+  while(g.phase==='running'){
+    if(active){
+      const engineers=g.troops.filter(u=>u.hp&&u.company==='engineers');
+      if(site.warning||(!site.stock&&!engineers.some(u=>u.cargo)))collecting=true;
+      if(!site.warning&&engineers.every(u=>u.cargo))collecting=false;
+      dispatch('engineers',collecting?site.depot:site);
+      dispatch('infantry',index>0&&post.hp?post:site.warning?site.depot:site);
+    }else if(index===2&&!g.siteGuarded())dispatch('infantry',site);
+    g.tick(1);
+  }
+  if(active){
+    assert.equal(site.work,site.required);assert.equal(site.barrages,3);assert.equal(g.phase,'won');
+    assert(g.troops.some(u=>u.company==='engineers'&&u.hp));
+  }else{
+    assert.equal(g.phase,'lost');assert(g.castle.hp>0);
+  }
 }
+for(const index of [0,1,2])commandSiege(fullGame(index),index,false);
 commandSiege(recruit,0);
 assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,[]);assert.equal(recruit.units.length,1);
 recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);

@@ -3,7 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const stages = [
-    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"灰石城堡", description:"独自穿过溪谷，攻下东岸的灰石城堡。", art:"terrain.webp"},
+    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"灰石城堡", description:"率军穿过溪谷，在东岸建立工地并攻下灰石城堡。", art:"terrain.webp"},
     {chapter:"第二章", region:"雾松高地", english:"Mistpine Hold", fort:"雾松要塞", description:"穿过薄雾笼罩的松林，在守军的箭雨中夺下要塞。", art:"terrain-2.webp"},
     {chapter:"第三章", region:"秋冠王领", english:"Crown Citadel", fort:"王冠堡垒", description:"穿越秋原，攻破王领最后一道城门。", art:"terrain-3.webp"}
   ].concat(MarchGame.stages.filter(s=>s.rival || s.swarm));
@@ -185,16 +185,24 @@
     $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路线 · '+['北滩','中桥','南滩'][game.line]);
     if(game.project){
       const s=game.project,built=s.work>=s.required;
-      text('enemy-detail',game.siteGuarded()?'南外堡封锁工地 · 先击破南外堡':s.name+' · '+(built?'已就绪 · 工兵留守持续破城':'派工兵施工 '+Math.floor(100*s.work/s.required)+'%'));
+      const crew=game.troops.filter(u=>u.hp&&u.company===game.company);
+      const cargo=crew.reduce((total,u)=>total+(u.cargo||0),0);
+      let condition=built?(s.stock?'器械就绪':'缺料停机'):'施工 '+Math.floor(100*s.work/s.required)+'%';
+      if(s.contested)condition='守军逼近 · 需要护卫';
+      if(game.siteGuarded())condition='南外堡封锁工地';
+      if(s.warning)condition='工地遭到反击 · '+Math.ceil(s.warning.left)+' 秒后落下';
+      text('enemy-detail',condition+'｜在岗 '+s.operators+' 人 · 存料 '+s.stock+(game.units[game.captain].cargo?' · 英雄携料 2':''));
       text('army-state',inCommand?'军令沙盘 · 时间暂停':'观察行军 · 时间流动');
-      text('army-tip',inCommand?'选择部队和渡河路线，点地面或下达目标军令。':'可再次暂停改令，或返回英雄视角。');
+      text('army-tip',s.warning?'红圈内人员有危险。分队撤离，落点消失后再回工地。':
+        (game.company==='engineers'?'工兵':'前锋')+'携料 '+cargo+' · 到料站取料，回工地自动卸载。');
       for(const b of $('army-orders').querySelectorAll('[data-company]')){
         const group=b.dataset.company;b.disabled=!inCommand;
         b.setAttribute('aria-pressed',String(group===game.company));
         b.textContent=(group==='engineers'?'工兵':'前锋')+' '+game.troops.filter(u=>u.hp&&u.company===group).length;
       }
-      text('objective-order',game.company==='engineers'?'进驻'+s.name:game.siteGuarded()?'攻击南外堡':built?'进攻城门':'护卫工地');
-      $('objective-order').disabled=!inCommand;text('watch-army',inCommand?'观察行军':'暂停改令');
+      text('objective-order',game.company==='infantry'&&game.siteGuarded()?'攻击南外堡':cargo?'运回工地':game.company==='engineers'?'进驻'+s.name:'护卫工地');
+      $('depot-order').disabled=!inCommand||!crew.length;
+      $('objective-order').disabled=!inCommand||!crew.length;text('watch-army',inCommand?'观察行军':'暂停改令');
     }
     text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
     const selected=game.units[game.selected];
@@ -257,7 +265,7 @@
   }
   function guide() {
     const rows=[
-      ['squad','远征军令','攻城时率五名前锋与三名工兵出征。M 打开沙盘并冻结战斗。两队可以分别选渡口、点地面或执行目标军令。「观察行军」让时间流动，按 M 回到英雄。工兵在工地完成建设后须留守操作器械。'],
+      ['squad','远征军令','按 M 暂停，分别为前锋与工兵选渡口和目的地。「观察行军」让时间流动。工地开局有三份材料，每次破城消耗一份。派人到料站取料再回工地，每名前锋带一份，工兵和英雄各带两份。工兵越少，施工和操作器械越慢。守军闯进工地时，前锋或英雄要在场护卫。'],
       ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后可研习位移并解锁枪兵。每名角色独立训练。'],
       ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
@@ -331,7 +339,7 @@
   }
   const chapters=['新兵训练营','北境攻城战','林地与星阵'];
   const routeGoals=[
-    '石津公国封锁灰石河。按 M 分派前锋护卫渡口，让工兵在东岸筑起炮台，打开北境商道。',
+    '石津公国封锁灰石河。工地只备了三份材料，派一队从东岸料站运料。守城反击时，按 M 让红圈里的部队撤离。',
     '雾松侯国放下山门。掩护工兵架设绞盘，吊起闸门。山道重开后，苔林守望者将为远征军效力。',
     '冠岭王庭以南外堡压制工地。先派前锋拔除南堡，再建围城高台。城破后，游骑骑士将率先归附。',
     '逐风猎手守着林地商道。赢下她的决斗，森林游侠将加入远征军。',
@@ -398,9 +406,10 @@
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.company)game.selectCompany(b.dataset.company);
     if(b.id==='objective-order'){
-      const target=game.company==='engineers'?game.project:game.siteGuarded()?game.bastions[1]:game.project.work>=game.project.required?game.castle:game.project;
+      const target=game.company==='infantry'&&game.siteGuarded()?game.bastions[1]:game.project;
       aim(target.x,target.y);
     }
+    if(b.id==='depot-order')aim(game.project.depot.x,game.project.depot.y);
     if(b.id==='watch-army'){
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
@@ -509,7 +518,10 @@
       result();
     }
     if(!homeVisible && !document.hidden){
-      for(const event of game.events)if(event.id>lastCombatSound){combatSound(event);lastCombatSound=event.id;}
+      for(const event of game.events)if(event.id>lastCombatSound){
+        if(event.kind==='counterfire'){notify('工地遭到反击！'+(game.watchArmy?'点「暂停改令」':'按 M 下令')+'，让部队撤出红圈。',3500);chime([330,247],.04);}
+        combatSound(event);lastCombatSound=event.id;
+      }
       if(!pilot.draw())field.draw(game,now/1000);
       if(now-lastHud>180){updateHUD();lastHud=now;}
     }

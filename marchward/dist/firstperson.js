@@ -233,6 +233,7 @@ class FirstPerson {
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
     const dangers=[...g.warnings,...g.bastions.flatMap(b=>b.hp&&b.shot?[b.shot]:[])];
+    if(g.project?.warning)dangers.push(g.project.warning);
     if(g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
@@ -255,6 +256,11 @@ class FirstPerson {
     actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
     if(g.project){
       const s=g.project,built=s.work>=s.required;
+      const depot=s.depot;
+      for(const dx of [-.9,.15])this.cuboid(depot.x+dx,depot.y-.8,0,.92,1.6,.72,'#af8654');
+      this.cuboid(depot.x-.6,depot.y-.6,.72,.92,1.3,.62,'#927046');
+      const label=this.project([depot.x,depot.y,1.9]);
+      if(label.z>1&&label.z<55)this.queue.push({z:label.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(label.x-19,label.y-14,38,18);ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText('料站',label.x,label.y);}});
       this.cuboid(s.x-1,s.y-1.6,0,2,3.2,.22,'#977c50');
       for(const dx of [-.7,.5])this.cuboid(s.x+dx,s.y-.7,.22,.24,1.4,built?1.7:.6,'#846847');
       if(built)this.cuboid(s.x-.72,s.y-.3,1.6,1.8,.65,.3,'#9b7955');

@@ -145,6 +145,9 @@
           for(const u of troops)marker(u.x,u.y,group==='engineers'?'工':'◆',color);
         }
         marker(game.project.x,game.project.y-2,game.project.name,'#623d19');
+        const depot=game.project.depot;
+        marker(depot.x,depot.y,'▧ 料站','#314e36');
+        if(game.project.warning)this.drawMark(ctx,game.project.warning,width,height,'#b83c29',true);
         game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
         for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
@@ -188,7 +191,7 @@
 
     drawMark(ctx,point,width,height,color,danger) {
       const x=point.x*width/100, y=point.y*height/100;
-      const radius=width*(danger ? .034 : .023);
+      const radius=width*(point.radius ? point.radius/100 : danger ? .034 : .023);
       ctx.save();
       ctx.strokeStyle=color;
       ctx.fillStyle=color+'30';
@@ -306,7 +309,7 @@
         const event = game.events[i];
         const age = game.elapsed - event.t;
         if (age > 1.9) break;
-        const unit = game.units[event.unitId];
+        const unit = game.units[event.unitId] ?? game.troops.find(u=>u.id===event.unitId);
         const impact = ['volley', 'skill', 'attack'].includes(event.kind);
         if (impact && age <= .94) this.drawHit(ctx, game, event, unit, age, width, height, reduced);
         if (!impact && event.kind !== 'interrupt') continue;
@@ -327,13 +330,13 @@
     drawCaption(ctx, game, {event, unit, age}, width, height, reduced, boxes) {
       let label;
       if (event.kind === 'volley') {
-        const action = game.swarm ? event.text : game.duel ? game.stage.skill : '守军齐射';
+        const action = game.duel ? game.stage.skill : event.text;
         label = action + (event.amount ? ' −' + event.amount : ' · 闪避');
       } else if (event.kind === 'interrupt') {
         label = MarchGame.types[unit.type].skill + ' · 打断';
       } else {
         const strikes = {guard:'剑士挥砍', ranger:'游侠射箭', mage:'法师星芒'};
-        label = event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit.type];
+        label = unit?.company ? event.text : event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit?.type]||event.text;
         if (event.amount) label += ' −' + event.amount;
       }
       ctx.save();
