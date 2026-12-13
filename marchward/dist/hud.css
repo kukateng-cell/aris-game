@@ -84,3 +84,10 @@ html,body{height:100%;min-width:0;overflow:hidden}
 .army-buttons button{padding:5px 8px;background:#334e40;color:#f5ebcd;border:1px solid #8a9375;border-radius:3px}.army-buttons button[aria-pressed=true]{background:#e2cc93;color:#233b30}
 
 #home-talents{margin-top:16px;width:100%}.endless-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px;background:#323c35;border-top:1px solid #af9b7044}.endless-entry small{display:block;margin-top:4px;color:#cecaad;font-size:11px}.talent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.talent-card{display:grid;gap:8px;padding:12px;background:#fff9ea;border:1px solid #bea979;border-radius:4px}.talent-card header{display:flex;align-items:center}.talent-card kbd{margin-left:auto}.talent-card p{font-size:13px;line-height:1.65}.talent-card small{color:#766440}.talent-card button{align-self:end}
+
+#front-lines:not([hidden]){display:flex;gap:4px;margin-top:8px}
+#front-lines span{flex:1;padding:3px 1px 5px;text-align:center;font-size:11px;color:#eddfbb;background:#4f4b39;position:relative}
+#front-lines span[data-side=ally]{background:#315c4d}
+#front-lines span[data-side=enemy]{background:#754339}
+#front-lines span::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--control);background:var(--tint)}
+.army-buttons+.army-buttons{margin-top:5px}

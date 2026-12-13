@@ -22,7 +22,7 @@ async function main(){
     assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard']);assert.equal(await p.locator('[data-hero]:enabled').count(),1);
     assert.equal(await p.locator('[data-home-stage]:enabled').count(),2);await shot('home-fresh');
     assert.equal(await p.locator('.route-stop:visible').count(),3);assert.match(await p.locator('#route-caption').innerText(),/下一站/);
-    await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'北境攻城战');
+    await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'北境大会战');
     await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'林地与星阵');
     await p.locator('#route-back').click();assert(await p.locator('[data-home-stage="6"]').isVisible());
     await p.setViewportSize({width:390,height:844});await shot('home-mobile');assert.equal(await p.evaluate(()=>document.getElementById('home-screen').scrollWidth<=innerWidth),true);await p.setViewportSize({width:1440,height:900});

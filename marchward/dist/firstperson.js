@@ -55,7 +55,7 @@ class FirstPerson {
       if(blocked() || e.target.closest('input,select,textarea'))return;
       if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)switchView();return;}
       if(e.code==='KeyM' && !e.repeat && game.openOrders()){this.release();e.preventDefault();return;}
-      if(e.code==='KeyF' && !e.repeat){if(game.world)game.orderLane((game.line+1)%3);e.preventDefault();return;}
+      if(e.code==='KeyF' && !e.repeat){if(game.world)game.toggleEscort();e.preventDefault();return;}
       if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)game.tapSkill=true;return;}
       if(e.code==='KeyR'||e.code==='KeyT'){e.preventDefault();if(!e.repeat)game.tapAux=e.code==='KeyR'?'secondary':'ultimate';return;}
       if(['ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();if(!e.repeat)game.tapEvade='ability';return;}
@@ -150,8 +150,8 @@ class FirstPerson {
     const combatHud=document.getElementById('combat-hud');
     combatHud.hidden=!active;
     document.getElementById('pilot-help').textContent=active?
-      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · M 暂停指挥 · 分派前锋和工兵':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
-      g.phase==='ready'?(g.stage.training?g.stage.description:'单人出战 · 可从中央石桥或南北浅滩过河'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盘观察中 · 点击暂停改令':'时间已暂停 · 分别给前锋和工兵下令'):'战斗已暂停 · 可返回主界面';
+      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · M 指挥 · F '+(g.orders[g.company].escort?'驻守':'跟随')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
+      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'军团出征 · 按 M 查看战线':'单人出战'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盘观察中 · 点击暂停改令':'时间已暂停 · 选部队，再点要争夺的战旗'):'战斗已暂停 · 可返回主界面';
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
     if(!w || !h)return true;
@@ -232,8 +232,7 @@ class FirstPerson {
     if(g.world)this.landscape(g.world);else this.arena();
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
-    const dangers=[...g.warnings,...g.bastions.flatMap(b=>b.hp&&b.shot?[b.shot]:[])];
-    if(g.project?.warning)dangers.push(g.project.warning);
+    const dangers=[...g.warnings];
     if(g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
@@ -253,25 +252,18 @@ class FirstPerson {
     const actors=g.units.filter(u=>u!==hero && u.hp).map(u=>({...u,ally:true,kind:u.type}));
     if(distance>.3)actors.push({...hero,kind:hero.type,ally:true,player:true,
       opacity:Math.min(1,Math.max(0,(distance/desiredDistance-.32)/.38))});
-    actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:'guard',ally:true,footman:true})));
-    if(g.project){
-      const s=g.project,built=s.work>=s.required;
-      const depot=s.depot;
-      for(const dx of [-.9,.15])this.cuboid(depot.x+dx,depot.y-.8,0,.92,1.6,.72,'#af8654');
-      this.cuboid(depot.x-.6,depot.y-.6,.72,.92,1.3,.62,'#927046');
-      const label=this.project([depot.x,depot.y,1.9]);
-      if(label.z>1&&label.z<55)this.queue.push({z:label.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(label.x-19,label.y-14,38,18);ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText('料站',label.x,label.y);}});
-      this.cuboid(s.x-1,s.y-1.6,0,2,3.2,.22,'#977c50');
-      for(const dx of [-.7,.5])this.cuboid(s.x+dx,s.y-.7,.22,.24,1.4,built?1.7:.6,'#846847');
-      if(built)this.cuboid(s.x-.72,s.y-.3,1.6,1.8,.65,.3,'#9b7955');
-      const q=this.project([s.x,s.y,2.4]);
-      if(q.z>.3)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(q.x-45,q.y-15,90,20);ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText(s.name,q.x,q.y);}});
+    actors.push(...g.troops.filter(u=>u.hp).map(u=>({...u,kind:u.type,ally:true,footman:true})));
+    if(g.battle)for(const flag of g.battle.flags){
+      const color=flag.owner===1?'#3c927e':flag.owner===-1?'#b45746':'#c3a36a';
+      this.cuboid(flag.x-.08,flag.y-.08,0,.16,.16,4.2,'#785d3d');
+      const flutter=Math.sin(g.elapsed*4+flag.x)*.22;
+      this.poly([[flag.x,flag.y,4.2],[flag.x+1.6,flag.y+flutter,4.05],[flag.x+1.35,flag.y+flutter,3.12],[flag.x,flag.y,3.27]],color);
+      const q=this.project([flag.x,flag.y,4.6]);
+      if(q.z>1&&q.z<65)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#213c33';ctx.fillRect(q.x-26,q.y-15,52,18);
+        ctx.textAlign='center';ctx.fillStyle='#ffe0a2';ctx.font='12px sans-serif';ctx.fillText('⚑ '+flag.name,q.x,q.y-2);}});
     }
     if(g.world){
       for(const y of [23,82]){const x=g.world.riverX(y);for(let i=-4;i<=4;i++){const yy=y+Math.sin(i*3)*.6;this.poly([[x+i-.5,yy-2,.08],[x+i+.48,yy-2.5,.08],[x+i+.51,yy+2,.08],[x+i-.42,yy+2.4,.08]],i%2?'#b9aa82':'#a89e7c');} }
-      for(const b of g.bastions){this.cuboid(b.x-1,b.y-1.6,0,2,3.2,b.hp?2.3:.35,'#918a70');if(b.hp){for(const dx of [-1,.5])for(const dy of [-1.6,.7])this.cuboid(b.x+dx,b.y+dy,2.3,.5,.9,.55,'#9b947d');const q=this.project([b.x,b.y,3.2]);if(q.z>1&&q.z<42)this.queue.push({z:q.z-.1,draw:()=>{ctx.fillStyle='#26362bcc';ctx.fillRect(q.x-27,q.y-14,54,17);ctx.fillStyle='#f6dea5';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('碉堡 '+Math.ceil(100*b.hp/b.maxHp)+'%',q.x,q.y-2);}});}
-        if(b.shot){const t=1-b.shot.left/1.5,q=this.project([b.x+(b.shot.x-b.x)*t,b.y+(b.shot.y-b.y)*t,2.5*(1-t)+Math.sin(t*Math.PI)*4]);if(q.z>.4)this.queue.push({z:q.z,draw:()=>{ctx.fillStyle='#615849';ctx.beginPath();ctx.arc(q.x,q.y,Math.min(60,this.f/q.z*.22),0,Math.PI*2);ctx.fill();}});}
-      }
     }
     actors.push(...g.mobs.filter(m=>m.hp).map(m=>({...m,kind:m.bossType||(m.bow?'ranger':'guard')})));
     if(g.duel)actors.push({...g.target,rival:true,kind:g.stage.portrait==='hunter'?'ranger':'mage'});
@@ -634,6 +626,12 @@ class FirstPerson {
   }
   actorLabel(o,p,ctx){
     const ally=o.ally,mounted=o.kind==='knight',s=Math.min(this.f/p.z,700);
+    if(this.g.battle && (o.footman || !ally)){
+      if(p.z>20)return;
+      const width=Math.min(28,s*.76),y=p.y-s*1.95;
+      ctx.fillStyle='#24342e';ctx.fillRect(p.x-width/2,y,width,3);
+      ctx.fillStyle=ally?'#8dd5b5':'#e08871';ctx.fillRect(p.x-width/2,y,width*o.hp/o.maxHp,2);return;
+    }
     if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
@@ -660,11 +658,6 @@ class FirstPerson {
     const hero=g.units[g.captain];
     for(const e of g.events.slice(-20)) {
       const age=g.elapsed-e.t;
-      if(e.kind==='siege' && age>=0 && age<.6 && g.project){
-        const t=age/.6,s=g.project,end=g.castle;
-        const p=this.project([s.x+(end.x-s.x)*t,s.y+(end.y-s.y)*t,1.8+Math.sin(Math.PI*t)*4]);
-        if(p.z>.2){ctx.fillStyle='#594c38';ctx.beginPath();ctx.arc(p.x,p.y,Math.min(16,this.f*.20/p.z),0,Math.PI*2);ctx.fill();}
-      }
       if(e.impact && e.amount>0 && age>=0 && age<.46){
         const q=this.project([e.tx,e.ty,e.impact==='stone'?1.65:1.18]);
         if(q.z>.14){

@@ -3,7 +3,6 @@
 
   const roman = ['I', 'II', 'III','IV','V'];
   const terrains = ['terrain.webp', 'terrain-2.webp', 'terrain-3.webp', 'arena.webp', 'arena.webp', 'arena.webp','arena.webp','arena.webp','arena.webp','arena.webp'];
-  const forts = ['灰石城堡', '雾松要塞', '王冠堡垒'];
   const colors = {guard: '#943f32', ranger: '#365a3f', mage: '#615077',knight:'#526c7c',spearman:'#8a764c'};
   const fullCircle = Math.PI * 2;
 
@@ -93,9 +92,11 @@
         for (const [id,piece] of this.pieces) {
           if (!game.units[id]) { piece.button.remove(); this.pieces.delete(id); }
         }
-        this.fort.style.display=game.swarm?'none':'';
-        this.fortName.textContent = game.stage.rival || forts[this.stageIndex];
-        this.fort.setAttribute('aria-label', game.duel ? '指向'+game.stage.rival : `指向${forts[this.stageIndex]}城门`);
+        this.fort.style.display=game.duel?'':'none';
+        if(game.duel){
+          this.fortName.textContent=game.stage.rival;
+          this.fort.setAttribute('aria-label','指向'+game.stage.rival);
+        }
         this.lastAim = null;
       }
       const ordering = game.phase === 'ready' || game.phase === 'command';
@@ -123,7 +124,9 @@
       if(game.mobs.length){
         for(const mob of game.mobs) if(mob.hp) {
           if(mob.aimSpot)this.drawMark(ctx,mob.aimSpot,width,height,'#a13f2e',true);
-          this.drawSoldier(ctx,mob,width,height,game.target===mob);
+          if(game.world){
+            ctx.beginPath();ctx.arc(mob.x*width/100,mob.y*height/100,3.8,0,fullCircle);ctx.fillStyle=mob.bow?'#e0955f':'#a84439';ctx.fill();ctx.strokeStyle='#f6d5aa';ctx.stroke();
+          }else this.drawSoldier(ctx,mob,width,height,game.target===mob);
         }
       }
       if (game.duel) {
@@ -134,21 +137,25 @@
       }
       if(game.world){
         const marker=(x,y,label,color)=>{ctx.save();ctx.font='bold 11px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(label,x*width/100,y*height/100);ctx.restore();};
-        for(const group of ['infantry','engineers']){
-          const troops=game.troops.filter(u=>u.hp&&u.company===group),lead=troops.find(u=>u.path.length);
-          const color=group==='engineers'?'#79481a':'#18554d';
+        for(const group of Object.keys(MarchGame.companies)){
+          const troops=game.troops.filter(u=>u.hp&&u.company===group),lead=troops.find(u=>u.path.length||u.action==='march');
+          const color={infantry:'#1b5350',archers:'#385329',scouts:'#423d69'}[group];
           if(lead){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.beginPath();
             ctx.moveTo(lead.x*width/100,lead.y*height/100);
-            for(const p of lead.path)ctx.lineTo(p.x*width/100,p.y*height/100);
+            for(const p of [...lead.path,lead.home])ctx.lineTo(p.x*width/100,p.y*height/100);
             ctx.stroke();ctx.restore();
-            const end=lead.path.at(-1);marker(end.x,end.y,'⚑',color);}
-          for(const u of troops)marker(u.x,u.y,group==='engineers'?'工':'◆',color);
+            const end=lead.home;marker(end.x,end.y,'⚑',color);}
+          for(const u of troops)marker(u.x,u.y,group==='infantry'?'◆':group==='archers'?'●':'▲',color);
         }
-        marker(game.project.x,game.project.y-2,game.project.name,'#623d19');
-        const depot=game.project.depot;
-        marker(depot.x,depot.y,'▧ 料站','#314e36');
-        if(game.project.warning)this.drawMark(ctx,game.project.warning,width,height,'#b83c29',true);
-        game.bastions.filter(b=>b.hp).forEach(b=>marker(b.x,b.y,'▣ 碉堡','#814a36'));
+        for(const f of game.battle.flags){
+          const x=f.x*width/100,y=f.y*height/100;
+          const tint=f.owner===1?'#236555':f.owner===-1?'#a34a3c':'#705933';
+          ctx.save();ctx.beginPath();ctx.ellipse(x,y,width*.08,height*.156,0,0,fullCircle);
+          ctx.fillStyle=tint+'18';ctx.strokeStyle=tint+'aa';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
+          ctx.fillStyle='#20372e';ctx.fillRect(x-25,y-24,50,20);
+          ctx.textAlign='center';ctx.fillStyle='#ffedc5';ctx.font='bold 11px sans-serif';ctx.fillText('⚑ '+f.name,x,y-11);
+          ctx.fillStyle=f.control<0?'#d88167':'#90ccac';ctx.fillRect(x-25,y-7,Math.abs(f.control)*.5,3);ctx.restore();
+        }
         for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
       }
@@ -310,6 +317,7 @@
         const age = game.elapsed - event.t;
         if (age > 1.9) break;
         const unit = game.units[event.unitId] ?? game.troops.find(u=>u.id===event.unitId);
+        if(game.battle && (unit?.company || event.kind==='volley'&&event.unitId===null))continue;
         const impact = ['volley', 'skill', 'attack'].includes(event.kind);
         if (impact && age <= .94) this.drawHit(ctx, game, event, unit, age, width, height, reduced);
         if (!impact && event.kind !== 'interrupt') continue;

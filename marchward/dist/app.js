@@ -3,9 +3,9 @@
 
   const $ = id => document.getElementById(id);
   const stages = [
-    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"灰石城堡", description:"率军穿过溪谷，在东岸建立工地并攻下灰石城堡。", art:"terrain.webp"},
-    {chapter:"第二章", region:"雾松高地", english:"Mistpine Hold", fort:"雾松要塞", description:"穿过薄雾笼罩的松林，在守军的箭雨中夺下要塞。", art:"terrain-2.webp"},
-    {chapter:"第三章", region:"秋冠王领", english:"Crown Citadel", fort:"王冠堡垒", description:"穿越秋原，攻破王领最后一道城门。", art:"terrain-3.webp"}
+    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"石津边军", description:"石津军守在河东。你有十六名盾卫、十二名游弓和八名疾行枪兵。分派三队争夺战旗，迫使石津军让出渡口。", art:"terrain.webp"},
+    {chapter:"第二章", region:"雾松高地", english:"Mistpine Hold", fort:"雾松军团", description:"雾松军在北滩集结，后续援军也将从那里到场。守住军旗，赢得苔林守望者的支持。", art:"terrain-2.webp"},
+    {chapter:"第三章", region:"秋冠王领", english:"Crown Citadel", fort:"冠岭联军", description:"冠岭联军分守三线，中桥还有一支预备队。取得会战胜利，邀游骑骑士加入远征军。", art:"terrain-3.webp"}
   ].concat(MarchGame.stages.filter(s=>s.rival || s.swarm));
   const classes = {
     guard:{icon:"swords",line:"近战先锋 · 直线推进"},
@@ -126,7 +126,7 @@
     const unit = game.units[game.selected];
     if (!unit.hp) { notify("角色已撤退，请重新挑战。"); return; }
     if (game.aim(unit.id,x,y)) {
-      notify(game.world?(game.company==='engineers'?'工兵队':'前锋队')+'已收到行军路线':"朝向已调整",1250);
+      notify(game.world?MarchGame.companies[game.company].name+'已收到行军路线':"朝向已调整",1250);
       chime([392,494],.023);
       updateHUD();
     } else if(game.world && game.phase==='command'){notify('请选择可通行的地面。');}
@@ -149,9 +149,9 @@
     const stage = stages[game.stageIndex];
     text("chapter",stage.chapter); text("region",stage.region); text("stage-title",game.stage.name);
     text("target-name",stage.fort);
-    text("objective-kind",game.stage.training?'新兵练习':game.swarm ? "敌方小兵" : game.duel ? "决斗对手" : "攻城目标");
-    text("hp-label",game.swarm ? "剩余敌军" : game.duel ? "对手生命" : "城防耐久");
-    text("enemy-detail",game.swarm ? (game.stage.training&&game.waveRest!=null?'下一波 '+Math.ceil(game.waveRest)+' 秒':'第 '+game.wave+' / '+game.waveCount+' 波 · 场上 '+game.mobs.filter(m=>m.hp).length+' 名')+(game.stage.training?' · 击退 +10 经验':'') : game.duel ? game.target.state : game.warnings.length ? "箭雨预警 · 离开红圈！" : game.gateOpenLeft>0 ? "城门开启 · 守军出击！" : "城外守军 "+game.mobs.filter(m=>m.hp).length+" 名 · 目标仍为城门");
+    text("objective-kind",game.stage.training?'新兵练习':game.swarm ? "敌方小兵" : game.duel ? "决斗对手" : "战场目标");
+    text("hp-label",game.swarm ? "剩余敌军" : game.duel ? "对手生命" : "敌军士气");
+    text("enemy-detail",game.swarm ? (game.stage.training&&game.waveRest!=null?'下一波 '+Math.ceil(game.waveRest)+' 秒':'第 '+game.wave+' / '+game.waveCount+' 波 · 场上 '+game.mobs.filter(m=>m.hp).length+' 名')+(game.stage.training?' · 击退 +10 经验':'') : game.duel ? game.target.state : "");
     if(game.stage.requiredAction && game.defeated>=game.swarmTotal && !game.lessonUsed[game.stage.requiredAction])text('enemy-detail','击退完成 · 再使用一次 '+(game.stage.requiredAction==='primary'?'右键技能':'Shift 位移')+' 完成练习');
     keyed("objective-icon",stage.fort,elIcon(game.swarm?"squad":game.duel ? classes[game.stage.portrait==="hunter"?"ranger":"mage"].icon : "castle"));
     text('roster-heading','出战角色');
@@ -183,26 +183,38 @@
     $('troop-map').hidden=!game.world||phase!=='running'||game.watchArmy;
     text('troop-map','指挥 M · 暂停');
     $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路线 · '+['北滩','中桥','南滩'][game.line]);
-    if(game.project){
-      const s=game.project,built=s.work>=s.required;
-      const crew=game.troops.filter(u=>u.hp&&u.company===game.company);
-      const cargo=crew.reduce((total,u)=>total+(u.cargo||0),0);
-      let condition=built?(s.stock?'器械就绪':'缺料停机'):'施工 '+Math.floor(100*s.work/s.required)+'%';
-      if(s.contested)condition='守军逼近 · 需要护卫';
-      if(game.siteGuarded())condition='南外堡封锁工地';
-      if(s.warning)condition='工地遭到反击 · '+Math.ceil(s.warning.left)+' 秒后落下';
-      text('enemy-detail',condition+'｜在岗 '+s.operators+' 人 · 存料 '+s.stock+(game.units[game.captain].cargo?' · 英雄携料 2':''));
+    $('front-lines').hidden=!game.battle;
+    if(game.battle){
+      const battle=game.battle,flags=battle.flags;
+      flags.forEach((f,i)=>{
+        const el=$('front-lines').children[i];
+        el.dataset.side=f.owner===1?'ally':f.owner===-1?'enemy':'open';
+        el.textContent=f.name+' '+(f.owner===1?'我':f.owner===-1?'敌':'争');
+        el.style.setProperty('--control',Math.abs(f.control)+'%');
+        el.style.setProperty('--tint',f.control<0?'#d7856f':'#a0d4ad');
+      });
+      const living=game.troops.filter(u=>u.hp);
+      text('objective-kind','会战 · 战旗优势消耗敌方士气');
+      text('target-name',stage.fort);text('hp-label','我军 / 敌军士气');
+      text('health-numbers',Math.ceil(battle.alliedMorale)+' / '+Math.ceil(battle.enemyMorale));
+      $('hp-fill').style.width=battle.enemyMorale+'%';
+      const reserve=battle.reserve?' · '+Math.ceil(battle.reserveAt-game.elapsed)+' 秒后敌援抵达'+flags[battle.reserveLane].name:'';
+      text('enemy-detail','我军 '+living.length+' · 敌军 '+game.mobs.filter(m=>m.hp).length+reserve);
       text('army-state',inCommand?'军令沙盘 · 时间暂停':'观察行军 · 时间流动');
-      text('army-tip',s.warning?'红圈内人员有危险。分队撤离，落点消失后再回工地。':
-        (game.company==='engineers'?'工兵':'前锋')+'携料 '+cargo+' · 到料站取料，回工地自动卸载。');
+      text('army-tip',battle.noticeUntil>game.elapsed?battle.notice:inCommand?'选一支队伍，再点战旗或地面下令。':'点「暂停改令」重新部署，或按 M 回到英雄。');
       for(const b of $('army-orders').querySelectorAll('[data-company]')){
-        const group=b.dataset.company;b.disabled=!inCommand;
-        b.setAttribute('aria-pressed',String(group===game.company));
-        b.textContent=(group==='engineers'?'工兵':'前锋')+' '+game.troops.filter(u=>u.hp&&u.company===group).length;
+        const key=b.dataset.company,count=living.filter(u=>u.company===key).length;
+        b.disabled=!inCommand||!count;b.setAttribute('aria-pressed',String(key===game.company));
+        b.textContent=MarchGame.companies[key].name+' '+count;
       }
-      text('objective-order',game.company==='infantry'&&game.siteGuarded()?'攻击南外堡':cargo?'运回工地':game.company==='engineers'?'进驻'+s.name:'护卫工地');
-      $('depot-order').disabled=!inCommand||!crew.length;
-      $('objective-order').disabled=!inCommand||!crew.length;text('watch-army',inCommand?'观察行军':'暂停改令');
+      for(const b of $('army-orders').querySelectorAll('[data-flag]')){
+        const flag=flags[Number(b.dataset.flag)];
+        b.textContent=flag.name+' · '+(flag.owner===1?'我':flag.owner===-1?'敌':'争');
+        b.disabled=!inCommand||!living.some(u=>u.company===game.company);
+      }
+      text('rally-order',game.orders[game.company].escort?'停止跟随':'跟随英雄');
+      $('rally-order').disabled=!inCommand||!living.some(u=>u.company===game.company);
+      text('watch-army',inCommand?'观察行军':'暂停改令');
     }
     text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
     const selected=game.units[game.selected];
@@ -265,11 +277,11 @@
   }
   function guide() {
     const rows=[
-      ['squad','远征军令','按 M 暂停，分别为前锋与工兵选渡口和目的地。「观察行军」让时间流动。工地开局有三份材料，每次破城消耗一份。派人到料站取料再回工地，每名前锋带一份，工兵和英雄各带两份。工兵越少，施工和操作器械越慢。守军闯进工地时，前锋或英雄要在场护卫。'],
+      ['squad','会战军令','按 M 暂停，选择盾卫、游弓或疾行枪队，点战旗即可按对应渡口前进。也可以点地面指定阵地，或用 F 让选中队伍持续跟随英雄，再按一次即可驻守。英雄在附近时，友军每次攻击增加四点伤害。'],
       ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后可研习位移并解锁枪兵。每名角色独立训练。'],
       ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
       ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
-      ['castle','观察与突破','敌人会举剑蓄力、侧移或后撤。躲开地面预警，利用收势反击；攻城可经中央石桥、北滩或南滩过河，掩护工兵施工，击破外堡可消除当地投石威胁，留意开门出击的守军。'],
+      ['flag','战旗与士气','旗圈内至少要有三人。人数占优的一方推动夺旗进度。控制的战旗越多，对方士气下降越快。敌军援兵会从预告的战线加入；敌军士气耗尽或全军撤退即可获胜。'],
       ['camp','返回主界面','结算时点击返回主界面，或按 Esc 后点击顶部主界面按钮。中途返回会结束本场战斗，已获得的经验与解锁会保存。']
     ];
     showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
@@ -299,7 +311,7 @@
       return '<button class="stage-choice '+(i===game.stageIndex?"chosen":"")+'" data-stage="'+i+'" '+(allowed?'':'disabled title="'+reason+'"')+'><img class="stage-thumb '+(s.portrait?"duel-thumb":"")+'" src="assets/'+thumbnail+'" alt=""><span><strong>'+MarchGame.stages[i].name+'</strong><small>'+s.chapter+' · '+s.region+reward+'</small></span><span class="choice-status">'+(!allowed?reason:typeof best[i]==="number"?"最佳 "+formatTime(best[i]):(i===game.stageIndex?"当前战役":"待攻克"))+'</span></button>';
     });
     const group=(name,items)=>'<h3 class="atlas-group">'+name+'</h3><div class="choice-list">'+items.join("")+'</div>';
-    showDialog(title("CAMPAIGN ATLAS",duelsOnly?"角色决斗":"选择战役")+(duelsOnly?'':group('序章 · 从新兵开始',options.slice(6,9))+group("进阶篇 · 城池攻坚",options.slice(0,3)))+group("试炼篇 · 首领挑战",options.slice(3,5))+(duelsOnly?"":group("遭遇篇 · 独闯林道",options.slice(5,6))),"stages");
+    showDialog(title("CAMPAIGN ATLAS",duelsOnly?"角色决斗":"选择战役")+(duelsOnly?'':group('序章 · 从新兵开始',options.slice(6,9))+group("进阶篇 · 军团会战",options.slice(0,3)))+group("试炼篇 · 首领挑战",options.slice(3,5))+(duelsOnly?"":group("遭遇篇 · 独闯林道",options.slice(5,6))),"stages");
   }
   function resetStage(i) {
     pilot.release();
@@ -319,12 +331,12 @@
     const next=MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
     let note=won ? stages[game.stageIndex].fort+"的旗帜已经降下，你赢得了这场战役。" : "留意敌人的蓄力与地面预警，利用走位和攻击收势寻找反击机会。经验已保留。";
-    if(game.world)note=won?['石津签下通商约，第一批车马从灰石河东岸启程。雾松关仍挡在山口。','绞盘升起闸门。守望者交出山道图，带远征军穿过雾松林。','冠岭降旗。三国商道相连，游骑骑士邀你前往林地，争取边境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'远征军撤回营地。');
+    if(game.world)note=won?['石津签下通商约，第一批车马从灰石河东岸启程。雾松关仍挡在山口。','雾松军收起战旗。守望者交出山道图，带远征军穿过雾松林。','冠岭联军退出平原。三国商道相连，游骑骑士邀你前往林地，争取边境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'远征军撤回营地。');
     if(game.duel) note=won ? game.stage.rival+"收起武器，向你的角色致意。" : game.stage.tactic;
     if(game.swarm) note=won?(game.stage.training?'本次训练完成，继续下一场练习。':'巡兵已经全部退场。'):"已击退 "+game.defeated+" 名巡兵。经验已保留，可以重新练习。";
     if(game.learnedThisBattle.length)note+=' 开放研习：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
     if(won && game.newUnlocks.length)note+=' 新角色已解锁：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（Shift · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色库，可在主界面单独选择出战。';
-    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"攻城胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"远征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'城防剩余')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
+    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"会战胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"远征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'我军余部')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.world?game.troops.filter(u=>u.hp).length+' / '+game.troops.length:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
   }
   function onMainAction() {
     if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
@@ -337,11 +349,11 @@
     if(pilot.active() && !dialog.open)pilot.engage();else pilot.release();
     updateHUD();
   }
-  const chapters=['新兵训练营','北境攻城战','林地与星阵'];
+  const chapters=['新兵训练营','北境大会战','林地与星阵'];
   const routeGoals=[
-    '石津公国封锁灰石河。工地只备了三份材料，派一队从东岸料站运料。守城反击时，按 M 让红圈里的部队撤离。',
-    '雾松侯国放下山门。掩护工兵架设绞盘，吊起闸门。山道重开后，苔林守望者将为远征军效力。',
-    '冠岭王庭以南外堡压制工地。先派前锋拔除南堡，再建围城高台。城破后，游骑骑士将率先归附。',
+    '石津军守在河东。你有十六名盾卫、十二名游弓和八名疾行枪兵。分派三队争夺战旗，迫使石津军让出渡口。',
+    '雾松军在北滩集结，后续援军也将从那里到场。守住军旗，赢得苔林守望者的支持。',
+    '冠岭联军分守三线，中桥还有一支预备队。取得会战胜利，邀游骑骑士加入远征军。',
     '逐风猎手守着林地商道。赢下她的决斗，森林游侠将加入远征军。',
     '星镜城邦要求以试炼换取结盟。获胜后，星辉法师将随军出征。',
     '在林道独自迎战三波巡兵，击退全部九名敌人，招募鸣雷使。',
@@ -405,11 +417,11 @@
   $('army-orders').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.company)game.selectCompany(b.dataset.company);
-    if(b.id==='objective-order'){
-      const target=game.company==='infantry'&&game.siteGuarded()?game.bastions[1]:game.project;
-      aim(target.x,target.y);
+    if(b.dataset.flag!==undefined){
+      const lane=Number(b.dataset.flag),flag=game.battle.flags[lane];
+      game.orderLane(lane);aim(flag.x,flag.y);
     }
-    if(b.id==='depot-order')aim(game.project.depot.x,game.project.depot.y);
+    if(b.id==='rally-order')game.toggleEscort();
     if(b.id==='watch-army'){
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
@@ -519,7 +531,7 @@
     }
     if(!homeVisible && !document.hidden){
       for(const event of game.events)if(event.id>lastCombatSound){
-        if(event.kind==='counterfire'){notify('工地遭到反击！'+(game.watchArmy?'点「暂停改令」':'按 M 下令')+'，让部队撤出红圈。',3500);chime([330,247],.04);}
+        if(event.kind==='reinforcements'||event.kind==='standard'||event.kind==='maneuver'){notify(event.text,1800);chime([392,494],.025);}
         combatSound(event);lastCombatSound=event.id;
       }
       if(!pilot.draw())field.draw(game,now/1000);

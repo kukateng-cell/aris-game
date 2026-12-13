@@ -16,32 +16,18 @@ for(const stage of [0,1,2]){
     for(let i=0;i<160;i++)g.moveUnit(u,u.x+direction*.1,55);
     assert.ok(direction===1?u.x>60:u.x<46,'bridge must be crossable');
   }
-  const army=fullGame(stage);army.defend=()=>{};army.start();step(army,40);
-  assert.equal(army.units.length,1,'sieges field only one character');assert.equal(army.phase,'running','single combat does not interrupt for squad orders');
+  const army=fullGame(stage);army.start();step(army,1);
+  assert.equal(army.units.length,1);assert.equal(army.troops.length,36);
+  assert.equal(army.phase,'running');assert(!army.enemies().includes(army.castle));
 }
-
-// Volley warnings snapshot a position; moving out avoids the same attack.
-for(const dodge of [false,true]){
-  const g=fullGame(),u=g.units[0];Object.assign(u,{x:65,y:55});
-  g.units.slice(1).forEach(u=>u.hp=0);g.target.volleyIn=1.6;
-  g.defend(.1);assert.equal(g.warnings.length,1);
-  if(dodge)u.y+=14;
-  g.defend(2);assert.equal(u.hp,dodge?u.maxHp:u.maxHp-g.stage.volleyDamage);
-  assert.equal(g.warnings.length,0);
-}
-const interrupt=fullGame();interrupt.start();
-Object.assign(interrupt.units[0],{x:76,y:43,nextSkill:0});interrupt.yaw=0;
-interrupt.warnings=[{x:76,y:43,radius:3.1}];interrupt.input={skill:true};interrupt.controlHero(interrupt.units[0],1/30);
-assert.equal(interrupt.warnings.length,0,'hero skill interrupts warnings');
-
 const swarm=fullGame(5);swarm.start();
 for(let wave=0;wave<3;wave++){
   for(const mob of swarm.mobs){swarm.target=mob;swarm.hitTarget('skill',swarm.units[0],1000,'test');}
   swarm.tick(1/30);
 }
 assert.equal(swarm.defeated,9);assert.equal(swarm.phase,'won');
-const paused=fullGame();paused.start();paused.togglePause();paused.input={forward:1};step(paused,1);
-assert.equal(paused.elapsed,0);assert.equal(paused.units[0].x,23);
+const paused=fullGame(),spawnX=paused.units[0].x;paused.start();paused.togglePause();paused.input={forward:1};step(paused,1);
+assert.equal(paused.elapsed,0);assert.equal(paused.units[0].x,spawnX);
 
 const heroArena=type=>{
   const g=fullGame(5);g.setType(0,type);g.start();
@@ -127,69 +113,42 @@ for(const stage of [0,1,2]){
   }
   Object.assign(u,{x:75,y:37,evade:null,nextSkill:0});g.input={};g.tapSkill=true;control(g,1.4);assert.ok(u.x<76.54,'charge stops at the wall');
 }
-const siege=fullGame();siege.start();Object.assign(siege.units[0],{x:60,y:55});siege.advanceGarrison(4.6);
-assert.equal(siege.mobs.length,2);assert.ok(siege.gateOpenLeft>0);assert.ok(siege.mobs.every(m=>m.exiting && m.x>siege.fortification.gate.x));
-for(let i=0;i<80;i++){siege.advanceGarrison(1/30);siege.advanceSwarm(1/30);}
-assert.ok(siege.mobs.every(m=>!m.exiting && m.x<siege.fortification.gate.x),'sortie walks through the gate to the exterior');
-assert.equal(siege.target,siege.castle,'sorties never replace the siege objective');
-const castleHealth=siege.castle.hp;siege.hitTarget('attack',siege.units[0],1000,'test',siege.mobs[0]);
-assert.equal(siege.castle.hp,castleHealth);assert.equal(siege.phase,'running','defeating one defender does not win a siege');
 const blocked=fullGame();blocked.mobs=[{id:100,x:80,y:43,hp:100,maxHp:100,bow:false}];Object.assign(blocked.units[0],{x:74,y:43});blocked.yaw=0;
 assert.ok(!blocked.frontEnemies(blocked.units[0],20).includes(blocked.mobs[0]),'closed gate blocks attacks on a soldier inside');
 blocked.gateOpenLeft=2;assert.ok(blocked.frontEnemies(blocked.units[0],20).includes(blocked.mobs[0]));
-const gateSafety=fullGame();gateSafety.start();gateSafety.garrisonWaves=2;
-Object.assign(gateSafety.units[0],{x:76.42,y:43});gateSafety.advanceGarrison(.1);
-assert.equal(gateSafety.gateOpenLeft,0,'standing beside a shut gate must not open it');
-gateSafety.gateOpenLeft=.1;gateSafety.units[0].x=76.9;gateSafety.advanceGarrison(.2);
-assert.ok(gateSafety.gateOpenLeft>0,'an open gate must not close onto a body');
-gateSafety.units[0].x=74;gateSafety.advanceGarrison(.3);assert.equal(gateSafety.gateOpenLeft,0);
+const escort=fullGame();escort.start();escort.selectCompany('scouts');escort.toggleEscort();
+const original={...escort.orders.scouts.goal};escort.input={forward:1};escort.tick(2);
+assert(escort.orders.scouts.escort);assert(escort.orders.scouts.goal.x>original.x+2);
+escort.openOrders();escort.selectCompany('scouts');escort.orderCompany(escort.battle.flags[2]);
+assert(!escort.orders.scouts.escort,'a destination replaces a follow order');
 // A fresh run has one swordsman; earned recruits join only on the next deployment.
 const recruit=new MarchGame(0);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);
 assert(recruit.canEnterStage(0),'the first expedition is available immediately');
 assert.equal(recruit.setType(0,'ranger'),false);assert.equal(recruit.setType(0,'mage'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
-function commandSiege(g,index,active=true){
+function commandBattle(g,index,active=true){
   g.reset(index);assert(g.start());assert(g.openOrders());
-  g.hitTarget('attack',g.units[0],9999,'test');assert.equal(g.castle.hp,g.castle.maxHp);
-  for(const [team,target] of [['infantry',g.siteGuarded()?g.bastions[1]:g.project],['engineers',g.project]]){
-    g.selectCompany(team);g.orderLane([1,0,2][index]);assert(g.orderCompany(target));
-  }
-  const before=JSON.stringify(g.troops);g.tick(8);assert.equal(g.elapsed,0);assert.equal(JSON.stringify(g.troops),before);
-  g.resumeCommand();
-  const site=g.project,orders={},post=g.bastions[index===1?0:1];
-  function dispatch(team,goal){
-    if(orders[team]===goal)return;
-    g.openOrders();g.selectCompany(team);assert(g.aim(0,goal.x,goal.y));g.resumeCommand();
-    orders[team]=goal;
-  }
-  let collecting=false;
-  while(g.phase==='running'){
-    if(active){
-      const engineers=g.troops.filter(u=>u.hp&&u.company==='engineers');
-      if(site.warning||(!site.stock&&!engineers.some(u=>u.cargo)))collecting=true;
-      if(!site.warning&&engineers.every(u=>u.cargo))collecting=false;
-      dispatch('engineers',collecting?site.depot:site);
-      dispatch('infantry',index>0&&post.hp?post:site.warning?site.depot:site);
-    }else if(index===2&&!g.siteGuarded())dispatch('infantry',site);
-    g.tick(1);
-  }
-  if(active){
-    assert.equal(site.work,site.required);assert.equal(site.barrages,3);assert.equal(g.phase,'won');
-    assert(g.troops.some(u=>u.company==='engineers'&&u.hp));
-  }else{
-    assert.equal(g.phase,'lost');assert(g.castle.hp>0);
-  }
+  const flags=g.battle.flags,lanes=[[1,1,2],[0,2,2],[2,0,0]][index];
+  if(active)Object.keys(MarchGame.companies).forEach((group,i)=>{
+    const lane=lanes[i];g.selectCompany(group);g.orderLane(lane);assert(g.aim(0,flags[lane].x,flags[lane].y));
+  });
+  const before=JSON.stringify(g.battle);g.tick(8);
+  assert.equal(g.elapsed,0);assert.equal(JSON.stringify(g.battle),before);
+  g.resumeCommand();while(g.phase==='running')g.tick(.5);
+  assert.equal(g.phase,active?'won':'lost');
+  if(active){assert.equal(g.battle.reserve,0);assert(flags.some(f=>f.owner===1));}
+  else assert.equal(g.battle.alliedMorale,0);
 }
-for(const index of [0,1,2])commandSiege(fullGame(index),index,false);
-commandSiege(recruit,0);
+for(const index of [0,1,2])commandBattle(fullGame(index),index,false);
+commandBattle(recruit,0);
 assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,[]);assert.equal(recruit.units.length,1);
 recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);
-commandSiege(recruit,1);
+commandBattle(recruit,1);
 assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('mage'));
 const restored=new MarchGame(0,JSON.parse(JSON.stringify({completed:recruit.completedStages})));
 assert.deepEqual(restored.unlockedTypes,['guard','warden']);
 assert(!restored.trainingComplete('guard'),'siege records cannot certify lessons');
-commandSiege(restored,2);assert(restored.newUnlocks.includes('knight'));
+commandBattle(restored,2);assert(restored.newUnlocks.includes('knight'));
 assert.deepEqual(new MarchGame(0,{completed:[null,-1,0,'1',1.5,88,0]}).completedStages,[0]);
 
 // Shift dispatches exactly one class-specific move; no other class can borrow it.
@@ -207,4 +166,4 @@ Object.assign(blinkMage,{x:75,y:37});blinkWall.yaw=0;assert.ok(blinkWall.beginEv
 Object.assign(blinkMage,{x:76.3,y:37,stamina:100,evade:null,evadeCooldown:0});
 assert.equal(blinkWall.beginEvade(),false);assert.equal(blinkMage.stamina,100);assert.equal(blinkMage.evadeCooldown,0);
 Object.assign(blinkMage,{x:blinkWall.world.riverX(35)-3.1,y:35});assert.equal(blinkWall.beginEvade(),false,'blink cannot bypass the river crossing');
-console.log('PASS: progression and roster unlocks, class-specific Shift, instant blink/cooldown/collision, terrain, siege, attack animation, skills, stamina and AI');
+console.log('PASS: progression and roster unlocks, class-specific Shift, instant blink/cooldown/collision, terrain, field battles, attack animation, skills, stamina and AI');
