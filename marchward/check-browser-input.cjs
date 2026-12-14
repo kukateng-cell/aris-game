@@ -74,7 +74,7 @@ async function main(){
     await page.evaluate(()=>document.exitPointerLock());await page.locator('#mouse-lock-overlay').waitFor({state:'visible'});
     await page.evaluate(()=>{window.originalLock=document.getElementById('eyes').requestPointerLock;document.getElementById('eyes').requestPointerLock=()=>Promise.reject(new Error('test denied'));});
     await page.locator('#capture-mouse').click();
-    await page.waitForFunction(()=>document.getElementById('mouse-lock-message').textContent.includes('未能锁定'));
+    await page.waitForFunction(()=>document.getElementById('mouse-lock-message').textContent.includes('未能鎖定'));
     assert(await page.locator('#capture-mouse').isEnabled());
     const failedTime=await page.evaluate(()=>testGame.elapsed);
     await page.mouse.click(640,300,{button:'right'});await page.waitForTimeout(180);

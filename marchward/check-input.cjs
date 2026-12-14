@@ -45,7 +45,7 @@ async function main(){
   assert.equal(captures,0,'mouse capture must not compete with pointer lock');
 
   pilot.release();canvas.requestPointerLock=()=>Promise.reject(new Error('denied'));pilot.engage();await Promise.resolve();await Promise.resolve();
-  assert.equal(pilot.lockPending,false);assert.equal(pilot.suspended,true);assert.ok(pilot.lockMessage.includes('未能锁定'));
+  assert.equal(pilot.lockPending,false);assert.equal(pilot.suspended,true);assert.ok(pilot.lockMessage.includes('未能鎖定'));
   assert.equal(element('capture-mouse').disabled,false,'a denied lock can be retried');
   canvas.requestPointerLock=()=>{requests++;return Promise.resolve();};pilot.engage();locked();
   assert.equal(game.input.attack,false,'capture click must not attack');
@@ -60,7 +60,7 @@ async function main(){
   modal=true;pilot.release();pilot.syncInputState();assert.equal(element('mouse-lock-overlay').hidden,true);
   modal=false;pilot.syncInputState();assert.equal(pilot.suspended,true);
 
-  canvas.requestPointerLock=undefined;pilot.engage();assert.ok(pilot.lockMessage.includes('未能锁定'));
+  canvas.requestPointerLock=undefined;pilot.engage();assert.ok(pilot.lockMessage.includes('未能鎖定'));
   doc.pointerLockElement=canvas;doc.emit('pointerlockchange');assert.equal(doc.pointerLockElement,null,'late capture after cancellation is released');
   canvas.onpointerdown(pointer(0,'touch'));canvas.onpointermove({...pointer(0,'touch'),clientX:130});
   assert.equal(pilot.requiresLock,false);assert.equal(pilot.suspended,false);assert.equal(captures,1,'touch keeps its drag control');

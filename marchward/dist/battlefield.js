@@ -156,7 +156,7 @@
           ctx.textAlign='center';ctx.fillStyle='#ffedc5';ctx.font='bold 11px sans-serif';ctx.fillText('⚑ '+f.name,x,y-11);
           ctx.fillStyle=f.control<0?'#d88167':'#90ccac';ctx.fillRect(x-25,y-7,Math.abs(f.control)*.5,3);ctx.restore();
         }
-        for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
+        for(const y of [23,82])marker(game.world.riverX(y),y,'淺灘','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
       }
       for (const unit of game.units) {
@@ -339,16 +339,16 @@
       let label;
       if (event.kind === 'volley') {
         const action = game.duel ? game.stage.skill : event.text;
-        label = action + (event.amount ? ' −' + event.amount : ' · 闪避');
+        label = action + (event.amount ? ' −' + event.amount : ' · 閃避');
       } else if (event.kind === 'interrupt') {
-        label = MarchGame.types[unit.type].skill + ' · 打断';
+        label = MarchGame.types[unit.type].skill + ' · 打斷';
       } else {
-        const strikes = {guard:'剑士挥砍', ranger:'游侠射箭', mage:'法师星芒'};
+        const strikes = {guard:'劍士揮砍', ranger:'遊俠射箭', mage:'法師星芒'};
         label = unit?.company ? event.text : event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit?.type]||event.text;
         if (event.amount) label += ' −' + event.amount;
       }
       ctx.save();
-      ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+      ctx.font = '600 13px "Microsoft JhengHei", sans-serif';
       const w = Math.ceil(ctx.measureText(label).width) + 12;
       const x = Math.max(3, Math.min(width-w-3, event.x*width/100-w/2));
       const anchorY = event.y*height/100 - (game.duel ? 75 : 55);
@@ -412,7 +412,7 @@
       const y = event.y * height / 100 - handY;
       const tx = event.tx * width / 100;
       const ty = event.ty * height / 100 - (event.kind==='volley' && !event.amount ? 2 : handY*.7);
-      const guard = ['guard','knight','spearman'].includes(unit?.type) || event.text==='盾兵挥砍';
+      const guard = ['guard','knight','spearman'].includes(unit?.type) || event.text==='盾兵揮砍';
       const magic = unit?.type==='mage' || (!unit && game.stage.portrait==='oracle');
       const skill = event.kind==='skill';
       const shots = unit?.type==='ranger' && skill ? 3 : 1;

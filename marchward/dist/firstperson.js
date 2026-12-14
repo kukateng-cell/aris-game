@@ -7,8 +7,8 @@ class FirstPerson {
     try{this.thirdPerson=window.localStorage.getItem('marchward-view')==='third';}catch{}
     const viewButton=document.getElementById('switch-view');
     const labelView=()=>{
-      viewButton.textContent=this.thirdPerson?'切换到第一人称':'切换到第三人称';
-      this.canvas.ariaLabel=this.thirdPerson?'统领第三人称战场':'统领第一人称战场';
+      viewButton.textContent=this.thirdPerson?'切換到第一人稱':'切換到第三人稱';
+      this.canvas.ariaLabel=this.thirdPerson?'統領第三人稱戰場':'統領第一人稱戰場';
     };
     const switchView=()=>{
       this.thirdPerson=!this.thirdPerson;
@@ -126,7 +126,7 @@ class FirstPerson {
   }
   lockFailed(){
     this.lockPending=false;this.lockWanted=false;this.suspended=true;clearTimeout(this.lockTimer);this.clear();
-    this.lockMessage='未能锁定鼠标，请再次点击；若仍无法进入，请用 Chrome 或 Edge 打开游戏。';
+    this.lockMessage='未能鎖定滑鼠，請再次點選；若仍無法進入，請用 Chrome 或 Edge 打開遊戲。';
     this.syncInputState();
   }
   syncInputState(){
@@ -136,10 +136,12 @@ class FirstPerson {
     }else if(!playing || !this.requiresLock)this.suspended=false;
     const overlay=document.getElementById('mouse-lock-overlay');
     overlay.hidden=!(playing && this.requiresLock && this.suspended);
-    document.getElementById('mouse-lock-message').textContent=this.lockMessage ||
-      (this.lockPending?'正在锁定鼠标，战斗将在锁定后继续。':'鼠标已释放，战斗已暂停。点击继续后，鼠标会锁在游戏内。');
+    const message=document.getElementById('mouse-lock-message'),label=this.lockMessage ||
+      (this.lockPending?'正在鎖定滑鼠，戰鬥將在鎖定後繼續。':'滑鼠已釋放，戰鬥已暫停。點選繼續後，滑鼠會鎖定在遊戲內。');
+    if(message.textContent!==label)message.textContent=label;
     const button=document.getElementById('capture-mouse');
-    button.disabled=this.lockPending;button.textContent=this.lockPending?'正在进入…':'点击继续战斗';
+    button.disabled=this.lockPending;const caption=this.lockPending?'正在進入…':'點選繼續戰鬥';
+    if(button.textContent!==caption)button.textContent=caption;
   }
   draw(){
     const g=this.g,c=this.canvas,active=this.active(),hero=g.units[g.captain];
@@ -149,9 +151,11 @@ class FirstPerson {
     document.getElementById('pilot-pad').hidden=!active;
     const combatHud=document.getElementById('combat-hud');
     combatHud.hidden=!active;
-    document.getElementById('pilot-help').textContent=active?
-      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · M 指挥 · F '+(g.orders[g.company].escort?'驻守':'跟随')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
-      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'军团出征 · 按 M 查看战线':'单人出战'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盘观察中 · 点击暂停改令':'时间已暂停 · 选部队，再点要争夺的战旗'):'战斗已暂停 · 可返回主界面';
+    const help=document.getElementById('pilot-help');
+    const hint=active?
+      (!this.requiresLock?'拖動戰場轉向 · 方向鍵移動 · 點按技能圖示':(document.pointerLockElement===c?'滑鼠已鎖定 · 左鍵普攻 · Esc 暫停':'點選繼續戰鬥以鎖定滑鼠')+(g.world?' · M 指揮 · F '+(g.orders[g.company].escort?'駐守':'跟隨')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移動'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能隨訓練解鎖')+(g.units.length>1?' · F '+(g.follow?'恢復軍令':'集合'):'')):
+      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'軍團出征 · 按 M 查看戰線':'單人出戰'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盤觀察中 · 點選暫停改令':'時間已暫停 · 選部隊，再點要爭奪的戰旗'):'戰鬥已暫停 · 可返回主畫面';
+    if(help.textContent!==hint)help.textContent=hint;
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
     if(!w || !h)return true;
@@ -163,18 +167,18 @@ class FirstPerson {
     const yaw=g.yaw+(this.lookBack?Math.PI:0),f=w*.49,aimH=h*.46-g.pitch*h*.55;
     const aimSlope=(h/2-aimH)/f;
     g.aimDistance=Math.min(21,1.7/Math.max(.025,aimSlope));
-    const type=MarchGame.types[hero.type],basicNames={guard:'挥剑',ranger:'射箭',mage:'星芒法弹',knight:'骑枪刺击',spearman:'长枪刺击',warden:'藤刺',storm:'电芒'};
+    const type=MarchGame.types[hero.type],basicNames={guard:'揮劍',ranger:'射箭',mage:'星芒法彈',knight:'騎槍刺擊',spearman:'長槍刺擊',warden:'藤刺',storm:'電芒'};
     const ability=type.mobility;
     const lessons=MarchGame.skillbook[hero.type],xp=g.practiceXP[hero.type],nextLesson=lessons.find(s=>!g.learned(hero.type,s.slot));
-    document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成营地初试后学会右键技能':nextLesson?'经验 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'经验 '+xp+' · 三招已学会';
-    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 经验 · 可用能力点 '+g.points(hero.type);
+    document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成營地初試後學會右鍵技能':nextLesson?'經驗 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'經驗 '+xp+' · 三招已學會';
+    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 經驗 · 可用能力點 '+g.points(hero.type);
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
-    if(g.stageIndex===6)document.getElementById('practice-label').textContent='营地初试 · 鼠标左键普攻';
-    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右键演练 · 鼠标右键施放技能';
+    if(g.stageIndex===6)document.getElementById('practice-label').textContent='營地初試 · 滑鼠左鍵普攻';
+    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右鍵演練 · 滑鼠右鍵施放技能';
     if(!this.tiles)this.tiles=Array.from(document.querySelectorAll('#combat-hud [data-slot]'));
     const names={basic:basicNames[hero.type],primary:type.skill,mobility:ability.name,secondary:lessons[1].name,ultimate:lessons[2].name};
     const cds={basic:hero.nextAttack,primary:hero.nextSkill,mobility:hero.evadeCooldown,...hero.auxCooldowns};
-    const keys={basic:'鼠标左键 · LMB',primary:'鼠标右键 · RMB',mobility:'Shift',secondary:'R',ultimate:'T'};
+    const keys={basic:'滑鼠左鍵 · LMB',primary:'滑鼠右鍵 · RMB',mobility:'Shift',secondary:'R',ultimate:'T'};
     for(const tile of this.tiles){
       const slot=tile.dataset.slot;
       tile.hidden=slot!=='basic'&&!g.canUse(hero.type,slot);
@@ -295,7 +299,7 @@ class FirstPerson {
     this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
     if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
-      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻击预警 · 立即离开红圈',w/2,h*.23+23);
+      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻擊預警 · 立即離開紅圈',w/2,h*.23+23);
     }
     const hurt=Math.max(0,1-(g.elapsed-g.lastHurt)/.5);
     const blink=Math.max(0,1-(g.elapsed-(hero.blinkAt??-10))/.35);
@@ -311,9 +315,9 @@ class FirstPerson {
     if(confirm>0){ctx.save();ctx.translate(aimX,aimY);ctx.globalAlpha=Math.min(1,confirm*2);ctx.strokeStyle='#ffe4a6';ctx.lineWidth=2.5;
       ctx.beginPath();for(const x of [-1,1])for(const y of [-1,1]){ctx.moveTo(x*5,y*5);ctx.lineTo(x*10,y*10);}ctx.stroke();ctx.restore();}
     if(hurt>0){ctx.save();ctx.globalAlpha=Math.min(.9,hurt*2);ctx.textAlign='center';ctx.font='bold 14px sans-serif';ctx.strokeStyle='#493028';ctx.lineWidth=3;
-      ctx.strokeText('受击',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受击',w/2,h*.37);ctx.restore();}
+      ctx.strokeText('受擊',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受擊',w/2,h*.37);ctx.restore();}
     ctx.fillStyle='#fff0cd';ctx.font='12px sans-serif';ctx.textAlign='center';
-    if(this.lookBack)ctx.fillText('观察后方',w/2,h*.24);
+    if(this.lookBack)ctx.fillText('觀察後方',w/2,h*.24);
     ctx.restore();return true;
   }
   followDistance(hero,dx,dy,desired){
@@ -349,24 +353,32 @@ class FirstPerson {
     if(key!==this.groundKey) {
       this.groundKey=key;
       const canvas=this.groundCanvas ||= document.createElement('canvas');
-      const width=Math.ceil(w*.5),height=Math.ceil((h-Math.max(0,H))*.5);
-      canvas.width=width;canvas.height=height;
-      const surface=canvas.getContext('2d'),pixels=surface.createImageData(width,height),data=pixels.data;
+      const scale=Math.min(.5,480/w),width=Math.ceil(w*scale),height=Math.max(1,Math.ceil((h-Math.max(0,H))*scale));
+      if(canvas.width!==width||canvas.height!==height||!this.groundPixels){
+        canvas.width=width;canvas.height=height;
+        this.groundPixels=canvas.getContext('2d').createImageData(width,height);
+      }
+      if(!this.grassTexture){
+        const tex=this.grassTexture=new Int8Array(256*256);
+        for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+          const grain=Math.sin(x*127.1+y*311.7)*43758.5453;
+          tex[y*256+x]=Math.round((grain-Math.floor(grain)-.5)*13+8*Math.sin(x*Math.PI/32+Math.cos(y*Math.PI/48))*Math.cos(y*Math.PI/32));
+        }
+      }
+      const pixels=this.groundPixels,data=pixels.data,surface=canvas.getContext('2d');
       const c=Math.cos(this.yaw),s=Math.sin(this.yaw),base=this.g.stageIndex===1?[126,142,120]:this.g.stageIndex===2?[169,153,96]:[148,161,108];
+      const arena=this.g.stageIndex>=3;
       for(let y=0;y<height;y++) {
-        const z=eye*this.f/Math.max(1,Math.max(0,H)+y*2-H);
-        const fog=Math.min(.9,z/150);
-        for(let x=0;x<width;x++) {
-          const side=(x*2-w/2)*z/this.f,wx=camera.x+z*c-side*s,wy=camera.y+(z*s+side*c)*1.95;
-          const noise=Math.sin(Math.floor(wx*11)*127.1+Math.floor(wy*7)*311.7)*43758.5453;
-          const fine=(noise-Math.floor(noise)-.5)*Math.max(.1,1-z/70);
-          const broad=Math.sin(wx*.7+Math.cos(wy*.4))*Math.cos(wy*.6);
-          const shade=fine*13+broad*8;
-          const arena=this.g.stageIndex>=3;
-          const wear=arena?Math.max(0,Math.min(1,1.25-Math.abs(wy-54+(wx-38)*.22+broad*2)*.11-Math.abs(wx-50)*.019)):0;
-          const index=(y*width+x)*4;
-          for(let k=0;k<3;k++)data[index+k]=(base[k]+shade+wear*[27,8,-8][k])*(1-fog)+[170,180,153][k]*fog;
-          data[index+3]=255;
+        const z=eye*this.f/Math.max(1,Math.max(0,H)+y/scale-H);
+        const fog=Math.min(.9,z/150),light=1-fog,contrast=Math.max(.12,1-z/100)*light;
+        const span=z/this.f,dx=-span*s/scale,dy=span*c*1.95/scale;
+        let wx=camera.x+z*c+w*.5*span*s,wy=camera.y+(z*s-w*.5*span*c)*1.95;
+        const r=base[0]*light+170*fog,g=base[1]*light+180*fog,b=base[2]*light+153*fog;
+        for(let x=0;x<width;x++,wx+=dx,wy+=dy){
+          const shade=this.grassTexture[((Math.floor(wy*8)&255)<<8)+(Math.floor(wx*8)&255)]*contrast;
+          const wear=arena?Math.max(0,Math.min(1,1.25-Math.abs(wy-54+(wx-38)*.22)*.11-Math.abs(wx-50)*.019))*light:0;
+          const i=(y*width+x)*4;
+          data[i]=r+shade+27*wear;data[i+1]=g+shade+8*wear;data[i+2]=b+shade-8*wear;data[i+3]=255;
         }
       }
       surface.putImageData(pixels,0,0);
@@ -635,7 +647,7 @@ class FirstPerson {
     if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    ctx.fillText(o.bossType?'首領 · '+o.name:o.footman?'友軍 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精銳 · ':'')+(o.state||'敵軍'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -668,7 +680,7 @@ class FirstPerson {
             for(let i=0;i<8;i++){const a=i*2.4+e.id*1.31,r=radius*(.12+t*(.8+i%3*.23)),dy=t*t*radius*.42;
               ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.68,Math.sin(a)*r*.68+dy);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r+dy);ctx.stroke();}}
           ctx.font='bold '+Math.max(14,Math.min(23,radius*.55))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#43392e';ctx.fillStyle=accent;
-          const label=(e.defeated?'击破  ':'')+'−'+e.amount,y=-radius*(this.reduceMotion?.52:.52+t*.76);
+          const label=(e.defeated?'擊破  ':'')+'−'+e.amount,y=-radius*(this.reduceMotion?.52:.52+t*.76);
           ctx.strokeText(label,0,y);ctx.fillText(label,0,y);ctx.restore();
         }
       }
@@ -834,6 +846,6 @@ class FirstPerson {
       if(u===hero){ctx.strokeStyle='#eed496';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(p[0]+Math.cos(this.yaw)*12,p[1]+Math.sin(this.yaw)*12);ctx.stroke();}
     }
     for(const foe of this.g.enemies())if(foe.hp){ctx.fillStyle='#e89c77';const p=map(foe);ctx.fillRect(p[0]-2,p[1]-2,4,4);}
-    ctx.fillStyle='#e9ddba';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('战场方位 · 观察敌情',4,118);ctx.restore();
+    ctx.fillStyle='#e9ddba';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('戰場方位 · 觀察敵情',4,118);ctx.restore();
   }
 }

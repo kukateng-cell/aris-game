@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#233e35">
-  <title>行军手记 · Marchward</title>
+  <title>行軍手記 · Marchward</title>
   <link rel="icon" href="assets/crest.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="battlefield.css">
@@ -16,64 +16,66 @@
   <script defer src="figures.js"></script>
   <script defer src="skill-motion.js"></script>
   <script defer src="firstperson.js"></script>
+  <script defer src="lessons.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <section id="home-screen" class="home-screen" aria-label="游戏主界面">
-    <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
-    <div class="home-intro"><small>岚川王国 · 北境远征</small><h2>带你的军队越过灰石河。</h2><p>岚川要把北方商道纳入版图。河谷三国集结军团。你将统率盾卫、游弓和疾行枪队，亲赴战线争夺军旗，让沿途英雄加入远征军。</p></div>
+  <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
+    <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
+    <div class="home-intro"><small>嵐川王國 · 北境遠征</small><h2>帶你的軍隊越過灰石河。</h2><p>嵐川要把北方商道納入版圖。河谷三國集結軍團。你將統率盾衛、遊弓和疾行槍隊，親赴戰線爭奪軍旗，讓沿途英雄加入遠征軍。</p><div class="mode-links"><button id="home-atlas" class="primary-button">關卡總覽</button><button id="home-tutorial" class="paper-button">第一次玩？從新手教學開始</button></div></div>
     <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研习 · 分配能力点</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
-      <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
-        <div class="home-launch"><div><small>北境远征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率军出征 →</button></div>
-        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
-        <div class="endless-entry"><div><strong>无尽哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑战无尽 →</button></div><div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
-        <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
-        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵达</span><button id="route-back">回到推荐关卡</button></div></section>
+      <section class="home-character"><div class="home-section-label">01 / 出戰角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
+      <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
+        <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
+        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
+        <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
+        <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
+        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵達</span><button id="route-back">回到推薦關卡</button></div></section>
     </div>
   </section>
   <main id="battle-screen" class="war-table" hidden>
-    <div id="map-scene" aria-label="战场地图，选择部队后可点击地图指定方向"></div>
-    <canvas id="eyes" hidden aria-label="统领第一人称战场"></canvas>
-    <section id="mouse-lock-overlay" hidden aria-label="鼠标控制与战斗暂停">
-      <strong>继续战斗</strong><p id="mouse-lock-message">点击继续后，鼠标会锁在游戏内。</p>
-      <button id="capture-mouse" class="primary-button">点击继续战斗</button>
-      <small>Esc 释放鼠标并暂停 · 切换窗口后也会暂停</small>
+    <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
+    <canvas id="eyes" hidden aria-label="統領第一人稱戰場"></canvas>
+    <section id="mouse-lock-overlay" hidden aria-label="滑鼠控制與戰鬥暫停">
+      <strong>繼續戰鬥</strong><p id="mouse-lock-message">點選繼續後，滑鼠會鎖定在遊戲內。</p>
+      <button id="capture-mouse" class="primary-button">點選繼續戰鬥</button>
+      <small>Esc 釋放滑鼠並暫停 · 切換視窗後也會暫停</small>
     </section>
-    <div id="combat-hud" hidden aria-label="统领攻击与技能">
-      <div class="combat-controls"><div class="practice-status"><span id="practice-label">经验 0 / 30 · 下一招破阵冲锋</span><span class="skill-track"><i id="practice-fill"></i></span></div>
-        <button id="switch-view" type="button" aria-keyshortcuts="V">切换到第三人称</button>
+    <div id="combat-hud" hidden aria-label="統領攻擊與技能">
+      <div class="combat-controls"><div class="practice-status"><span id="practice-label">經驗 0 / 30 · 下一招破陣衝鋒</span><span class="skill-track"><i id="practice-fill"></i></span></div>
+        <button id="switch-view" type="button" aria-keyshortcuts="V">切換到第三人稱</button>
       </div>
       <div class="ability-row"><button class="ability-tile basic-action" data-slot="basic" data-key="KeyJ" aria-label="LMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>LMB</kbd></button><button class="ability-tile skill-action" data-slot="primary" data-key="KeyE" aria-label="RMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>RMB</kbd></button><button class="ability-tile movement-status" data-slot="mobility" data-key="ShiftLeft" aria-label="Shift"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>Shift</kbd></button><div id="aux-skills"><button class="ability-tile " data-slot="secondary" data-key="KeyR" aria-label="R"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>R</kbd></button><button class="ability-tile " data-slot="ultimate" data-key="KeyT" aria-label="T"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>T</kbd></button></div></div>
     </div>
-    <div id="pilot-help">选中角色并任命统领；选士兵后点地图指定驻守地点。</div>
+    <div id="pilot-help">選中角色並任命統領；選士兵後點地圖指定駐守地點。</div>
     <div id="pilot-pad" hidden><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
     <header class="hud-top">
-      <div class="mission-seal panel"><img src="assets/crest.svg" alt="行军手记"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
-      <nav class="hud-nav panel" aria-label="战役工具">
-        <button id="battle-home" title="返回主界面" aria-label="返回主界面"><i data-icon="camp"></i><span>主界面</span></button>
-        <button id="stages" aria-label="切换战役" title="切换战役"><i data-icon="map"></i><span>战役</span></button>
-        <button id="duels" title="角色决斗" aria-label="角色决斗"><i data-icon="swords"></i></button>
-        <button id="nav-codex" title="兵种图鉴" aria-label="兵种图鉴"><i data-icon="book"></i></button>
-        <button id="help" title="玩法指南" aria-label="玩法指南"><i data-icon="guide"></i></button>
+      <div class="mission-seal panel"><img src="assets/crest.svg" alt="行軍手記"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
+      <nav class="hud-nav panel" aria-label="戰役工具">
+        <button id="battle-home" title="返回主畫面" aria-label="返回主畫面"><i data-icon="camp"></i><span>主畫面</span></button>
+        <button id="stages" aria-label="關卡總覽" title="關卡總覽"><i data-icon="map"></i><span>戰役</span></button>
+        <button id="duels" title="角色決鬥" aria-label="角色決鬥"><i data-icon="swords"></i></button>
+        <button id="nav-codex" title="兵種圖鑒" aria-label="兵種圖鑒"><i data-icon="book"></i></button>
+        <button id="help" title="本關教學" aria-label="本關教學"><i data-icon="guide"></i></button>
         <button id="sound"></button>
-        <button id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        <button id="fullscreen" title="進入全螢幕" aria-label="進入全螢幕"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
       </nav>
     </header>
-    <section class="enemy-hud panel" aria-label="敌情"><div class="enemy-title"><i id="objective-icon"></i><div><small id="objective-kind"></small><strong id="target-name"></strong></div></div><div class="enemy-line"><span id="hp-label"></span><b id="health-numbers"></b></div><div class="enemy-track"><i id="hp-fill"></i></div><div id="front-lines" hidden aria-label="战旗归属"><span></span><span></span><span></span></div><small id="enemy-detail"></small></section>
+    <section class="enemy-hud panel" aria-label="敵情"><div class="enemy-title"><i id="objective-icon"></i><div><small id="objective-kind"></small><strong id="target-name"></strong></div></div><div class="enemy-line"><span id="hp-label"></span><b id="health-numbers"></b></div><div class="enemy-track"><i id="hp-fill"></i></div><div id="front-lines" hidden aria-label="戰旗歸屬"><span></span><span></span><span></span></div><small id="enemy-detail"></small></section>
+    <aside id="lesson-hud" class="panel" hidden><small id="lesson-count"></small><strong id="lesson-heading"></strong><p id="lesson-hint"></p></aside>
     <div class="map-notice" id="map-notice" role="status"></div>
-    <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
-    <section class="orders-hud panel" aria-label="战场指挥">
+    <section class="squad-hud" aria-label="角色屬性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
+    <section class="orders-hud panel" aria-label="戰場指揮">
       <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
-        <div class="army-buttons"><button data-company="infantry">盾卫</button><button data-company="archers">游弓</button><button data-company="scouts">疾行枪队</button></div>
-        <div class="army-buttons"><button data-flag="0">北滩</button><button data-flag="1">中桥</button><button data-flag="2">南原</button></div>
-        <div class="army-buttons"><button id="rally-order">跟随英雄</button><button id="watch-army">观察行军</button></div></div>
+        <div class="army-buttons"><button data-company="infantry">盾衛</button><button data-company="archers">遊弓</button><button data-company="scouts">疾行槍隊</button></div>
+        <div class="army-buttons"><button data-flag="0">北灘</button><button data-flag="1">中橋</button><button data-flag="2">南原</button></div>
+        <div class="army-buttons"><button id="rally-order">跟隨英雄</button><button id="watch-army">觀察行軍</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
-      <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
-      <div class="order-tools"><button id="troop-map" hidden>军令沙盘</button><button id="lane-order" hidden>步卒军令</button><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
+      <button id="appoint">任命所選角色為統領</button><button id="main-action" class="primary-button"></button>
+      <div class="order-tools"><button id="troop-map" hidden>軍令沙盤</button><button id="lane-order" hidden>步卒軍令</button><button id="speed" title="切換速度"></button><button id="quick-orders" title="設定選中角色的施法時機"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
     </section>
   </main>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="关闭"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="關閉"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>
 </body>
 </html>

@@ -25,8 +25,8 @@ g.skillHit(hero,mob,20);assert.equal(mob.hp,initial-25);
 g.hitTarget('attack',hero,25,'普攻',mob);assert.equal(mob.hp,initial-25-28);
 for(let i=0;i<3;i++)killWave();
 assert(g.chooseRunUpgrade('recovery'));g.tick(3);hero.hp=50;
-g.hitTarget('attack',hero,9999,'击退',g.mobs[0]);assert.equal(hero.hp,55);
-g.hitTarget('attack',hero,9999,'击退',g.mobs[0]);assert.equal(hero.hp,55);
+g.hitTarget('attack',hero,9999,'擊退',g.mobs[0]);assert.equal(hero.hp,55);
+g.hitTarget('attack',hero,9999,'擊退',g.mobs[0]);assert.equal(hero.hp,55);
 
 for(const [i,type] of ['guard','ranger','mage','knight','spearman','warden','storm','guard'].entries()){
   g.wave=(i+1)*10-1;g.spawnWave();assert.equal(g.mobs.length,1);
@@ -34,7 +34,7 @@ for(const [i,type] of ['guard','ranger','mage','knight','spearman','warden','sto
   Object.assign(boss,{x:hero.x+2,y:hero.y,hp:Math.floor(boss.maxHp/2),specialIn:0,heading:Math.PI});
   const before=boss.hp;assert(g.advanceBossSkill(boss,hero,.03));assert(boss.cast);
   if(type==='warden'){
-    g.hitTarget('attack',hero,1,'打断',boss);assert.equal(boss.cast,null);
+    g.hitTarget('attack',hero,1,'打斷',boss);assert.equal(boss.cast,null);
     boss.specialIn=0;g.advanceBossSkill(boss,hero,.01);
   }else assert(g.warnings.length);
   const hits=type==='ranger'?3:type==='mage'?2:1;

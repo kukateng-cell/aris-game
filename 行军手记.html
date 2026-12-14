@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#233e35">
-  <title>行军手记 · Marchward</title>
+  <title>行軍手記 · Marchward</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" type="image/svg+xml">
   <style>
 :root{
   color-scheme:light;
   --pine:#294c3f;--pine-dark:#233d34;--ink:#30392e;--muted:#726e5e;--brass:#917747;--rule:#bdb19a;--light-rule:#d7ceba;--paper:#f3eedf;--sheet:#f9f5e9;
-  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
-  --sans:"Inter","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:"Inter","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
   font-family:var(--sans);font-size:16px;color:var(--ink);background:#f1eddf
 }
 *{box-sizing:border-box}
@@ -341,7 +341,16 @@ html,body{height:100%;min-width:0;overflow:hidden}
 #front-lines span::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--control);background:var(--tint)}
 .army-buttons+.army-buttons{margin-top:5px}
 
+.mode-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.atlas-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:8px 0 16px}
+.atlas-list .stage-choice{justify-content:space-between;gap:8px}.atlas-list strong{font-size:15px}.atlas-list span{font-size:11px;color:#625b48}
+.brief-steps{padding-left:24px;color:var(--pine)}.brief-steps li{padding:9px 0 11px 5px;border-bottom:1px solid var(--light-rule)}.brief-steps p{margin:4px 0 0;line-height:1.55;color:#5a554a}
+#lesson-hud{position:absolute;z-index:3;top:calc(var(--pad) + 77px);left:var(--pad);width:min(270px,39%);padding:9px 12px;pointer-events:none}
+#lesson-hud strong,#lesson-hud small{display:block}#lesson-hud small{font-size:10px;color:#d9bd80}#lesson-hud strong{font-size:15px;margin-top:3px}#lesson-hud p{font-size:12px;line-height:1.5;margin:3px 0 0;color:#e3ddca}
+@media(max-width:650px){#lesson-hud{top:56px;width:calc(100% - 174px);max-width:245px;padding:6px 8px}#lesson-hud p{font-size:11px}.atlas-list{grid-template-columns:1fr}}
+
 </style>
+
 
 
 
@@ -361,62 +370,63 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 </script>
 </head>
 <body>
-  <section id="home-screen" class="home-screen" aria-label="游戏主界面">
-    <header class="home-header"><div class="home-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt=""><div><small>MARCHWARD · 单人战役</small><h1>行军手记</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色图鉴</button></div></header>
-    <div class="home-intro"><small>岚川王国 · 北境远征</small><h2>带你的军队越过灰石河。</h2><p>岚川要把北方商道纳入版图。河谷三国集结军团。你将统率盾卫、游弓和疾行枪队，亲赴战线争夺军旗，让沿途英雄加入远征军。</p></div>
+  <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
+    <header class="home-header"><div class="home-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
+    <div class="home-intro"><small>嵐川王國 · 北境遠征</small><h2>帶你的軍隊越過灰石河。</h2><p>嵐川要把北方商道納入版圖。河谷三國集結軍團。你將統率盾衛、遊弓和疾行槍隊，親赴戰線爭奪軍旗，讓沿途英雄加入遠征軍。</p><div class="mode-links"><button id="home-atlas" class="primary-button">關卡總覽</button><button id="home-tutorial" class="paper-button">第一次玩？從新手教學開始</button></div></div>
     <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出战角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>单人出战</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研习 · 分配能力点</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">进度自动保存在当前浏览器</p></section>
-      <section class="home-campaign"><div class="home-section-label">战役手记 <span id="route-progress"></span></div>
-        <div class="home-launch"><div><small>北境远征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率军出征 →</button></div>
-        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">开始旅程 →</button></div>
-        <div class="endless-entry"><div><strong>无尽哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑战无尽 →</button></div><div class="route-nav" aria-label="浏览章节"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
-        <div id="home-stages" class="route-map" aria-label="战役路线图"></div>
-        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵达</span><button id="route-back">回到推荐关卡</button></div></section>
+      <section class="home-character"><div class="home-section-label">01 / 出戰角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
+      <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
+        <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
+        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
+        <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
+        <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
+        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵達</span><button id="route-back">回到推薦關卡</button></div></section>
     </div>
   </section>
   <main id="battle-screen" class="war-table" hidden>
-    <div id="map-scene" aria-label="战场地图，选择部队后可点击地图指定方向"></div>
-    <canvas id="eyes" hidden aria-label="统领第一人称战场"></canvas>
-    <section id="mouse-lock-overlay" hidden aria-label="鼠标控制与战斗暂停">
-      <strong>继续战斗</strong><p id="mouse-lock-message">点击继续后，鼠标会锁在游戏内。</p>
-      <button id="capture-mouse" class="primary-button">点击继续战斗</button>
-      <small>Esc 释放鼠标并暂停 · 切换窗口后也会暂停</small>
+    <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
+    <canvas id="eyes" hidden aria-label="統領第一人稱戰場"></canvas>
+    <section id="mouse-lock-overlay" hidden aria-label="滑鼠控制與戰鬥暫停">
+      <strong>繼續戰鬥</strong><p id="mouse-lock-message">點選繼續後，滑鼠會鎖定在遊戲內。</p>
+      <button id="capture-mouse" class="primary-button">點選繼續戰鬥</button>
+      <small>Esc 釋放滑鼠並暫停 · 切換視窗後也會暫停</small>
     </section>
-    <div id="combat-hud" hidden aria-label="统领攻击与技能">
-      <div class="combat-controls"><div class="practice-status"><span id="practice-label">经验 0 / 30 · 下一招破阵冲锋</span><span class="skill-track"><i id="practice-fill"></i></span></div>
-        <button id="switch-view" type="button" aria-keyshortcuts="V">切换到第三人称</button>
+    <div id="combat-hud" hidden aria-label="統領攻擊與技能">
+      <div class="combat-controls"><div class="practice-status"><span id="practice-label">經驗 0 / 30 · 下一招破陣衝鋒</span><span class="skill-track"><i id="practice-fill"></i></span></div>
+        <button id="switch-view" type="button" aria-keyshortcuts="V">切換到第三人稱</button>
       </div>
       <div class="ability-row"><button class="ability-tile basic-action" data-slot="basic" data-key="KeyJ" aria-label="LMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>LMB</kbd></button><button class="ability-tile skill-action" data-slot="primary" data-key="KeyE" aria-label="RMB"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>RMB</kbd></button><button class="ability-tile movement-status" data-slot="mobility" data-key="ShiftLeft" aria-label="Shift"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>Shift</kbd></button><div id="aux-skills"><button class="ability-tile " data-slot="secondary" data-key="KeyR" aria-label="R"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>R</kbd></button><button class="ability-tile " data-slot="ultimate" data-key="KeyT" aria-label="T"><i class="ability-art" aria-hidden="true"></i><span class="ability-timer" aria-hidden="true"></span><kbd>T</kbd></button></div></div>
     </div>
-    <div id="pilot-help">选中角色并任命统领；选士兵后点地图指定驻守地点。</div>
+    <div id="pilot-help">選中角色並任命統領；選士兵後點地圖指定駐守地點。</div>
     <div id="pilot-pad" hidden><button data-key="KeyA">◀</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
     <header class="hud-top">
-      <div class="mission-seal panel"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt="行军手记"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
-      <nav class="hud-nav panel" aria-label="战役工具">
-        <button id="battle-home" title="返回主界面" aria-label="返回主界面"><i data-icon="camp"></i><span>主界面</span></button>
-        <button id="stages" aria-label="切换战役" title="切换战役"><i data-icon="map"></i><span>战役</span></button>
-        <button id="duels" title="角色决斗" aria-label="角色决斗"><i data-icon="swords"></i></button>
-        <button id="nav-codex" title="兵种图鉴" aria-label="兵种图鉴"><i data-icon="book"></i></button>
-        <button id="help" title="玩法指南" aria-label="玩法指南"><i data-icon="guide"></i></button>
+      <div class="mission-seal panel"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt="行軍手記"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
+      <nav class="hud-nav panel" aria-label="戰役工具">
+        <button id="battle-home" title="返回主畫面" aria-label="返回主畫面"><i data-icon="camp"></i><span>主畫面</span></button>
+        <button id="stages" aria-label="關卡總覽" title="關卡總覽"><i data-icon="map"></i><span>戰役</span></button>
+        <button id="duels" title="角色決鬥" aria-label="角色決鬥"><i data-icon="swords"></i></button>
+        <button id="nav-codex" title="兵種圖鑒" aria-label="兵種圖鑒"><i data-icon="book"></i></button>
+        <button id="help" title="本關教學" aria-label="本關教學"><i data-icon="guide"></i></button>
         <button id="sound"></button>
-        <button id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        <button id="fullscreen" title="進入全螢幕" aria-label="進入全螢幕"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
       </nav>
     </header>
-    <section class="enemy-hud panel" aria-label="敌情"><div class="enemy-title"><i id="objective-icon"></i><div><small id="objective-kind"></small><strong id="target-name"></strong></div></div><div class="enemy-line"><span id="hp-label"></span><b id="health-numbers"></b></div><div class="enemy-track"><i id="hp-fill"></i></div><div id="front-lines" hidden aria-label="战旗归属"><span></span><span></span><span></span></div><small id="enemy-detail"></small></section>
+    <section class="enemy-hud panel" aria-label="敵情"><div class="enemy-title"><i id="objective-icon"></i><div><small id="objective-kind"></small><strong id="target-name"></strong></div></div><div class="enemy-line"><span id="hp-label"></span><b id="health-numbers"></b></div><div class="enemy-track"><i id="hp-fill"></i></div><div id="front-lines" hidden aria-label="戰旗歸屬"><span></span><span></span><span></span></div><small id="enemy-detail"></small></section>
+    <aside id="lesson-hud" class="panel" hidden><small id="lesson-count"></small><strong id="lesson-heading"></strong><p id="lesson-hint"></p></aside>
     <div class="map-notice" id="map-notice" role="status"></div>
-    <section class="squad-hud" aria-label="角色属性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
-    <section class="orders-hud panel" aria-label="战场指挥">
+    <section class="squad-hud" aria-label="角色屬性"><div class="squad-caption"><i data-icon="squad"></i><strong id="roster-heading"></strong><span id="roster-count"></span></div><div id="roster"></div></section>
+    <section class="orders-hud panel" aria-label="戰場指揮">
       <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
-        <div class="army-buttons"><button data-company="infantry">盾卫</button><button data-company="archers">游弓</button><button data-company="scouts">疾行枪队</button></div>
-        <div class="army-buttons"><button data-flag="0">北滩</button><button data-flag="1">中桥</button><button data-flag="2">南原</button></div>
-        <div class="army-buttons"><button id="rally-order">跟随英雄</button><button id="watch-army">观察行军</button></div></div>
+        <div class="army-buttons"><button data-company="infantry">盾衛</button><button data-company="archers">遊弓</button><button data-company="scouts">疾行槍隊</button></div>
+        <div class="army-buttons"><button data-flag="0">北灘</button><button data-flag="1">中橋</button><button data-flag="2">南原</button></div>
+        <div class="army-buttons"><button id="rally-order">跟隨英雄</button><button id="watch-army">觀察行軍</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
-      <button id="appoint">任命所选角色为统领</button><button id="main-action" class="primary-button"></button>
-      <div class="order-tools"><button id="troop-map" hidden>军令沙盘</button><button id="lane-order" hidden>步卒军令</button><button id="speed" title="切换速度"></button><button id="quick-orders" title="设置选中角色的施法时机"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
+      <button id="appoint">任命所選角色為統領</button><button id="main-action" class="primary-button"></button>
+      <div class="order-tools"><button id="troop-map" hidden>軍令沙盤</button><button id="lane-order" hidden>步卒軍令</button><button id="speed" title="切換速度"></button><button id="quick-orders" title="設定選中角色的施法時機"><i data-icon="spark"></i><span id="quick-timing"></span></button><button id="reset" title="重新部署" aria-label="重新部署"><i data-icon="reset"></i></button></div>
     </section>
   </main>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="关闭"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body"><button class="close-dialog" id="close-dialog" aria-label="關閉"><i data-icon="close"></i></button><div id="dialog-content"></div></div></dialog>
 <script>
 (() => {
   "use strict";
@@ -492,109 +502,110 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
   const COMMAND_INTERVAL = 9;
   const COMMAND_DURATION = 7;
   const COMPANIES = {
-    infantry:{name:'盾卫',type:'guard',count:16,hp:138,speed:3.3,range:3.4,damage:16,interval:1.55},
-    archers:{name:'游弓',type:'ranger',count:12,hp:82,speed:3.5,range:11,damage:13,interval:2.1},
-    scouts:{name:'疾行枪队',type:'spearman',count:8,hp:105,speed:5,range:4.7,damage:19,interval:1.6}
+    infantry:{name:'盾衛',type:'guard',count:16,hp:138,speed:3.3,range:3.4,damage:16,interval:1.55},
+    archers:{name:'遊弓',type:'ranger',count:12,hp:82,speed:3.5,range:11,damage:13,interval:2.1},
+    scouts:{name:'疾行槍隊',type:'spearman',count:8,hp:105,speed:5,range:4.7,damage:19,interval:1.6}
   };
   const BATTLE_LINES = [
-    {name:'北滩',x:53,y:23},{name:'中桥',x:61,y:55},{name:'南原',x:65,y:82}
+    {name:'北灘',x:53,y:23},{name:'中橋',x:61,y:55},{name:'南原',x:65,y:82}
   ];
   const TYPES = {
     guard: {
-      name: "先锋剑士", role: "近战", skill: "破阵冲锋", color: "#a8793a",
-      description: "贴近敌军挥剑，带领同伴争夺战旗。",
-      skillDescription: "向瞄准方向冲锋两秒，沿途重击敌人；可边冲锋边挥剑。",
-      mobility:{kind:'slide',name:'战术滑铲',short:'滑铲',cost:28,cooldown:1.05,duration:.7,resource:'体力',description:'压低身体向移动方向滑铲，前段可避开直射箭。'},
+      name: "先鋒劍士", role: "近戰", skill: "破陣衝鋒", color: "#a8793a",
+      description: "貼近敵軍揮劍，帶領同伴爭奪戰旗。",
+      skillDescription: "向瞄準方向衝鋒兩秒，沿途重擊敵人；可邊衝鋒邊揮劍。",
+      mobility:{kind:'slide',name:'戰術滑鏟',short:'滑鏟',cost:28,cooldown:1.05,duration:.7,resource:'體力',description:'壓低身體向移動方向滑鏟，前段可避開直射箭。'},
       hp: 185, speed: 2.04, range: 3.3, damage: 26, interval: 1.65, cooldown: 9, power: 56
     },
     ranger: {
-      name: "森林游侠", role: "远程", skill: "穿云连射", color: "#507851",
-      description: "沿前进方向左右穿行，进入射程后驻足射击。",
-      skillDescription: "连续射出三支穿云箭，连射期间可用鼠标调整方向。",
-      mobility:{kind:'roll',name:'游侠翻滚',short:'翻滚',cost:36,cooldown:1.05,duration:.52,resource:'体力',description:'向移动方向翻滚，前段可闪避攻击。'},
+      name: "森林遊俠", role: "遠程", skill: "穿雲連射", color: "#507851",
+      description: "沿前進方向左右穿行，進入射程後駐足射擊。",
+      skillDescription: "連續射出三支穿雲箭，連射期間可用滑鼠調整方向。",
+      mobility:{kind:'roll',name:'遊俠翻滾',short:'翻滾',cost:36,cooldown:1.05,duration:.52,resource:'體力',description:'向移動方向翻滾，前段可閃避攻擊。'},
       hp: 130, speed: 2.45, range: 13.8, damage: 18, interval: 1.32, cooldown: 8, power: 45
     },
     mage: {
-      name: "星辉法师", role: "法术", skill: "星陨术", color: "#70659a",
-      description: "行走数步后短暂停留吟唱，在远处发射星芒。",
-      skillDescription: "瞄准目标或地面，短暂蓄势后召唤落星，打击范围内所有敌人。",
-      mobility:{kind:'blink',name:'奥术传送',short:'传送',cost:40,cooldown:5.5,duration:.22,resource:'法力',description:'向移动方向瞬间传送一小段距离，受障碍物阻挡，冷却较长。'},
+      name: "星輝法師", role: "法術", skill: "星隕術", color: "#70659a",
+      description: "行走數步後短暫停留吟唱，在遠處發射星芒。",
+      skillDescription: "瞄準目標或地面，短暫蓄勢後召喚落星，打擊範圍內所有敵人。",
+      mobility:{kind:'blink',name:'奧術傳送',short:'傳送',cost:40,cooldown:5.5,duration:.22,resource:'法力',description:'向移動方向瞬間傳送一小段距離，受障礙物阻擋，冷卻較長。'},
       hp: 115, speed: 2.12, range: 17, damage: 26, interval: 2.2, cooldown: 10, power: 79
     },
-    knight:{name:'游骑骑士',role:'骑兵',art:'knight.svg',skill:'骑枪冲锋',color:'#718795',
-      description:'骑马作战，以骑枪刺击，行军速度更快。',skillDescription:'策马先蓄速再冲锋，以骑枪撞退沿途小兵。建筑不会被推动。',
-      mobility:{kind:'gallop',name:'策马疾行',short:'疾行',cost:34,cooldown:3,duration:.8,resource:'体力',description:'短暂策马加速，不提供翻滚式的闪避保护。'},
+    knight:{name:'遊騎騎士',role:'騎兵',art:'knight.svg',skill:'騎槍衝鋒',color:'#718795',
+      description:'騎馬作戰，以騎槍刺擊，行軍速度更快。',skillDescription:'策馬先蓄速再衝鋒，以騎槍撞退沿途小兵。建築不會被推動。',
+      mobility:{kind:'gallop',name:'策馬疾行',short:'疾行',cost:34,cooldown:3,duration:.8,resource:'體力',description:'短暫策馬加速，不提供翻滾式的閃避保護。'},
       hp:230,speed:2.7,range:5.2,damage:30,interval:1.9,cooldown:11,power:72},
-    spearman:{name:'边境枪兵',role:'长兵器',art:'spearman.svg',skill:'疾风突刺',color:'#a58d58',
-      description:'持长枪保持距离，普攻比剑士更远，但出手更慢。',skillDescription:'向瞄准方向突刺，贯穿一条直线上的近敌。',
-      mobility:{kind:'backstep',name:'枪兵撤步',short:'撤步',cost:26,cooldown:1.4,duration:.38,resource:'体力',description:'快速撤步。无方向输入时向后退，有方向输入时按该方向移动。'},
+    spearman:{name:'邊境槍兵',role:'長兵器',art:'spearman.svg',skill:'疾風突刺',color:'#a58d58',
+      description:'持長槍保持距離，普攻比劍士更遠，但出手更慢。',skillDescription:'向瞄準方向突刺，貫穿一條直線上的近敵。',
+      mobility:{kind:'backstep',name:'槍兵撤步',short:'撤步',cost:26,cooldown:1.4,duration:.38,resource:'體力',description:'快速撤步。無方向輸入時向後退，有方向輸入時按該方向移動。'},
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
   };
   const STAGES = [
-    {name: "灰石渡河战", hp: 1150, limit: 150, volleyDamage: 18, volleyInterval: 5.2},
-    {name: "雾松争旗战", hp: 1750, limit: 170, volleyDamage: 22, volleyInterval: 5},
-    {name: "冠岭大会战", hp: 2400, limit: 190, volleyDamage: 26, volleyInterval: 4.5},
-    {name:"林间追影", rival:"逐风猎手", portrait:"hunter", skill:"定点飞矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
-      chapter:"决斗试炼 I", region:"风铃猎场", english:"The Windrunner", fort:"逐风猎手", art:"arena.webp",
-      description:"迎战逐风猎手。预判她的巡游路线，趁她停步瞄准时逼近。",
-      tactic:"猎手的红圈会锁定你当时的位置。瞄准期间她会停步，适合切入近战。"},
-    {name:"镜星之环", rival:"星镜术士", portrait:"oracle", skill:"回响星落", hp:650, limit:92, volleyInterval:5.8, volleyDamage:32,
-      chapter:"决斗试炼 II", region:"古石星阵", english:"The Astral Mirror", fort:"星镜术士", art:"arena.webp",
-      description:"挑战星镜术士。观察下一枚发光符印，提前赶到他的换位地点。",
-      tactic:"术士每 18 秒在两枚符印间换位。星落蓄力时用技能命中他，即可打断。"},
-    {name:"林道遭遇战", swarm:true, hp:9, limit:110, chapter:"遭遇战", region:"北境林道", english:"Woodland Skirmish", art:"arena.webp", fort:"林道巡兵",
-      description:"独自迎战三波巡兵。盾兵会包抄，弓兵会预瞄射击；击退全部九名小兵即可获胜。"},
-    {name:'营地初试',swarm:true,training:true,hp:3,limit:180,waveSizes:[1,1,1],enemyHp:40,enemyDamage:5,enemySpeed:1.7,windup:1,
-      chapter:'序章 I',region:'西岸训练营',english:'First Steps',art:'arena.webp',fort:'营地陪练',
-      description:'只用 WASD 移动和左键普攻，逐个击退三名陪练。击退全部陪练后，可用能力点点亮右键技能。'},
-    {name:'右键技能演练',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
-      chapter:'序章 II',region:'营地林缘',english:'Edge of the Woods',art:'arena.webp',fort:'林缘巡兵',
-      description:'本关至少使用一次右键技能，并击退巡兵。完成后可在技能研习点亮 Shift 位移。'},
-    {name:'专属位移演练',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
+    {name: "灰石渡河戰", hp: 1150, limit: 150, volleyDamage: 18, volleyInterval: 5.2},
+    {name: "霧松爭旗戰", hp: 1750, limit: 170, volleyDamage: 22, volleyInterval: 5},
+    {name: "冠嶺大會戰", hp: 2400, limit: 190, volleyDamage: 26, volleyInterval: 4.5},
+    {name:"林間追影", rival:"逐風獵手", portrait:"hunter", skill:"定點飛矢", hp:500, limit:78, volleyInterval:4.8, volleyDamage:23,
+      chapter:"決鬥試煉 I", region:"風鈴獵場", english:"The Windrunner", fort:"逐風獵手", art:"arena.webp",
+      description:"迎戰逐風獵手。預判她的巡遊路線，趁她停步瞄準時逼近。",
+      tactic:"獵手的紅圈會鎖定你當時的位置。瞄準期間她會停步，適合切入近戰。"},
+    {name:"鏡星之環", rival:"星鏡術士", portrait:"oracle", skill:"回響星落", hp:650, limit:92, volleyInterval:5.8, volleyDamage:32,
+      chapter:"決鬥試煉 II", region:"古石星陣", english:"The Astral Mirror", fort:"星鏡術士", art:"arena.webp",
+      description:"挑戰星鏡術士。觀察下一枚發光符印，提前趕到他的換位地點。",
+      tactic:"術士每 18 秒在兩枚符印間換位。星落蓄力時用技能命中他，即可打斷。"},
+    {name:"林道遭遇戰", swarm:true, hp:9, limit:110, chapter:"遭遇戰", region:"北境林道", english:"Woodland Skirmish", art:"arena.webp", fort:"林道巡兵",
+      description:"獨自迎戰三波巡兵。盾兵會包抄，弓兵會預瞄射擊；擊退全部九名小兵即可獲勝。"},
+    {name:'營地初試',swarm:true,training:true,hp:3,limit:180,waveSizes:[1,1,1],enemyHp:40,enemyDamage:5,enemySpeed:1.7,windup:1,
+      chapter:'序章 I',region:'西岸訓練營',english:'First Steps',art:'arena.webp',fort:'營地陪練',
+      description:'只用 WASD 移動和左鍵普攻，逐個擊退三名陪練。擊退全部陪練後，可用能力點點亮右鍵技能。'},
+    {name:'右鍵技能演練',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
+      chapter:'序章 II',region:'營地林緣',english:'Edge of the Woods',art:'arena.webp',fort:'林緣巡兵',
+      description:'本關至少使用一次右鍵技能，並擊退巡兵。完成後可在技能研習點亮 Shift 位移。'},
+    {name:'專屬位移演練',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
       chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
-      description:'至少使用一次 Shift 位移，击退混合巡兵。完成训练后可招募边境枪兵。'}
+      description:'至少使用一次 Shift 位移，擊退混合巡兵。完成訓練後可招募邊境槍兵。'}
   ];
-  STAGES.push({name:'无尽哨站',chapter:'无尽挑战',region:'边境哨站',fort:'无尽巡兵',art:'arena.webp',description:'每通过三波选择一次本局强化，每十波单挑一位英雄首领。',swarm:true,endless:true,hp:1,limit:Infinity});
+  STAGES.push({name:'無盡哨站',chapter:'無盡挑戰',region:'邊境哨站',fort:'無盡巡兵',art:'arena.webp',description:'每通過三波選擇一次本局強化，每十波單挑一位英雄首領。',swarm:true,endless:true,hp:1,limit:Infinity});
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
     {x: 27, y: 62, heading: -0.17},{x:20,y:70,heading:-.1},{x:25,y:77,heading:-.2}
   ];
-  TYPES.warden={...TYPES.mage,name:'苔林守望者',art:'warden.svg',role:'支援',skill:'春潮',skillDescription:'为自己与附近的步卒恢复 42 生命，并获得短时护盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
-  TYPES.storm={...TYPES.mage,name:'鸣雷使',art:'storm.svg',role:'雷术',skill:'连锁雷鸣',skillDescription:'击中前方目标，电弧再跳向附近两个敌人。',damage:22,range:15,cooldown:9,color:'#689fab'};
-  TYPES.warden.mobility={...TYPES.mage.mobility,kind:'rootstep',name:'藤甲踏步',short:'藤步',cost:32,cooldown:4,duration:.68,description:'以藤甲护身前移，获得 20 点护盾，持续 3 秒。适合顶住一次反击。'};
-  TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣电穿行',short:'雷驰',cost:36,cooldown:4.8,duration:.32,description:'沿选定方向极速突进，近身掠过敌人时造成一次 24 点电击。'};
+  TYPES.warden={...TYPES.mage,name:'苔林守望者',art:'warden.svg',role:'支援',skill:'春潮',skillDescription:'為自己與附近的步卒恢復 42 生命，並獲得短時護盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
+  TYPES.storm={...TYPES.mage,name:'鳴雷使',art:'storm.svg',role:'雷術',skill:'連鎖雷鳴',skillDescription:'擊中前方目標，電弧再跳向附近兩個敵人。',damage:22,range:15,cooldown:9,color:'#689fab'};
+  TYPES.warden.mobility={...TYPES.mage.mobility,kind:'rootstep',name:'藤甲踏步',short:'藤步',cost:32,cooldown:4,duration:.68,description:'以藤甲護身前移，獲得 20 點護盾，持續 3 秒。適合頂住一次反擊。'};
+  TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣電穿行',short:'雷馳',cost:36,cooldown:4.8,duration:.32,description:'沿選定方向極速突進，近身掠過敵人時造成一次 24 點電擊。'};
   const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
   const BOSS_SKILLS={
-    guard:{name:'裂地回旋',hint:'剑士原地蓄力，退到圆外',range:5,radius:4.6,windup:1.35},
-    ranger:{name:'三连追矢',hint:'三次箭击会分别瞄准，持续走位',range:19,radius:1.8,windup:.85},
-    mage:{name:'双重星陨',hint:'同一片落点会被击中两次',range:20,radius:3.8,windup:1.4},
-    knight:{name:'铁骑奔袭',hint:'向侧面移动，让开冲锋路线',range:14,radius:2.1,windup:1.45},
-    spearman:{name:'贯阵长枪',hint:'向侧面走，避开直线枪阵',range:8,radius:1.35,windup:.95},
-    warden:{name:'林息复苏',hint:'命中正在施法的守望者可打断回血',range:22,windup:2.2},
-    storm:{name:'十字雷阵',hint:'离开中心，斜向穿过雷圈间隙',range:20,radius:2.1,windup:1.5}
+    guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外',range:5,radius:4.6,windup:1.35},
+    ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，持續走位',range:19,radius:1.8,windup:.85},
+    mage:{name:'雙重星隕',hint:'同一片落點會被擊中兩次',range:20,radius:3.8,windup:1.4},
+    knight:{name:'鐵騎奔襲',hint:'向側面移動，讓開衝鋒路線',range:14,radius:2.1,windup:1.45},
+    spearman:{name:'貫陣長槍',hint:'向側面走，避開直線槍陣',range:8,radius:1.35,windup:.95},
+    warden:{name:'林息復甦',hint:'命中正在施法的守望者可打斷回血',range:22,windup:2.2},
+    storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5}
   };
   const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
   const SKILLS={
-    guard:[{slot:'primary',key:'右键',name:'破阵冲锋',xp:30,cooldown:9,description:TYPES.guard.skillDescription},
-      {slot:'secondary',key:'R',name:'旋风斩',xp:70,cooldown:12,description:'挥剑横扫身边敌人，适合被近战围住时使用。'},
-      {slot:'ultimate',key:'T',name:'战意护盾',xp:120,cooldown:18,description:'获得可吸收 45 点伤害的护盾，持续 7 秒。'}],
-    ranger:[{slot:'primary',key:'右键',name:'穿云连射',xp:30,cooldown:8,description:TYPES.ranger.skillDescription},
-      {slot:'secondary',key:'R',name:'散射箭雨',xp:70,cooldown:12,description:'向前方扇形射击，命中多名敌人。'},
-      {slot:'ultimate',key:'T',name:'鹰眼专注',xp:120,cooldown:20,description:'8 秒内普攻射程增加、箭矢伤害提高。'}],
-    mage:[{slot:'primary',key:'右键',name:'星陨术',xp:30,cooldown:10,description:TYPES.mage.skillDescription},
-      {slot:'secondary',key:'R',name:'霜环',xp:70,cooldown:12,description:'伤害身边敌人，并使其移动减慢 4 秒。'},
-      {slot:'ultimate',key:'T',name:'星辉护盾',xp:120,cooldown:18,description:'获得可吸收 38 点伤害的护盾，持续 7 秒。'}]
+    guard:[{slot:'primary',key:'右鍵',name:'破陣衝鋒',xp:30,cooldown:9,description:TYPES.guard.skillDescription},
+      {slot:'secondary',key:'R',name:'旋風斬',xp:70,cooldown:12,description:'揮劍橫掃身邊敵人，適合被近戰圍住時使用。'},
+      {slot:'ultimate',key:'T',name:'戰意護盾',xp:120,cooldown:18,description:'獲得可吸收 45 點傷害的護盾，持續 7 秒。'}],
+    ranger:[{slot:'primary',key:'右鍵',name:'穿雲連射',xp:30,cooldown:8,description:TYPES.ranger.skillDescription},
+      {slot:'secondary',key:'R',name:'散射箭雨',xp:70,cooldown:12,description:'向前方扇形射擊，命中多名敵人。'},
+      {slot:'ultimate',key:'T',name:'鷹眼專注',xp:120,cooldown:20,description:'8 秒內普攻射程增加、箭矢傷害提高。'}],
+    mage:[{slot:'primary',key:'右鍵',name:'星隕術',xp:30,cooldown:10,description:TYPES.mage.skillDescription},
+      {slot:'secondary',key:'R',name:'霜環',xp:70,cooldown:12,description:'傷害身邊敵人，並使其移動減慢 4 秒。'},
+      {slot:'ultimate',key:'T',name:'星輝護盾',xp:120,cooldown:18,description:'獲得可吸收 38 點傷害的護盾，持續 7 秒。'}]
   };
-  SKILLS.knight=[{slot:'primary',key:'右键',name:'骑枪冲锋',xp:30,cooldown:11,description:TYPES.knight.skillDescription},
-    {slot:'secondary',key:'R',name:'马蹄震击',xp:70,cooldown:12,description:'震击周围敌人，腾出策马的空间。'},
-    {slot:'ultimate',key:'T',name:'护骑屏障',xp:120,cooldown:20,description:'获得 60 点护盾，持续 7 秒。'}];
-  SKILLS.spearman=[{slot:'primary',key:'右键',name:'疾风突刺',xp:30,cooldown:9,description:TYPES.spearman.skillDescription},
-    {slot:'secondary',key:'R',name:'横扫枪阵',xp:70,cooldown:12,description:'横扫较大范围内的敌人。'},
-    {slot:'ultimate',key:'T',name:'列阵护佑',xp:120,cooldown:18,description:'获得 40 点护盾，持续 7 秒。'}];
+  SKILLS.knight=[{slot:'primary',key:'右鍵',name:'騎槍衝鋒',xp:30,cooldown:11,description:TYPES.knight.skillDescription},
+    {slot:'secondary',key:'R',name:'馬蹄震擊',xp:70,cooldown:12,description:'震擊周圍敵人，騰出策馬的空間。'},
+    {slot:'ultimate',key:'T',name:'護騎屏障',xp:120,cooldown:20,description:'獲得 60 點護盾，持續 7 秒。'}];
+  SKILLS.spearman=[{slot:'primary',key:'右鍵',name:'疾風突刺',xp:30,cooldown:9,description:TYPES.spearman.skillDescription},
+    {slot:'secondary',key:'R',name:'橫掃槍陣',xp:70,cooldown:12,description:'橫掃較大範圍內的敵人。'},
+    {slot:'ultimate',key:'T',name:'列陣護佑',xp:120,cooldown:18,description:'獲得 40 點護盾，持續 7 秒。'}];
   for(const k of ['warden','storm'])SKILLS[k]=SKILLS.mage.map(s=>s.slot==='primary'?{...s,name:TYPES[k].skill,cooldown:TYPES[k].cooldown,description:TYPES[k].skillDescription}:{...s});
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const distanceSquared=(a,b)=>{const dx=a.x-b.x,dy=(a.y-b.y)/ASPECT;return dx*dx+dy*dy;};
   const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / ASPECT);
   const unitAction = (unit, action, status) => Object.assign(unit, {action, status});
   // Shared by the simulation, tactical overlay and first-person renderer.
@@ -736,6 +747,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.orders={};
       this.troops=[];this.mobs=[];this.battle=null;
       this.fortification=this.world?MarchGame.fortress(this.castle):null;
+      const fort=this.fortification;
+      this.openWalls=fort?[...fort.walls,...fort.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2}))]:[];
+      this.closedWalls=fort?[...this.openWalls,fort.gate]:this.openWalls;
       this.gateOpenLeft=0;this.mobId=100;
       this.warnings=[]; this.follow=false; this.pitch=0; this.lastHurt=-10;
       this.tapAttack=false; this.tapSkill=false; this.tapAux=null; this.tapEvade=null; this.aimDistance=20; this.captain=0; this.input={}; this.yaw=0; this.units = [makeUnit(0,this.chosenType, this.stageIndex)];
@@ -763,7 +777,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           y:training?clamp(hero.y+Math.sin(a)*14,8,92):28+i*13,hp,maxHp:hp,bow,cooldown:1+i*.3,aimSpot:null,
           damage:training?this.stage.enemyDamage:undefined,speed:training?this.stage.enemySpeed:undefined,
           windupTime:training?this.stage.windup:undefined,flank:training?this.stageIndex===6?0:.5:undefined,
-          action:'march',state:training?'陪练接近':'接近中',dodgeIn:training&&this.stageIndex!==8?999:1.8+i*.7,dodgeLeft:0};
+          action:'march',state:training?'陪練接近':'接近中',dodgeIn:training&&this.stageIndex!==8?999:1.8+i*.7,dodgeLeft:0};
       });
       if(this.stageIndex===5){this.mobs.forEach((m,i)=>{
         m.bow=this.wave===2?i>0:this.wave===3?i===1:m.bow;
@@ -784,7 +798,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
             m.bossType=type;m.name=TYPES[type].name;m.elite=false;
             m.bow=['ranger','mage','warden','storm'].includes(type);
             m.hp=m.maxHp=Math.round(TYPES[type].hp*(1.6+w*.055));
-            m.specialIn=1.8;m.state='首领迎战';
+            m.specialIn=1.8;m.state='首領迎戰';
           }
         });
       }
@@ -793,7 +807,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         this.mobs.forEach((m,i)=>{
           const a=this.yaw+(i-(this.mobs.length-1)/2)*.48,d=this.stageIndex===6?11:this.stageIndex===7?13:10;
           m.x=clamp(hero.x+Math.cos(a)*d,5,94);m.y=clamp(hero.y+Math.sin(a)*d*ASPECT,5,95);
-          if(this.stageIndex!==6){m.bow=true;m.flank=1;m.state='游射陪练';}
+          if(this.stageIndex!==6){m.bow=true;m.flank=1;m.state='遊射陪練';}
         });
       }
       this.target=this.mobs[0];
@@ -802,7 +816,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     deployArmies(){
       const flags=BATTLE_LINES.map(f=>({...f,control:0,owner:0}));
       this.battle={flags,alliedMorale:100,enemyMorale:100,maneuverAt:47,reserveAt:[38,32,28][this.stageIndex],
-        reserve:8+4*this.stageIndex,reserveLane:[2,0,1][this.stageIndex],notice:'选队伍，再点战旗下令。旗数领先会削减敌方士气。',noticeUntil:8};
+        reserve:8+4*this.stageIndex,reserveLane:[2,0,1][this.stageIndex],notice:'選隊伍，再點戰旗下令。旗數領先會削減敵方士氣。',noticeUntil:8};
       for(const [company,stats] of Object.entries(COMPANIES)){
         const lane={infantry:1,archers:0,scouts:2}[company];
         this.orders[company]={lane,goal:null};
@@ -823,7 +837,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         const bow=i%4===3,hp=(bow?64:88)+this.stageIndex*7;
         this.mobs.push({id:this.mobId++,lane,bow,hp,maxHp:hp,x:72+i%3,y:flag.y+(i%7-3)*2,
           home:{x:flag.x+1+(bow?3:0)+i%3,y:flag.y+(i%5-2)*1.8},
-          action:'march',state:'争夺战旗',nextAttack:(i%6)*.17,path:[],type:bow?'ranger':'guard'});
+          action:'march',state:'爭奪戰旗',nextAttack:(i%6)*.17,path:[],type:bow?'ranger':'guard'});
       }
     }
 
@@ -839,25 +853,25 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         if(mob.bossType && this.advanceBossSkill(mob,victim,dt))continue;
         if(this.enemyDodge(mob,victim,dt))continue;
         if(mob.windup) {
-          mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';
+          mob.windup.left-=dt;mob.action='windup';mob.state=mob.bow?'拉弓瞄準':'舉劍蓄力';
           if(mob.windup.left<=0) {
             const spot=mob.aimSpot;mob.swing=this.elapsed;
             const victims=this.world?[...this.units,...this.troops].filter(u=>u.hp)
               .sort((a,b)=>distance(a,spot)-distance(b,spot)).slice(0,1):this.units;
             for(const u of victims)if(u.hp && distance(u,spot)<2.4)
-              this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射击':'盾兵挥砍',mob.bow?'arrow':'melee');
+              this.hurtUnit(u,mob.damage??(mob.bow?14:16),mob,mob.bow?'弓兵射擊':'盾兵揮砍',mob.bow?'arrow':'melee');
             mob.windup=null;mob.aimSpot=null;mob.cooldown=mob.bow?2.4:1.65;
-            mob.action='attack';mob.state='攻击后收势';
+            mob.action='attack';mob.state='攻擊後收勢';
           }
           continue;
         }
         if(mob.cooldown<.1 && gap<=range && this.lineOfSight(mob,victim)) {
           const windup=mob.windupTime??(mob.bow?.85:.65);
           mob.aimSpot={x:victim.x,y:victim.y};mob.windup={left:windup,total:windup};
-          mob.action='windup';mob.state=mob.bow?'拉弓瞄准':'举剑蓄力';continue;
+          mob.action='windup';mob.state=mob.bow?'拉弓瞄準':'舉劍蓄力';continue;
         }
         const recovery=this.elapsed-(mob.swing??-10)<.3;
-        if(recovery){mob.action='recover';mob.state='攻击后收势';continue;}
+        if(recovery){mob.action='recover';mob.state='攻擊後收勢';continue;}
         const advance=gap>range*.92?1:mob.bow && gap<7?-1:0;
         const flank=(mob.id%2?1:-1)*(mob.flank??(mob.bow?1.5:1.05));
         const goal=this.route(mob,victim),routed=distance(goal,victim)>.1;
@@ -866,7 +880,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         this.moveUnit(mob,mob.x+dt*(Math.cos(a)*forward*speed-Math.sin(a)*lateral),
           mob.y+ASPECT*dt*(Math.sin(a)*forward*speed+Math.cos(a)*lateral));
         mob.action=advance<0?'retreat':advance?'march':'strafe';
-        mob.state=advance<0?'后撤拉距':advance?'绕侧接近':'侧步游走';
+        mob.state=advance<0?'後撤拉距':advance?'繞側接近':'側步遊走';
       }
       if(!this.swarm)return;
       const nearest=this.mobs.filter(m=>m.hp).sort((a,b)=>distance(a,hero)-distance(b,hero))[0];
@@ -918,7 +932,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     endBossCast(boss){
       boss.cast=null;this.warnings=[];boss.specialIn=5.5;boss.cooldown=1.1;
-      boss.swing=this.elapsed;boss.action='recover';boss.state='收势中';
+      boss.swing=this.elapsed;boss.action='recover';boss.state='收勢中';
     }
 
     chooseRunUpgrade(key){
@@ -930,12 +944,12 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     start() {
       if (this.phase !== "ready") return false;
-      if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通关营地初试，学会右键技能。':this.stageIndex===8?'先完成右键技能演练，学会 Shift 位移。':'当前角色需先完成三场技能训练，才能出征。';return false;}
+      if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會右鍵技能。':this.stageIndex===8?'先完成右鍵技能演練，學會 Shift 位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
-      for (const unit of this.units) unitAction(unit, "march", "行军中");
-      this.emit("launch", "角色已出发");
+      for (const unit of this.units) unitAction(unit, "march", "行軍中");
+      this.emit("launch", "角色已出發");
       return true;
     }
 
@@ -975,7 +989,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if (this.mobs.length) {
         this.priority=this.mobs.find(m=>m.hp && distance(m,{x:tx,y:ty})<3)?.id ?? null;
       }
-      this.emit("aim", unit.name + "已转向", unit, {x: tx, y: ty});
+      this.emit("aim", unit.name + "已轉向", unit, {x: tx, y: ty});
       return true;
     }
 
@@ -1000,7 +1014,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.phase = "running";
       this.commandLeft = 0;
       this.commandIn = Infinity;
-      this.emit("march", "继续战斗");
+      this.emit("march", "繼續戰鬥");
       return true;
     }
 
@@ -1062,16 +1076,16 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
             }else this.spawnWave();
           }
         }
-        if (this.swarm && this.defeated>=this.swarmTotal && (!this.stage.requiredAction || this.lessonUsed[this.stage.requiredAction])) this.finish("won",this.stage.training?'训练完成':'林道已肃清');
-        else if (this.duel && this.target.hp <= 0) this.finish("won","对手认输");
+        if (this.swarm && this.defeated>=this.swarmTotal && (!this.stage.requiredAction || this.lessonUsed[this.stage.requiredAction])) this.finish("won",this.stage.training?'訓練完成':'林道已肅清');
+        else if (this.duel && this.target.hp <= 0) this.finish("won","對手認輸");
         else if (this.units[this.captain].hp<=0) this.finish("lost", "角色已撤退");
-        else if (this.elapsed + 1e-8 >= this.stage.limit) this.finish("lost", this.duel ? "决斗时限已到" : "远征时限已到");
+        else if (this.elapsed + 1e-8 >= this.stage.limit) this.finish("lost", this.duel ? "決鬥時限已到" : "遠征時限已到");
         else if (this.commandIn < 1e-8) {
           this.phase = "command";
           this.commandIn = 0;
           this.commandLeft = COMMAND_DURATION;
           this.commandCount++;
-          this.emit("command", "指挥时机已到");
+          this.emit("command", "指揮時機已到");
         }
       }
     }
@@ -1099,7 +1113,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       u.nextSkill=Math.max(0,u.nextSkill-dt);
       for(const slot of ['secondary','ultimate'])u.auxCooldowns[slot]=Math.max(0,u.auxCooldowns[slot]-dt);
       if(u.shieldUntil<=this.elapsed)u.shield=0;
-      unitAction(u,"commanding","统领中");
+      unitAction(u,"commanding","統領中");
       const skill=(k.skill || this.tapSkill) && !u.nextSkill;
       const attack=k.attack || this.tapAttack;this.tapAttack=false;this.tapSkill=false;
       const rolling=u.evade?.kind==='roll';
@@ -1111,7 +1125,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(attack && !u.nextAttack && !rolling) {
         u.swing=this.elapsed;u.nextAttack=t.interval;
         u.attackAnimation={age:0,type:u.type,hitAt:u.type==='ranger'?.26:.18,duration:u.type==='ranger'?.74:.66,struck:false};
-        this.emit('swing',u.name+'准备普通攻击',u,u);
+        this.emit('swing',u.name+'準備普通攻擊',u,u);
       }
       this.advanceHeroAttack(u,dt);
     }
@@ -1122,8 +1136,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(!a.struck && a.age>=a.hitAt) {
         a.struck=true;u.shotAt=this.elapsed;
         const t=TYPES[a.type],focused=u.focusUntil>this.elapsed,enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
-        if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻击',enemy);}
-        else if(a.type!=='guard')this.emit('shot',u.name+'普通攻击',u,this.skillAim(u));
+        if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
+        else if(a.type!=='guard')this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
       }
       if(a.age>=a.duration)u.attackAnimation=null;
     }
@@ -1159,9 +1173,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
       if(absorbed)u.shield-=absorbed;
       const damage=avoided?0:Math.min(u.hp,amount-absorbed);u.hp-=damage;
-      this.emit('volley',avoided?'闪避成功':text,source,u,damage);
+      this.emit('volley',avoided?'閃避成功':text,source,u,damage);
       if(damage){u.hurtAt=this.elapsed;if(u.id===this.captain)this.lastHurt=this.elapsed;}
-      if(!u.hp)unitAction(u,'down','已退场');return damage;
+      if(!u.hp)unitAction(u,'down','已退場');return damage;
     }
 
     enemyDodge(foe,victim,dt) {
@@ -1178,7 +1192,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(foe.dodgeLeft>0) {
         const t=Math.min(dt,foe.dodgeLeft);foe.dodgeLeft=Math.max(0,foe.dodgeLeft-t);
         this.moveUnit(foe,foe.x+foe.dodgeDX*9*t,foe.y+foe.dodgeDY*9*t*ASPECT);
-        foe.action='dodge';foe.state='侧翻闪避';return true;
+        foe.action='dodge';foe.state='側翻閃避';return true;
       }
       return false;
     }
@@ -1264,7 +1278,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.practiceXP[type]=Math.min(1000000,before+amount);this.practiceRevision++;
       const learned=SKILLS[type].filter(s=>s.slot!=='primary' && before<s.xp && this.learned(type,s.slot)).map(s=>({type,...s}));
       this.latestLearned.push(...learned);this.learnedThisBattle.push(...learned);
-      this.emit('experience','练习经验 +'+amount,this.units[this.captain]);
+      this.emit('experience','練習經驗 +'+amount,this.units[this.captain]);
     }
 
     advanceHeroSkills(u,dt) {
@@ -1296,7 +1310,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     skillHit(u,enemy,amount) {
-      this.hitTarget('skill',u,amount,u.name+'释放'+TYPES[u.type].skill,enemy);
+      this.hitTarget('skill',u,amount,u.name+'釋放'+TYPES[u.type].skill,enemy);
       if(enemy.aimSpot){enemy.aimSpot=null;enemy.windup=null;enemy.action='recover';enemy.volleyIn=this.stage.volleyInterval;enemy.cooldown=Math.max(enemy.cooldown||0,1.2);}
       if(!this.swarm && enemy===this.target){enemy.volleyIn=this.stage.volleyInterval;this.warnings=[];}
     }
@@ -1321,9 +1335,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       }
       if (foe.hp <= 0) return;
       if (inReach) {
-        unitAction(unit, "attack", "交锋中");
+        unitAction(unit, "attack", "交鋒中");
         if (!unit.nextAttack) {
-          this.hitTarget("attack", unit, entry.damage, unit.name + "命中敌军",foe);
+          this.hitTarget("attack", unit, entry.damage, unit.name + "命中敵軍",foe);
           unit.nextAttack = entry.interval;
         }
         return;
@@ -1346,7 +1360,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       }
       if(goal){
         const remaining=distance(unit,goal);
-        if(remaining<.6){unitAction(unit,"waiting","驻守中");return;}
+        if(remaining<.6){unitAction(unit,"waiting","駐守中");return;}
         goal=this.route(unit,goal);
         unit.heading=Math.atan2((goal.y-unit.y)/ASPECT,goal.x-unit.x);
       }
@@ -1356,12 +1370,12 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       // The map edge holds a lost unit in place until the player redirects it.
       const bounded = nextX < 3 || nextX > 95 || nextY < 6 || nextY > 94;
       if (bounded) {
-        unitAction(unit, "waiting", "等待转向");
+        unitAction(unit, "waiting", "等待轉向");
         return;
       }
       this.moveUnit(unit,nextX,nextY);
-      if (unit.chargeLeft > 0) unitAction(unit, "charge", "冲锋中");
-      else unitAction(unit, "march", "行军中");
+      if (unit.chargeLeft > 0) unitAction(unit, "charge", "衝鋒中");
+      else unitAction(unit, "march", "行軍中");
     }
 
     cast(unit, entry, gap,foe=this.target) {
@@ -1369,14 +1383,14 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       unit.castWait = null;
       if (unit.type === "guard" && gap > entry.range + 1.5) {
         unit.chargeLeft = 2;
-        this.emit("skill", unit.name + "发动" + entry.skill, unit, unit);
+        this.emit("skill", unit.name + "發動" + entry.skill, unit, unit);
       } else {
-        this.hitTarget("skill", unit, entry.power, unit.name + "释放" + entry.skill,foe);
+        this.hitTarget("skill", unit, entry.power, unit.name + "釋放" + entry.skill,foe);
         // Timing a skill into a warning interrupts the castle's next volley.
         if (foe.aimSpot || foe===this.castle && foe.volleyIn < 1.4) {
           foe.volleyIn = this.stage.volleyInterval;foe.windup=null;foe.aimSpot=null;
           if(foe===this.castle)this.warnings=[];
-          this.emit("interrupt","成功打断",unit,foe);
+          this.emit("interrupt","成功打斷",unit,foe);
         }
       }
     }
@@ -1415,8 +1429,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           foe.pathTime+=dt;
           const gap=distance(foe,victim),forward=gap<9?-2.8:gap>17?2:0,side=Math.sin(foe.pathTime*.6)>0?1.6:-1.6,a=foe.heading;
           this.moveUnit(foe,foe.x+dt*(Math.cos(a)*forward-Math.sin(a)*side),foe.y+dt*ASPECT*(Math.sin(a)*forward+Math.cos(a)*side));
-          foe.action=forward<0?'retreat':'strafe';foe.state=forward<0?'后撤拉距':'侧步游走';
-        }else {foe.action='windup';foe.state='拉弓瞄准';}
+          foe.action=forward<0?'retreat':'strafe';foe.state=forward<0?'後撤拉距':'側步遊走';
+        }else {foe.action='windup';foe.state='拉弓瞄準';}
       } else {
         foe.warpIn-=dt;
         if (foe.warpIn<=0) {
@@ -1427,7 +1441,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           foe.action='dodge';
         }
         else foe.action=foe.aimSpot?'windup':'ready';
-        foe.state=foe.aimSpot ? "星落蓄力" : "换位倒计时 "+Math.ceil(foe.warpIn)+" 秒";
+        foe.state=foe.aimSpot ? "星落蓄力" : "換位倒計時 "+Math.ceil(foe.warpIn)+" 秒";
       }
     }
 
@@ -1443,7 +1457,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       for(const u of this.units)if(u.hp && distance(u,foe.aimSpot)<=3.4) {
         this.hurtUnit(u,this.stage.volleyDamage,null,this.stage.skill+'命中',this.stage.portrait==='hunter'?'arrow':'area');hit=true;
       }
-      if(!hit)this.emit("volley","成功闪避",null,foe.aimSpot);
+      if(!hit)this.emit("volley","成功閃避",null,foe.aimSpot);
       foe.aimSpot=null;
       foe.volleyIn=this.stage.volleyInterval;
       foe.swing=this.elapsed;foe.action='attack';
@@ -1465,7 +1479,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(!this.battle || !this.troops.some(u=>u.hp&&u.company===this.company))return;
       const order=this.orders[this.company],hero=this.units[this.captain];
       this.orderCompany(hero,this.company,!order.escort);
-      this.battle.notice=COMPANIES[this.company].name+(order.escort?'开始跟随英雄':'将在此集结');
+      this.battle.notice=COMPANIES[this.company].name+(order.escort?'開始跟隨英雄':'將在此集結');
       this.battle.noticeUntil=this.elapsed+3;
     }
     orderCompany(goal,company=this.company,escort=false){
@@ -1496,7 +1510,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         if(u.windup.left<=0){
           const victim=u.windup.victim;
           if(victim.hp && distance(victim,u.aimSpot)<2.5 && this.lineOfSight(u,victim)){
-            this.hurtUnit(victim,stats.damage,u,u.bow?'游弓射击':'步兵交锋',u.bow?'arrow':'melee');
+            this.hurtUnit(victim,stats.damage,u,u.bow?'遊弓射擊':'步兵交鋒',u.bow?'arrow':'melee');
           }
           u.swing=this.elapsed;u.action='attack';u.windup=null;u.aimSpot=null;
         }
@@ -1506,22 +1520,22 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(!goal && distance(u,u.home)<14){
         for(const foe of foes){
           if(!foe.hp)continue;
-          const gap=distance(u,foe);
-          if(gap<nearest && (gap<=stats.range || (gap<12 && distance(foe,u.home)<12))){
+          const gap=distanceSquared(u,foe);
+          if(gap<nearest && (gap<=stats.range*stats.range || (gap<144 && distanceSquared(foe,u.home)<144))){
             nearest=gap;victim=foe;
           }
         }
         goal=victim||u.home;
       }
       goal=goal||u.home;
-      if(victim && nearest<=stats.range && this.lineOfSight(u,victim)){
+      if(victim && nearest<=stats.range*stats.range && this.lineOfSight(u,victim)){
         u.action='attack';
         if(!u.nextAttack){
           u.nextAttack=stats.interval;
           if(u.company){
             u.swing=this.elapsed;
             const rally=distance(u,this.units[this.captain])<9;
-            this.hitTarget('attack',u,stats.damage+(rally?4:0),u.name+'攻击',victim);
+            this.hitTarget('attack',u,stats.damage+(rally?4:0),u.name+'攻擊',victim);
           }else{
             const delay=u.bow?.6:.4;
             u.windup={left:delay,total:delay,victim};u.aimSpot={x:victim.x,y:victim.y};
@@ -1548,7 +1562,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(b.reserve && this.elapsed>=b.reserveAt){
         const lane=b.reserveLane;
         this.fieldEnemies(lane,b.reserve);b.reserve=0;
-        b.notice=b.flags[lane].name+'出现敌方援军';b.noticeUntil=this.elapsed+6;
+        b.notice=b.flags[lane].name+'出現敵方援軍';b.noticeUntil=this.elapsed+6;
         this.emit('reinforcements',b.notice,null,b.flags[lane]);
       }
       const troops=this.troops.filter(u=>u.hp),enemies=this.mobs.filter(m=>m.hp),allies=[hero,...troops];
@@ -1563,7 +1577,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
             m.lane=b.flags.indexOf(next);m.home={x:next.x+2+i*.6,y:next.y+i-2};
             m.path=[{x:70+i*.6,y:m.y},{x:70+i*.6,y:m.home.y}];
           });
-          b.notice='敌军正从'+b.flags[source].name+'转向'+next.name;b.noticeUntil=this.elapsed+5;
+          b.notice='敵軍正從'+b.flags[source].name+'轉向'+next.name;b.noticeUntil=this.elapsed+5;
           this.emit('maneuver',b.notice,null,next);
         }
       }
@@ -1580,7 +1594,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           flag.control=clamp(flag.control+Math.sign(lead)*Math.min(14,3+Math.abs(lead))*dt,-100,100);
           const owner=flag.control>=100?1:flag.control<=-100?-1:flag.owner*flag.control<=0?0:flag.owner;
           if(owner!==flag.owner){
-            flag.owner=owner;b.notice=flag.name+(owner===1?'升起我方战旗':owner===-1?'被敌军占领':'重新进入争夺');
+            flag.owner=owner;b.notice=flag.name+(owner===1?'升起我方戰旗':owner===-1?'被敵軍佔領':'重新進入爭奪');
             b.noticeUntil=this.elapsed+4;this.emit('standard',b.notice,null,flag);
           }
         }
@@ -1588,8 +1602,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       }
       if(advantage>0)b.enemyMorale=Math.max(0,b.enemyMorale-advantage*dt*1.35);
       if(advantage<0)b.alliedMorale=Math.max(0,b.alliedMorale+advantage*dt*1.35);
-      if(!hero.hp || !troops.some(u=>u.hp) || !b.alliedMorale)this.finish('lost',!hero.hp?'统领撤离战场':!b.alliedMorale?'远征军士气耗尽':'远征军各队已撤离');
-      else if(!b.enemyMorale || (!b.reserve&&!enemies.some(m=>m.hp)))this.finish('won','敌军退离战场');
+      if(!hero.hp || !troops.some(u=>u.hp) || !b.alliedMorale)this.finish('lost',!hero.hp?'統領撤離戰場':!b.alliedMorale?'遠征軍士氣耗盡':'遠征軍各隊已撤離');
+      else if(!b.enemyMorale || (!b.reserve&&!enemies.some(m=>m.hp)))this.finish('won','敵軍退離戰場');
     }
 
     route(unit,goal) {
@@ -1617,9 +1631,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     solidParts() {
-      if(!this.fortification)return [];
-      const f=this.fortification;
-      return [...f.walls,...f.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2})),...(this.gateOpenLeft>0 || !this.castle.hp?[]:[f.gate])];
+      return this.gateOpenLeft>0 || !this.castle.hp?this.openWalls:this.closedWalls;
     }
 
     walkable(x,y,r=.48) {
@@ -1645,7 +1657,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         const type=this.units[this.captain].type;
         const pending=SKILLS[type].slice(1).filter(s=>!this.learned(type,s.slot));
         if(this.stageIndex===6 && this.practiceXP[type]>=30 && !this.primaryUnlockedTypes.includes(type)){
-          this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右键',name:TYPES[type].skill});
+          this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右鍵',name:TYPES[type].skill});
         }
         if(this.stageIndex===7 && !this.mobilityUnlockedTypes.includes(type)){this.mobilityUnlockedTypes.push(type);this.learnedThisBattle.push({key:'Shift',name:TYPES[type].mobility.name});}
         if(this.stageIndex===8 && !this.trainedTypes.includes(type))this.trainedTypes.push(type);
@@ -1826,7 +1838,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           ctx.textAlign='center';ctx.fillStyle='#ffedc5';ctx.font='bold 11px sans-serif';ctx.fillText('⚑ '+f.name,x,y-11);
           ctx.fillStyle=f.control<0?'#d88167':'#90ccac';ctx.fillRect(x-25,y-7,Math.abs(f.control)*.5,3);ctx.restore();
         }
-        for(const y of [23,82])marker(game.world.riverX(y),y,'浅滩','#29483a');
+        for(const y of [23,82])marker(game.world.riverX(y),y,'淺灘','#29483a');
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
       }
       for (const unit of game.units) {
@@ -2009,16 +2021,16 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       let label;
       if (event.kind === 'volley') {
         const action = game.duel ? game.stage.skill : event.text;
-        label = action + (event.amount ? ' −' + event.amount : ' · 闪避');
+        label = action + (event.amount ? ' −' + event.amount : ' · 閃避');
       } else if (event.kind === 'interrupt') {
-        label = MarchGame.types[unit.type].skill + ' · 打断';
+        label = MarchGame.types[unit.type].skill + ' · 打斷';
       } else {
-        const strikes = {guard:'剑士挥砍', ranger:'游侠射箭', mage:'法师星芒'};
+        const strikes = {guard:'劍士揮砍', ranger:'遊俠射箭', mage:'法師星芒'};
         label = unit?.company ? event.text : event.kind === 'skill' ? MarchGame.types[unit.type].skill : strikes[unit?.type]||event.text;
         if (event.amount) label += ' −' + event.amount;
       }
       ctx.save();
-      ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+      ctx.font = '600 13px "Microsoft JhengHei", sans-serif';
       const w = Math.ceil(ctx.measureText(label).width) + 12;
       const x = Math.max(3, Math.min(width-w-3, event.x*width/100-w/2));
       const anchorY = event.y*height/100 - (game.duel ? 75 : 55);
@@ -2082,7 +2094,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       const y = event.y * height / 100 - handY;
       const tx = event.tx * width / 100;
       const ty = event.ty * height / 100 - (event.kind==='volley' && !event.amount ? 2 : handY*.7);
-      const guard = ['guard','knight','spearman'].includes(unit?.type) || event.text==='盾兵挥砍';
+      const guard = ['guard','knight','spearman'].includes(unit?.type) || event.text==='盾兵揮砍';
       const magic = unit?.type==='mage' || (!unit && game.stage.portrait==='oracle');
       const skill = event.kind==='skill';
       const shots = unit?.type==='ranger' && skill ? 3 : 1;
@@ -2668,8 +2680,8 @@ class FirstPerson {
     try{this.thirdPerson=window.localStorage.getItem('marchward-view')==='third';}catch{}
     const viewButton=document.getElementById('switch-view');
     const labelView=()=>{
-      viewButton.textContent=this.thirdPerson?'切换到第一人称':'切换到第三人称';
-      this.canvas.ariaLabel=this.thirdPerson?'统领第三人称战场':'统领第一人称战场';
+      viewButton.textContent=this.thirdPerson?'切換到第一人稱':'切換到第三人稱';
+      this.canvas.ariaLabel=this.thirdPerson?'統領第三人稱戰場':'統領第一人稱戰場';
     };
     const switchView=()=>{
       this.thirdPerson=!this.thirdPerson;
@@ -2787,7 +2799,7 @@ class FirstPerson {
   }
   lockFailed(){
     this.lockPending=false;this.lockWanted=false;this.suspended=true;clearTimeout(this.lockTimer);this.clear();
-    this.lockMessage='未能锁定鼠标，请再次点击；若仍无法进入，请用 Chrome 或 Edge 打开游戏。';
+    this.lockMessage='未能鎖定滑鼠，請再次點選；若仍無法進入，請用 Chrome 或 Edge 打開遊戲。';
     this.syncInputState();
   }
   syncInputState(){
@@ -2797,10 +2809,12 @@ class FirstPerson {
     }else if(!playing || !this.requiresLock)this.suspended=false;
     const overlay=document.getElementById('mouse-lock-overlay');
     overlay.hidden=!(playing && this.requiresLock && this.suspended);
-    document.getElementById('mouse-lock-message').textContent=this.lockMessage ||
-      (this.lockPending?'正在锁定鼠标，战斗将在锁定后继续。':'鼠标已释放，战斗已暂停。点击继续后，鼠标会锁在游戏内。');
+    const message=document.getElementById('mouse-lock-message'),label=this.lockMessage ||
+      (this.lockPending?'正在鎖定滑鼠，戰鬥將在鎖定後繼續。':'滑鼠已釋放，戰鬥已暫停。點選繼續後，滑鼠會鎖定在遊戲內。');
+    if(message.textContent!==label)message.textContent=label;
     const button=document.getElementById('capture-mouse');
-    button.disabled=this.lockPending;button.textContent=this.lockPending?'正在进入…':'点击继续战斗';
+    button.disabled=this.lockPending;const caption=this.lockPending?'正在進入…':'點選繼續戰鬥';
+    if(button.textContent!==caption)button.textContent=caption;
   }
   draw(){
     const g=this.g,c=this.canvas,active=this.active(),hero=g.units[g.captain];
@@ -2810,9 +2824,11 @@ class FirstPerson {
     document.getElementById('pilot-pad').hidden=!active;
     const combatHud=document.getElementById('combat-hud');
     combatHud.hidden=!active;
-    document.getElementById('pilot-help').textContent=active?
-      (!this.requiresLock?'拖动战场转向 · 方向键移动 · 点按技能图标':(document.pointerLockElement===c?'鼠标已锁定 · 左键普攻 · Esc 暂停':'点击继续战斗以锁定鼠标')+(g.world?' · M 指挥 · F '+(g.orders[g.company].escort?'驻守':'跟随')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移动'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能随训练解锁')+(g.units.length>1?' · F '+(g.follow?'恢复军令':'集合'):'')):
-      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'军团出征 · 按 M 查看战线':'单人出战'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盘观察中 · 点击暂停改令':'时间已暂停 · 选部队，再点要争夺的战旗'):'战斗已暂停 · 可返回主界面';
+    const help=document.getElementById('pilot-help');
+    const hint=active?
+      (!this.requiresLock?'拖動戰場轉向 · 方向鍵移動 · 點按技能圖示':(document.pointerLockElement===c?'滑鼠已鎖定 · 左鍵普攻 · Esc 暫停':'點選繼續戰鬥以鎖定滑鼠')+(g.world?' · M 指揮 · F '+(g.orders[g.company].escort?'駐守':'跟隨')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移動'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能隨訓練解鎖')+(g.units.length>1?' · F '+(g.follow?'恢復軍令':'集合'):'')):
+      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'軍團出征 · 按 M 查看戰線':'單人出戰'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盤觀察中 · 點選暫停改令':'時間已暫停 · 選部隊，再點要爭奪的戰旗'):'戰鬥已暫停 · 可返回主畫面';
+    if(help.textContent!==hint)help.textContent=hint;
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
     if(!w || !h)return true;
@@ -2824,18 +2840,18 @@ class FirstPerson {
     const yaw=g.yaw+(this.lookBack?Math.PI:0),f=w*.49,aimH=h*.46-g.pitch*h*.55;
     const aimSlope=(h/2-aimH)/f;
     g.aimDistance=Math.min(21,1.7/Math.max(.025,aimSlope));
-    const type=MarchGame.types[hero.type],basicNames={guard:'挥剑',ranger:'射箭',mage:'星芒法弹',knight:'骑枪刺击',spearman:'长枪刺击',warden:'藤刺',storm:'电芒'};
+    const type=MarchGame.types[hero.type],basicNames={guard:'揮劍',ranger:'射箭',mage:'星芒法彈',knight:'騎槍刺擊',spearman:'長槍刺擊',warden:'藤刺',storm:'電芒'};
     const ability=type.mobility;
     const lessons=MarchGame.skillbook[hero.type],xp=g.practiceXP[hero.type],nextLesson=lessons.find(s=>!g.learned(hero.type,s.slot));
-    document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成营地初试后学会右键技能':nextLesson?'经验 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'经验 '+xp+' · 三招已学会';
-    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 经验 · 可用能力点 '+g.points(hero.type);
+    document.getElementById('practice-label').textContent=!g.learned(hero.type)?'完成營地初試後學會右鍵技能':nextLesson?'經驗 '+xp+' / '+nextLesson.xp+' · 下一招 '+nextLesson.name:'經驗 '+xp+' · 三招已學會';
+    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 經驗 · 可用能力點 '+g.points(hero.type);
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
-    if(g.stageIndex===6)document.getElementById('practice-label').textContent='营地初试 · 鼠标左键普攻';
-    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右键演练 · 鼠标右键施放技能';
+    if(g.stageIndex===6)document.getElementById('practice-label').textContent='營地初試 · 滑鼠左鍵普攻';
+    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='右鍵演練 · 滑鼠右鍵施放技能';
     if(!this.tiles)this.tiles=Array.from(document.querySelectorAll('#combat-hud [data-slot]'));
     const names={basic:basicNames[hero.type],primary:type.skill,mobility:ability.name,secondary:lessons[1].name,ultimate:lessons[2].name};
     const cds={basic:hero.nextAttack,primary:hero.nextSkill,mobility:hero.evadeCooldown,...hero.auxCooldowns};
-    const keys={basic:'鼠标左键 · LMB',primary:'鼠标右键 · RMB',mobility:'Shift',secondary:'R',ultimate:'T'};
+    const keys={basic:'滑鼠左鍵 · LMB',primary:'滑鼠右鍵 · RMB',mobility:'Shift',secondary:'R',ultimate:'T'};
     for(const tile of this.tiles){
       const slot=tile.dataset.slot;
       tile.hidden=slot!=='basic'&&!g.canUse(hero.type,slot);
@@ -2956,7 +2972,7 @@ class FirstPerson {
     this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
     if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
-      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻击预警 · 立即离开红圈',w/2,h*.23+23);
+      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻擊預警 · 立即離開紅圈',w/2,h*.23+23);
     }
     const hurt=Math.max(0,1-(g.elapsed-g.lastHurt)/.5);
     const blink=Math.max(0,1-(g.elapsed-(hero.blinkAt??-10))/.35);
@@ -2972,9 +2988,9 @@ class FirstPerson {
     if(confirm>0){ctx.save();ctx.translate(aimX,aimY);ctx.globalAlpha=Math.min(1,confirm*2);ctx.strokeStyle='#ffe4a6';ctx.lineWidth=2.5;
       ctx.beginPath();for(const x of [-1,1])for(const y of [-1,1]){ctx.moveTo(x*5,y*5);ctx.lineTo(x*10,y*10);}ctx.stroke();ctx.restore();}
     if(hurt>0){ctx.save();ctx.globalAlpha=Math.min(.9,hurt*2);ctx.textAlign='center';ctx.font='bold 14px sans-serif';ctx.strokeStyle='#493028';ctx.lineWidth=3;
-      ctx.strokeText('受击',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受击',w/2,h*.37);ctx.restore();}
+      ctx.strokeText('受擊',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受擊',w/2,h*.37);ctx.restore();}
     ctx.fillStyle='#fff0cd';ctx.font='12px sans-serif';ctx.textAlign='center';
-    if(this.lookBack)ctx.fillText('观察后方',w/2,h*.24);
+    if(this.lookBack)ctx.fillText('觀察後方',w/2,h*.24);
     ctx.restore();return true;
   }
   followDistance(hero,dx,dy,desired){
@@ -3010,24 +3026,32 @@ class FirstPerson {
     if(key!==this.groundKey) {
       this.groundKey=key;
       const canvas=this.groundCanvas ||= document.createElement('canvas');
-      const width=Math.ceil(w*.5),height=Math.ceil((h-Math.max(0,H))*.5);
-      canvas.width=width;canvas.height=height;
-      const surface=canvas.getContext('2d'),pixels=surface.createImageData(width,height),data=pixels.data;
+      const scale=Math.min(.5,480/w),width=Math.ceil(w*scale),height=Math.max(1,Math.ceil((h-Math.max(0,H))*scale));
+      if(canvas.width!==width||canvas.height!==height||!this.groundPixels){
+        canvas.width=width;canvas.height=height;
+        this.groundPixels=canvas.getContext('2d').createImageData(width,height);
+      }
+      if(!this.grassTexture){
+        const tex=this.grassTexture=new Int8Array(256*256);
+        for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+          const grain=Math.sin(x*127.1+y*311.7)*43758.5453;
+          tex[y*256+x]=Math.round((grain-Math.floor(grain)-.5)*13+8*Math.sin(x*Math.PI/32+Math.cos(y*Math.PI/48))*Math.cos(y*Math.PI/32));
+        }
+      }
+      const pixels=this.groundPixels,data=pixels.data,surface=canvas.getContext('2d');
       const c=Math.cos(this.yaw),s=Math.sin(this.yaw),base=this.g.stageIndex===1?[126,142,120]:this.g.stageIndex===2?[169,153,96]:[148,161,108];
+      const arena=this.g.stageIndex>=3;
       for(let y=0;y<height;y++) {
-        const z=eye*this.f/Math.max(1,Math.max(0,H)+y*2-H);
-        const fog=Math.min(.9,z/150);
-        for(let x=0;x<width;x++) {
-          const side=(x*2-w/2)*z/this.f,wx=camera.x+z*c-side*s,wy=camera.y+(z*s+side*c)*1.95;
-          const noise=Math.sin(Math.floor(wx*11)*127.1+Math.floor(wy*7)*311.7)*43758.5453;
-          const fine=(noise-Math.floor(noise)-.5)*Math.max(.1,1-z/70);
-          const broad=Math.sin(wx*.7+Math.cos(wy*.4))*Math.cos(wy*.6);
-          const shade=fine*13+broad*8;
-          const arena=this.g.stageIndex>=3;
-          const wear=arena?Math.max(0,Math.min(1,1.25-Math.abs(wy-54+(wx-38)*.22+broad*2)*.11-Math.abs(wx-50)*.019)):0;
-          const index=(y*width+x)*4;
-          for(let k=0;k<3;k++)data[index+k]=(base[k]+shade+wear*[27,8,-8][k])*(1-fog)+[170,180,153][k]*fog;
-          data[index+3]=255;
+        const z=eye*this.f/Math.max(1,Math.max(0,H)+y/scale-H);
+        const fog=Math.min(.9,z/150),light=1-fog,contrast=Math.max(.12,1-z/100)*light;
+        const span=z/this.f,dx=-span*s/scale,dy=span*c*1.95/scale;
+        let wx=camera.x+z*c+w*.5*span*s,wy=camera.y+(z*s-w*.5*span*c)*1.95;
+        const r=base[0]*light+170*fog,g=base[1]*light+180*fog,b=base[2]*light+153*fog;
+        for(let x=0;x<width;x++,wx+=dx,wy+=dy){
+          const shade=this.grassTexture[((Math.floor(wy*8)&255)<<8)+(Math.floor(wx*8)&255)]*contrast;
+          const wear=arena?Math.max(0,Math.min(1,1.25-Math.abs(wy-54+(wx-38)*.22)*.11-Math.abs(wx-50)*.019))*light:0;
+          const i=(y*width+x)*4;
+          data[i]=r+shade+27*wear;data[i+1]=g+shade+8*wear;data[i+2]=b+shade-8*wear;data[i+3]=255;
         }
       }
       surface.putImageData(pixels,0,0);
@@ -3296,7 +3320,7 @@ class FirstPerson {
     if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(o.bossType?'首领 · '+o.name:o.footman?'友军 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精锐 · ':'')+(o.state||'敌军'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    ctx.fillText(o.bossType?'首領 · '+o.name:o.footman?'友軍 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精銳 · ':'')+(o.state||'敵軍'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -3329,7 +3353,7 @@ class FirstPerson {
             for(let i=0;i<8;i++){const a=i*2.4+e.id*1.31,r=radius*(.12+t*(.8+i%3*.23)),dy=t*t*radius*.42;
               ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.68,Math.sin(a)*r*.68+dy);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r+dy);ctx.stroke();}}
           ctx.font='bold '+Math.max(14,Math.min(23,radius*.55))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#43392e';ctx.fillStyle=accent;
-          const label=(e.defeated?'击破  ':'')+'−'+e.amount,y=-radius*(this.reduceMotion?.52:.52+t*.76);
+          const label=(e.defeated?'擊破  ':'')+'−'+e.amount,y=-radius*(this.reduceMotion?.52:.52+t*.76);
           ctx.strokeText(label,0,y);ctx.fillText(label,0,y);ctx.restore();
         }
       }
@@ -3495,9 +3519,34 @@ class FirstPerson {
       if(u===hero){ctx.strokeStyle='#eed496';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(p[0]+Math.cos(this.yaw)*12,p[1]+Math.sin(this.yaw)*12);ctx.stroke();}
     }
     for(const foe of this.g.enemies())if(foe.hp){ctx.fillStyle='#e89c77';const p=map(foe);ctx.fillRect(p[0]-2,p[1]-2,4,4);}
-    ctx.fillStyle='#e9ddba';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('战场方位 · 观察敌情',4,118);ctx.restore();
+    ctx.fillStyle='#e9ddba';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('戰場方位 · 觀察敵情',4,118);ctx.restore();
   }
 }
+
+</script>
+<script>
+// Each instruction is shared by the pre-battle briefing and the live field guide.
+const MarchLessons=(()=>{
+  const won=g=>g.phase==='won';
+  const hitRival=g=>g.target.hp<g.target.maxHp;
+  const dispatched=g=>Object.values(g.orders).some(o=>o.goal);
+  const holdsFlag=g=>g.battle.flags.some(f=>f.owner===1);
+  const command=['派出第一隊','在沙盤選一支部隊，再點北灘、中橋或南原。若已進入英雄視角，按 M 或點「指揮」開啟沙盤。',dispatched];
+  const capture=['讓戰旗換色','點「觀察行軍」讓時間流動。旗圈裡至少要有三名友軍，而且人數要多於敵軍，才能奪旗。',holdsFlag];
+  const lessons=[
+    [command,capture,['守住旗數優勢','再派一隊爭奪另一面旗。按 M 返回英雄身邊，F 可讓選中的部隊跟隨你。敵軍士氣歸零即可獲勝。',won]],
+    [command,['搶先佔旗','霧松軍會增援北灘。先拿下一面旗，留意右上角的援軍倒數。',holdsFlag],['增援抵達後重新下令','按 M 查看三線兵力，把空閒隊伍派到正在爭奪的旗圈。保持旗數領先，直到敵方士氣耗盡。',won]],
+    [command,capture,['應對中橋預備隊','敵方預備隊會從中橋加入。可以改派部隊，或讓一隊跟著英雄轉往另一面旗。守住優勢直到敵軍撤退。',won]],
+    [['追上逐風獵手','用 WASD 移動、滑鼠轉向。留意她停步拉弓的時機，瞄準後按左鍵或 J 命中一次。',hitRival],['走出落點','她開始瞄準時向側面移動，離開紅圈。等箭落下再接近，把她的生命降至一半。',g=>g.target.hp<=g.target.maxHp/2],['贏下決鬥','保持在自己武器的射程內，在時限結束前擊敗獵手，即可招募她。',won]],
+    [['找到星鏡術士','轉向術士，接近至武器射程內，瞄準後用左鍵或 J 攻擊。',hitRival],['看下一枚符印','術士每隔 18 秒換位。留意發光的符印，避開星落紅圈，再追上他。',g=>g.target.hp<=g.target.maxHp/2],['完成試煉','持續攻擊直到術士認輸。已學會的攻擊技能命中施法中的術士，可以打斷星落。',won]],
+    [['擊退第一名巡兵','面向最近的巡兵，移動到射程內，用左鍵或 J 普攻。',g=>g.defeated>0],['迎接下一波','清空場上的敵人才會出現下一波。遇到弓手瞄準，先橫移再反擊。',g=>g.wave>=2],['清空林道','共有三波、九名巡兵。在時限內全數擊退即可通關。',won]],
+    [['走向陪練','按 W、A、S、D 移動，滑鼠轉向。觸控可按方向鍵並拖曳畫面。按 V 或點視角按鈕可切換第三人稱。',g=>Math.hypot(g.units[0].x-38,g.units[0].y-55)>1||g.defeated>0],['命中第一名陪練','讓準星對著陪練。劍士要先靠近，再按左鍵、J 或點普攻圖示，直到擊退一人。',g=>g.defeated>0],['完成三次對練','每波出現一名陪練。擊退三人後，到主畫面的「技能研習」查看剛解鎖的招式。',won]],
+    [['試用角色技能','面向陪練，按右鍵、E 或點技能圖示。本課提供試用，實際施放一次即可完成這一步。',g=>g.lessonUsed.primary],['趁冷卻時普攻','技能圖示會顯示冷卻時間。等候時用左鍵或 J 普攻，擊退一名陪練。',g=>g.defeated>0],['清空三波陪練','保持移動，待技能恢復後再用。擊退全部四人即可完成本課。',won]],
+    [['試用專屬位移','朝想移動的方向按 Shift，或點位移圖示。每位英雄的動作不同，本課需要成功使用一次。',g=>g.lessonUsed.mobility],['避開瞄準','看到弓手瞄準時離開原位，注意位移的消耗與冷卻，再回身普攻。',g=>g.defeated>0],['完成最後一課','擊退兩波共五名陪練，完成這名英雄的訓練。',won]],
+    [['守過第一波','擊退場上所有敵人即可進入下一波。無盡挑戰沒有時限，先熟悉普攻與走位。',g=>g.wave>=2],['選第一次強化','每通過三波會暫停戰鬥。從生命、傷害或恢復中選一項，強化只在本次挑戰生效。',g=>Object.values(g.runRanks).some(n=>n>0)],['挑戰英雄首領','每十波會出現一位英雄首領。留意敵情欄的技能提示，擊敗首領後繼續挑戰更高波次。',g=>g.wave>10]]
+  ];
+  return lessons;
+})();
 
 </script>
 <script>
@@ -3506,18 +3555,18 @@ class FirstPerson {
 
   const $ = id => document.getElementById(id);
   const stages = [
-    {chapter:"第一章", region:"北境边地", english:"Greystone Pass", fort:"石津边军", description:"石津军守在河东。你有十六名盾卫、十二名游弓和八名疾行枪兵。分派三队争夺战旗，迫使石津军让出渡口。", art:"terrain.webp"},
-    {chapter:"第二章", region:"雾松高地", english:"Mistpine Hold", fort:"雾松军团", description:"雾松军在北滩集结，后续援军也将从那里到场。守住军旗，赢得苔林守望者的支持。", art:"terrain-2.webp"},
-    {chapter:"第三章", region:"秋冠王领", english:"Crown Citadel", fort:"冠岭联军", description:"冠岭联军分守三线，中桥还有一支预备队。取得会战胜利，邀游骑骑士加入远征军。", art:"terrain-3.webp"}
+    {chapter:"第一章", region:"北境邊地", english:"Greystone Pass", fort:"石津邊軍", description:"石津軍守在河東。你有十六名盾衛、十二名遊弓和八名疾行槍兵。分派三隊爭奪戰旗，迫使石津軍讓出渡口。", art:"terrain.webp"},
+    {chapter:"第二章", region:"霧松高地", english:"Mistpine Hold", fort:"霧松軍團", description:"霧松軍在北灘集結，後續援軍也將從那裡到場。守住軍旗，贏得苔林守望者的支持。", art:"terrain-2.webp"},
+    {chapter:"第三章", region:"秋冠王領", english:"Crown Citadel", fort:"冠嶺聯軍", description:"冠嶺聯軍分守三線，中橋還有一支預備隊。取得會戰勝利，邀遊騎騎士加入遠征軍。", art:"terrain-3.webp"}
   ].concat(MarchGame.stages.filter(s=>s.rival || s.swarm));
   const classes = {
-    guard:{icon:"swords",line:"近战先锋 · 直线推进"},
-    ranger:{icon:"bow",line:"远程射手 · 迂回行进"},
-    mage:{icon:"spark",line:"奥术施法 · 驻足吟唱"},
-    warden:{icon:'spark',line:'林地法杖 · 治疗步卒'},storm:{icon:'spark',line:'雷纹法杖 · 连锁电弧'},knight:{icon:'flag',line:'骑马骑枪 · 速度与冲击'},spearman:{icon:'swords',line:'长枪突刺 · 距离控制'}
+    guard:{icon:"swords",line:"近戰先鋒 · 直線推進"},
+    ranger:{icon:"bow",line:"遠程射手 · 迂迴行進"},
+    mage:{icon:"spark",line:"奧術施法 · 駐足吟唱"},
+    warden:{icon:'spark',line:'林地法杖 · 治療步卒'},storm:{icon:'spark',line:'雷紋法杖 · 連鎖電弧'},knight:{icon:'flag',line:'騎馬騎槍 · 速度與衝擊'},spearman:{icon:'swords',line:'長槍突刺 · 距離控制'}
   };
   const numerals = ["I","II","III",'IV','V'];
-  const phases = {ready:"整备中",running:"行军中",command:"指挥中",won:"已攻克",lost:"已撤军"};
+  const phases = {ready:"整備中",running:"行軍中",command:"指揮中",won:"已攻克",lost:"已撤軍"};
   const formatTime = seconds => String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(Math.floor(seconds % 60)).padStart(2,"0");
   const elIcon = (name) => '<i aria-hidden="true">' + icon(name) + '</i>';
   let speed = 1;
@@ -3541,7 +3590,7 @@ class FirstPerson {
   function saveProgress(){
     try{localStorage.setItem('marchward-progress',JSON.stringify({version:7,ranks:game.ranks,waveBest:game.waveBest,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
   }
-  function unlockText(type){return game.unlockedTypes.includes(type)?'已解锁':'通关'+MarchGame.stages[MarchGame.unlocks[type]].name+'解锁';}
+  function unlockText(type){return game.unlockedTypes.includes(type)?'已解鎖':'通關'+MarchGame.stages[MarchGame.unlocks[type]].name+'解鎖';}
   let lastPhase = game.phase;
   let lastResult = "";
   let lastCombatSound = 0;
@@ -3627,14 +3676,14 @@ class FirstPerson {
   }
   function aim(x,y) {
     const unit = game.units[game.selected];
-    if (!unit.hp) { notify("角色已撤退，请重新挑战。"); return; }
+    if (!unit.hp) { notify("角色已撤退，請重新挑戰。"); return; }
     if (game.aim(unit.id,x,y)) {
-      notify(game.world?MarchGame.companies[game.company].name+'已收到行军路线':"朝向已调整",1250);
+      notify(game.world?MarchGame.companies[game.company].name+'已收到行軍路線':"朝向已調整",1250);
       chime([392,494],.023);
       updateHUD();
-    } else if(game.world && game.phase==='command'){notify('请选择可通行的地面。');}
+    } else if(game.world && game.phase==='command'){notify('請選擇可通行的地面。');}
     else if (game.phase === "running") {
-      notify("请打开军令沙盘再下达指令");
+      notify("請打開軍令沙盤再下達指令");
     }
   }
   const field = new Battlefield($("map-scene"), {onSelect:select,onAim:aim});
@@ -3642,7 +3691,7 @@ class FirstPerson {
   function buildRoster() {
     $("roster").innerHTML = game.units.map(unit => {
       const type = MarchGame.types[unit.type];
-      return '<article class="fighter" data-unit="'+unit.id+'"><button class="unit-select" data-select="'+unit.id+'" aria-label="选中'+type.name+'"><img src="'+MarchGame.artwork(unit.type)+'" alt=""><span class="fighter-info"><strong>'+type.name+'</strong><span class="fighter-stats"><span class="life"></span><span>攻击 '+type.damage+'</span></span><span class="life-track"><i></i></span></span></button><button class="fighter-config" data-config="'+unit.id+'" aria-label="配置'+type.name+'" title="配置兵种与技能">'+icon("settings")+'</button></article>';
+      return '<article class="fighter" data-unit="'+unit.id+'"><button class="unit-select" data-select="'+unit.id+'" aria-label="選中'+type.name+'"><img src="'+MarchGame.artwork(unit.type)+'" alt=""><span class="fighter-info"><strong>'+type.name+'</strong><span class="fighter-stats"><span class="life"></span><span>攻擊 '+type.damage+'</span></span><span class="life-track"><i></i></span></span></button><button class="fighter-config" data-config="'+unit.id+'" aria-label="配置'+type.name+'" title="配置兵種與技能">'+icon("settings")+'</button></article>';
     }).join("");
 
   }
@@ -3652,59 +3701,59 @@ class FirstPerson {
     const stage = stages[game.stageIndex];
     text("chapter",stage.chapter); text("region",stage.region); text("stage-title",game.stage.name);
     text("target-name",stage.fort);
-    text("objective-kind",game.stage.training?'新兵练习':game.swarm ? "敌方小兵" : game.duel ? "决斗对手" : "战场目标");
-    text("hp-label",game.swarm ? "剩余敌军" : game.duel ? "对手生命" : "敌军士气");
-    text("enemy-detail",game.swarm ? (game.stage.training&&game.waveRest!=null?'下一波 '+Math.ceil(game.waveRest)+' 秒':'第 '+game.wave+' / '+game.waveCount+' 波 · 场上 '+game.mobs.filter(m=>m.hp).length+' 名')+(game.stage.training?' · 击退 +10 经验':'') : game.duel ? game.target.state : "");
-    if(game.stage.requiredAction && game.defeated>=game.swarmTotal && !game.lessonUsed[game.stage.requiredAction])text('enemy-detail','击退完成 · 再使用一次 '+(game.stage.requiredAction==='primary'?'右键技能':'Shift 位移')+' 完成练习');
+    text("objective-kind",game.stage.training?'新兵練習':game.swarm ? "敵方小兵" : game.duel ? "決鬥對手" : "戰場目標");
+    text("hp-label",game.swarm ? "剩餘敵軍" : game.duel ? "對手生命" : "敵軍士氣");
+    text("enemy-detail",game.swarm ? (game.stage.training&&game.waveRest!=null?'下一波 '+Math.ceil(game.waveRest)+' 秒':'第 '+game.wave+' / '+game.waveCount+' 波 · 場上 '+game.mobs.filter(m=>m.hp).length+' 名')+(game.stage.training?' · 擊退 +10 經驗':'') : game.duel ? game.target.state : "");
+    if(game.stage.requiredAction && game.defeated>=game.swarmTotal && !game.lessonUsed[game.stage.requiredAction])text('enemy-detail','擊退完成 · 再使用一次 '+(game.stage.requiredAction==='primary'?'右鍵技能':'Shift 位移')+' 完成練習');
     keyed("objective-icon",stage.fort,elIcon(game.swarm?"squad":game.duel ? classes[game.stage.portrait==="hunter"?"ranger":"mage"].icon : "castle"));
-    text('roster-heading','出战角色');
-    const status = game.paused || pilot.suspended && phase==='running' ? "已暂停" : game.duel && phase==="won" ? "已胜出" : phases[phase];
+    text('roster-heading','出戰角色');
+    const status = game.paused || pilot.suspended && phase==='running' ? "已暫停" : game.duel && phase==="won" ? "已勝出" : phases[phase];
     keyed("phase-badge",status,"<b></b>"+status);
     $("phase-badge").className = "phase-badge " + (phase === "command" ? "command" : phase === "running" || phase === "won" ? "active":"");
     text("health-numbers",game.swarm ? (game.swarmTotal-game.defeated)+" / "+game.swarmTotal : game.target.hp.toLocaleString("en-US")+" / "+game.target.maxHp.toLocaleString("en-US"));
     $("hp-fill").style.width = ((game.swarm ? (game.swarmTotal-game.defeated)/game.swarmTotal : game.target.hp/game.target.maxHp)*100)+"%";
     if(game.stage.endless){const alive=game.mobs.filter(m=>m.hp).length;
-      text('objective-kind','无尽哨站 · 第 '+game.wave+' 波');text('health-numbers',alive+' / '+game.mobs.length);
-      text('enemy-detail',game.waveRest!=null?'波次完成 · 休整恢复生命':'本波'+(game.wave%3===0?'精锐突击':game.wave%3===2?'弓手压阵':'步兵推进')+' · 累计击退 '+game.defeated);
+      text('objective-kind','無盡哨站 · 第 '+game.wave+' 波');text('health-numbers',alive+' / '+game.mobs.length);
+      text('enemy-detail',game.waveRest!=null?'波次完成 · 休整恢復生命':'本波'+(game.wave%3===0?'精銳突擊':game.wave%3===2?'弓手壓陣':'步兵推進')+' · 累計擊退 '+game.defeated);
       $('hp-fill').style.width=100*alive/game.mobs.length+'%';}
     if(game.stage.endless){
       const boss=game.mobs[0];
       if(boss.bossType){
         const ability=MarchGame.bossSkills[boss.bossType];
-        text('target-name','英雄首领 · '+boss.name);text('hp-label','首领生命');
+        text('target-name','英雄首領 · '+boss.name);text('hp-label','首領生命');
         text('health-numbers',boss.hp+' / '+boss.maxHp);$('hp-fill').style.width=100*boss.hp/boss.maxHp+'%';
-        text('enemy-detail',!boss.hp?'首领已击退 · 休整中':(boss.cast?'正在施放':'绝技')+'「'+ability.name+'」 · '+ability.hint);
-      }else if(game.wave%10===9 && game.waveRest!=null)text('enemy-detail','下一波将迎战英雄首领');
+        text('enemy-detail',!boss.hp?'首領已擊退 · 休整中':(boss.cast?'正在施放':'絕技')+'「'+ability.name+'」 · '+ability.hint);
+      }else if(game.wave%10===9 && game.waveRest!=null)text('enemy-detail','下一波將迎戰英雄首領');
     }
     const time = formatTime(game.elapsed);
-    const limit = game.stage.endless?'无时限':formatTime(game.stage.limit);
+    const limit = game.stage.endless?'無時限':formatTime(game.stage.limit);
     keyed("time-value",time+limit,"<b>"+time+"</b> / "+limit);
     const inCommand = phase === "command";
-    text('window-label',game.world?'步卒军令':'单人战斗');
+    text('window-label',game.world?'步卒軍令':'單人戰鬥');
     const tactical=game.world&&(inCommand||game.watchArmy&&phase==='running');
     $('army-orders').hidden=!tactical;
     $('troop-map').hidden=!game.world||phase!=='running'||game.watchArmy;
-    text('troop-map','指挥 M · 暂停');
-    $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路线 · '+['北滩','中桥','南滩'][game.line]);
+    text('troop-map','指揮 M · 暫停');
+    $('lane-order').hidden=!game.world||!inCommand;text('lane-order','渡河路線 · '+['北灘','中橋','南灘'][game.line]);
     $('front-lines').hidden=!game.battle;
     if(game.battle){
       const battle=game.battle,flags=battle.flags;
       flags.forEach((f,i)=>{
         const el=$('front-lines').children[i];
         el.dataset.side=f.owner===1?'ally':f.owner===-1?'enemy':'open';
-        el.textContent=f.name+' '+(f.owner===1?'我':f.owner===-1?'敌':'争');
+        el.textContent=f.name+' '+(f.owner===1?'我':f.owner===-1?'敵':'爭');
         el.style.setProperty('--control',Math.abs(f.control)+'%');
         el.style.setProperty('--tint',f.control<0?'#d7856f':'#a0d4ad');
       });
       const living=game.troops.filter(u=>u.hp);
-      text('objective-kind','会战 · 战旗优势消耗敌方士气');
-      text('target-name',stage.fort);text('hp-label','我军 / 敌军士气');
+      text('objective-kind','會戰 · 戰旗優勢消耗敵方士氣');
+      text('target-name',stage.fort);text('hp-label','我軍 / 敵軍士氣');
       text('health-numbers',Math.ceil(battle.alliedMorale)+' / '+Math.ceil(battle.enemyMorale));
       $('hp-fill').style.width=battle.enemyMorale+'%';
-      const reserve=battle.reserve?' · '+Math.ceil(battle.reserveAt-game.elapsed)+' 秒后敌援抵达'+flags[battle.reserveLane].name:'';
-      text('enemy-detail','我军 '+living.length+' · 敌军 '+game.mobs.filter(m=>m.hp).length+reserve);
-      text('army-state',inCommand?'军令沙盘 · 时间暂停':'观察行军 · 时间流动');
-      text('army-tip',battle.noticeUntil>game.elapsed?battle.notice:inCommand?'选一支队伍，再点战旗或地面下令。':'点「暂停改令」重新部署，或按 M 回到英雄。');
+      const reserve=battle.reserve?' · '+Math.ceil(battle.reserveAt-game.elapsed)+' 秒後敵援抵達'+flags[battle.reserveLane].name:'';
+      text('enemy-detail','我軍 '+living.length+' · 敵軍 '+game.mobs.filter(m=>m.hp).length+reserve);
+      text('army-state',inCommand?'軍令沙盤 · 時間暫停':'觀察行軍 · 時間流動');
+      text('army-tip',battle.noticeUntil>game.elapsed?battle.notice:inCommand?'選一支隊伍，再點戰旗或地面下令。':'點「暫停改令」重新部署，或按 M 回到英雄。');
       for(const b of $('army-orders').querySelectorAll('[data-company]')){
         const key=b.dataset.company,count=living.filter(u=>u.company===key).length;
         b.disabled=!inCommand||!count;b.setAttribute('aria-pressed',String(key===game.company));
@@ -3712,41 +3761,41 @@ class FirstPerson {
       }
       for(const b of $('army-orders').querySelectorAll('[data-flag]')){
         const flag=flags[Number(b.dataset.flag)];
-        b.textContent=flag.name+' · '+(flag.owner===1?'我':flag.owner===-1?'敌':'争');
+        b.textContent=flag.name+' · '+(flag.owner===1?'我':flag.owner===-1?'敵':'爭');
         b.disabled=!inCommand||!living.some(u=>u.company===game.company);
       }
-      text('rally-order',game.orders[game.company].escort?'停止跟随':'跟随英雄');
+      text('rally-order',game.orders[game.company].escort?'停止跟隨':'跟隨英雄');
       $('rally-order').disabled=!inCommand||!living.some(u=>u.company===game.company);
-      text('watch-army',inCommand?'观察行军':'暂停改令');
+      text('watch-army',inCommand?'觀察行軍':'暫停改令');
     }
-    text('window-value',['won','lost'].includes(phase)?'已结束':'Esc 随时暂停');
+    text('window-value',['won','lost'].includes(phase)?'已結束':'Esc 隨時暫停');
     const selected=game.units[game.selected];
-    const timing=selected.skillDelay ? "延后 "+selected.skillDelay+" 秒" : "就绪即放";
+    const timing=selected.skillDelay ? "延後 "+selected.skillDelay+" 秒" : "就緒即放";
     text("quick-timing",numerals[selected.id]+" · "+timing);
-    $("quick-orders").setAttribute("aria-label","查看"+selected.name+"施法时机，当前"+timing);
+    $("quick-orders").setAttribute("aria-label","查看"+selected.name+"施法時機，目前"+timing);
     const mainMode = phase==='ready'&&!game.canEnterStage(game.stageIndex)?'training':game.paused ? "paused" : pilot.suspended && phase==='running' ? 'mouse' : phase;
-    const buttons = {training:['book','前往角色训练'],ready:["swords","开始行军"],running:["pause","暂停行军"],mouse:["play","继续战斗"],paused:["play","继续行军"],command:["flag","完成指挥"],won:["trophy","查看战果"],lost:["book","查看战报"]};
+    const buttons = {training:['book','前往角色訓練'],ready:["swords","開始行軍"],running:["pause","暫停行軍"],mouse:["play","繼續戰鬥"],paused:["play","繼續行軍"],command:["flag","完成指揮"],won:["trophy","查看戰果"],lost:["book","查看戰報"]};
     const [actionIcon,label] = buttons[mainMode];
-    keyed("main-action",mainMode+game.stageIndex+!!tactical,elIcon(actionIcon)+"<span>"+(tactical?'返回英雄 · M':game.stage.training&&mainMode==='ready'?'开始训练':game.swarm && mainMode==="ready" ? "开始迎战" : game.duel && mainMode==="ready" ? "开始决斗" : label)+"</span>");
+    keyed("main-action",mainMode+game.stageIndex+!!tactical,elIcon(actionIcon)+"<span>"+(tactical?'返回英雄 · M':game.stage.training&&mainMode==='ready'?'開始訓練':game.swarm && mainMode==="ready" ? "開始迎戰" : game.duel && mainMode==="ready" ? "開始決鬥" : label)+"</span>");
     keyed("speed",speed,elIcon("speed")+"<span>"+speed+"× 速度</span>");
-    text('roster-count',game.world?'英雄 1 · 士兵 '+game.troops.filter(u=>u.hp).length+'/8':'单人出战');
+    text('roster-count',game.world?'英雄 1 · 士兵 '+game.troops.filter(u=>u.hp).length+'/8':'單人出戰');
     for (const card of $("roster").querySelectorAll("[data-unit]")) {
       const unit = game.units[Number(card.dataset.unit)];
       const selected = game.selected === unit.id;
       card.classList.toggle("selected",selected);
       card.querySelector(".unit-select").setAttribute("aria-pressed",String(selected));
       card.querySelector(".life").textContent="生命 "+unit.hp+"/"+unit.maxHp;
-      if(game.stage.endless)card.querySelector('.fighter-stats span:last-child').textContent='攻击 '+Math.round(MarchGame.types[unit.type].damage*(1+.12*game.runRanks.power));
+      if(game.stage.endless)card.querySelector('.fighter-stats span:last-child').textContent='攻擊 '+Math.round(MarchGame.types[unit.type].damage*(1+.12*game.runRanks.power));
       card.querySelector(".life-track i").style.width=(unit.hp/unit.maxHp*100)+"%";
       card.querySelector(".fighter-info strong").textContent=(unit.id===game.captain?"★ ":"")+unit.name;
       card.title=unit.status+" · "+MarchGame.types[unit.type].skill;
     }
     $("appoint").hidden=game.phase!=="ready" || game.units.length===1;
-    syncSound();
+    updateLesson();syncSound();
   }
   function syncSound() {
-    const label = soundEnabled ? "关闭音效" : "开启音效";
-    text('home-sound',soundEnabled?'音效 · 开':'音效 · 关');$('home-sound').setAttribute('aria-pressed',String(soundEnabled));
+    const label = soundEnabled ? "關閉音效" : "開啓音效";
+    text('home-sound',soundEnabled?'音效 · 開':'音效 · 關');$('home-sound').setAttribute('aria-pressed',String(soundEnabled));
     keyed("sound",label,elIcon(soundEnabled?"sound":"muted"));
     $("sound").setAttribute("aria-label",label); $("sound").title=label;
     $("sound").setAttribute("aria-pressed",String(soundEnabled));
@@ -3767,12 +3816,12 @@ class FirstPerson {
   function runUpgrade(){
     const u=game.units[game.captain],r=game.runRanks;
     const choices=[
-      ['vitality','强健体魄','生命上限 '+u.maxHp+' → '+(u.maxHp+35)+'，同时恢复 35 点生命。'],
-      ['power','战技精通','技能伤害加成 '+25*r.power+'% → '+25*(r.power+1)+'%，普攻加成 '+12*r.power+'% → '+12*(r.power+1)+'%。'],
-      ['recovery','乘胜回春','每击退一名敌人，恢复生命 '+5*r.recovery+' → '+5*(r.recovery+1)+' 点。']
+      ['vitality','強健體魄','生命上限 '+u.maxHp+' → '+(u.maxHp+35)+'，同時恢復 35 點生命。'],
+      ['power','戰技精通','技能傷害加成 '+25*r.power+'% → '+25*(r.power+1)+'%，普攻加成 '+12*r.power+'% → '+12*(r.power+1)+'%。'],
+      ['recovery','乘勝回春','每擊退一名敵人，恢復生命 '+5*r.recovery+' → '+5*(r.recovery+1)+' 點。']
     ];
-    showDialog(title('ENDLESS WATCH','第 '+game.wave+' 波已通过')+'<p class="dialog-desc">选择一项本局强化。相同强化可以叠加，选好后继续迎战。</p><div class="talent-grid">'+
-      choices.map(([key,name,detail])=>'<button type="button" class="talent-card run-choice" data-run-upgrade="'+key+'"><strong>'+name+'</strong><p>'+detail+'</p><small>选择强化 →</small></button>').join('')+'</div>','run-upgrade');
+    showDialog(title('ENDLESS WATCH','第 '+game.wave+' 波已通過')+'<p class="dialog-desc">選擇一項本局強化。相同強化可以疊加，選好後繼續迎戰。</p><div class="talent-grid">'+
+      choices.map(([key,name,detail])=>'<button type="button" class="talent-card run-choice" data-run-upgrade="'+key+'"><strong>'+name+'</strong><p>'+detail+'</p><small>選擇強化 →</small></button>').join('')+'</div>','run-upgrade');
   }
   function title(eyebrow,name) { return '<div class="dialog-label" lang="en">'+eyebrow+'</div><h2 id="dialog-title">'+name+'</h2>'; }
   function dialogButton(action, label, primary=false, image="") {
@@ -3780,66 +3829,90 @@ class FirstPerson {
   }
   function guide() {
     const rows=[
-      ['squad','会战军令','按 M 暂停，选择盾卫、游弓或疾行枪队，点战旗即可按对应渡口前进。也可以点地面指定阵地，或用 F 让选中队伍持续跟随英雄，再按一次即可驻守。英雄在附近时，友军每次攻击增加四点伤害。'],
-      ['spark','战役学习技能','初始只有 WASD 移动与左键普攻。通关营地初试开放右键研习；通关右键演练开放 Shift 研习；位移演练需实际使用 Shift，完成后可研习位移并解锁枪兵。每名角色独立训练。'],
-      ['swords','战斗操作','图标右下角的 LMB 表示鼠标左键普攻，RMB 表示鼠标右键技能（学会后），J / E 也可触发。完成右键演练并达到 70 经验后可点亮 R，完成位移演练并达到 120 经验后可点亮 T。重玩训练时只开放该课允许的操作。鼠标控制视角，Esc 释放鼠标并暂停。'],
-      ['compass','角色专属位移','Shift 学会后：剑士滑铲、游侠翻滚、法师传送、骑士策马疾行、枪兵撤步。WASD 指定位移方向，注意消耗与冷却，所有位移都受墙体和河流阻挡。'],
-      ['flag','战旗与士气','旗圈内至少要有三人。人数占优的一方推动夺旗进度。控制的战旗越多，对方士气下降越快。敌军援兵会从预告的战线加入；敌军士气耗尽或全军撤退即可获胜。'],
-      ['camp','返回主界面','结算时点击返回主界面，或按 Esc 后点击顶部主界面按钮。中途返回会结束本场战斗，已获得的经验与解锁会保存。']
+      ['squad','會戰軍令','按 M 暫停，選擇盾衛、遊弓或疾行槍隊，點戰旗即可按對應渡口前進。也可以點地面指定陣地，或用 F 讓選中隊伍持續跟隨英雄，再按一次即可駐守。英雄在附近時，友軍每次攻擊增加四點傷害。'],
+      ['spark','戰役學習技能','初始只有 WASD 移動與左鍵普攻。通關營地初試開放右鍵研習；通關右鍵演練開放 Shift 研習；位移演練需實際使用 Shift，完成後可研習位移並解鎖槍兵。每名角色獨立訓練。'],
+      ['swords','戰鬥操作','圖示右下角的 LMB 表示滑鼠左鍵普攻，RMB 表示滑鼠右鍵技能（學會後），J / E 也可觸發。完成右鍵演練並達到 70 經驗後可點亮 R，完成位移演練並達到 120 經驗後可點亮 T。重玩訓練時只開放該課允許的操作。滑鼠控制視角，Esc 釋放滑鼠並暫停。'],
+      ['compass','角色專屬位移','Shift 學會後：劍士滑鏟、遊俠翻滾、法師傳送、騎士策馬疾行、槍兵撤步。WASD 指定位移方向，注意消耗與冷卻，所有位移都受牆體和河流阻擋。'],
+      ['flag','戰旗與士氣','旗圈內至少要有三人。人數佔優的一方推動奪旗進度。控制的戰旗越多，對方士氣下降越快。敵軍援兵會從預告的戰線加入；敵軍士氣耗盡或全軍撤退即可獲勝。'],
+      ['camp','返回主畫面','結算時點選返回主畫面，或按 Esc 後點選頂部主畫面按鈕。中途返回會結束本場戰鬥，已獲得的經驗與解鎖會儲存。']
     ];
     showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
   }
   const inlineSkill=(type,slot)=>'<i class="skill-inline">'+skillIcon(type,slot)+'</i>';
   function codex(type=game.units[game.selected].type) {
     const t=MarchGame.types[type];
-    const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解锁')+'</button>').join("");
-    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已点亮':game.learned(type,s.slot)?'可在技能研习点亮':s.slot==='primary'?'通关营地初试解锁':(s.slot==='secondary'?'完成右键演练':'完成位移演练')+'并累计 '+s.xp+' 经验解锁')+' · 冷却 '+s.cooldown+' 秒</p>').join('');
-    showDialog(title("FIELD BESTIARY","兵种图鉴")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 练习经验 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已点亮。':game.mobilityLearned(type)?'可在技能研习点亮。':'通关该角色的右键技能演练解锁。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷却 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+    const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解鎖')+'</button>').join("");
+    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+s.key+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已點亮':game.learned(type,s.slot)?'可在技能研習點亮':s.slot==='primary'?'通關營地初試解鎖':(s.slot==='secondary'?'完成右鍵演練':'完成位移演練')+'並累計 '+s.xp+' 經驗解鎖')+' · 冷卻 '+s.cooldown+' 秒</p>').join('');
+    showDialog(title("FIELD BESTIARY","兵種圖鑒")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 練習經驗 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已點亮。':game.mobilityLearned(type)?'可在技能研習點亮。':'通關該角色的右鍵技能演練解鎖。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷卻 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
   }
   function talents(){
     const t=game.chosenType,hero=MarchGame.types[t],points=game.points(t);
     const list=[...MarchGame.skillbook[t],{slot:'mobility',key:'Shift',...hero.mobility}];
     const cards=list.map(({slot,key,name,description,cooldown})=>{
       const r=game.ranks[t][slot],ready=game.eligible(t,slot);
-      const need={primary:'完成营地初试',mobility:'完成右键演练',secondary:'完成右键演练并积累 70 经验',ultimate:'完成位移演练并积累 120 经验'}[slot];
-      return '<article class="talent-card"><header>'+inlineSkill(t,slot)+'<strong>'+name+'</strong><kbd>'+key+'</kbd></header><p>'+description+'</p><small>'+(!ready?need:r?'已点亮 '+r+' / 3 阶':'可点亮')+' · 冷却 '+(cooldown*game.cdFactor(t,slot)).toFixed(1)+' 秒</small><button class="paper-button" data-invest="'+slot+'" '+(!ready||!points||r===3?'disabled':'')+'>'+(r===3?'已满阶':!ready?'尚未开放':!points?'需要 1 能力点':r?'强化 · 1 点':'点亮 · 1 点')+'</button></article>';
+      const need={primary:'完成營地初試',mobility:'完成右鍵演練',secondary:'完成右鍵演練並積累 70 經驗',ultimate:'完成位移演練並積累 120 經驗'}[slot];
+      return '<article class="talent-card"><header>'+inlineSkill(t,slot)+'<strong>'+name+'</strong><kbd>'+key+'</kbd></header><p>'+description+'</p><small>'+(!ready?need:r?'已點亮 '+r+' / 3 階':'可點亮')+' · 冷卻 '+(cooldown*game.cdFactor(t,slot)).toFixed(1)+' 秒</small><button class="paper-button" data-invest="'+slot+'" '+(!ready||!points||r===3?'disabled':'')+'>'+(r===3?'已滿階':!ready?'尚未開放':!points?'需要 1 能力點':r?'強化 · 1 點':'點亮 · 1 點')+'</button></article>';
     }).join('');
-    showDialog(title('SKILL BOOK',hero.name+' · 技能研习')+'<p class="dialog-desc">等级 '+game.level(t)+'　可用能力点 '+points+'。每 30 经验升一级，获得 1 点。无尽首次通过每组三波再得 1 点。训练课提供试用招式，实战技能在这里点亮。二阶、三阶分别缩短基础冷却 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
+    showDialog(title('SKILL BOOK',hero.name+' · 技能研習')+'<p class="dialog-desc">等級 '+game.level(t)+'　可用能力點 '+points+'。每 30 經驗升一級，獲得 1 點。無盡首次通過每組三波再得 1 點。訓練課提供試用招式，實戰技能在這裡點亮。二階、三階分別縮短基礎冷卻 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
   }
-  function stagePicker(duelsOnly=false) {
-    const options=stages.map((s,i)=>{
-      const thumbnail=s.portrait ? s.portrait+".webp" : s.art;
-      const reward=i===3?' · 招募森林游侠':i===4?' · 招募星辉法师':i===5?' · 解锁鸣雷使':i===1?' · 解锁守望者':i===2?' · 解锁骑士':i===8?' · 解锁枪兵':'';
-      const allowed=game.canEnterStage(i),reason=i===7?'先学右键技能':i===8?'先完成右键演练':'先完成角色训练';
-      return '<button class="stage-choice '+(i===game.stageIndex?"chosen":"")+'" data-stage="'+i+'" '+(allowed?'':'disabled title="'+reason+'"')+'><img class="stage-thumb '+(s.portrait?"duel-thumb":"")+'" src="'+marchwardFiles[thumbnail]+'" alt=""><span><strong>'+MarchGame.stages[i].name+'</strong><small>'+s.chapter+' · '+s.region+reward+'</small></span><span class="choice-status">'+(!allowed?reason:typeof best[i]==="number"?"最佳 "+formatTime(best[i]):(i===game.stageIndex?"当前战役":"待攻克"))+'</span></button>';
-    });
-    const group=(name,items)=>'<h3 class="atlas-group">'+name+'</h3><div class="choice-list">'+items.join("")+'</div>';
-    showDialog(title("CAMPAIGN ATLAS",duelsOnly?"角色决斗":"选择战役")+(duelsOnly?'':group('序章 · 从新兵开始',options.slice(6,9))+group("进阶篇 · 军团会战",options.slice(0,3)))+group("试炼篇 · 首领挑战",options.slice(3,5))+(duelsOnly?"":group("遭遇篇 · 独闯林道",options.slice(5,6))),"stages");
+  const modeGroups=[
+    ['新手訓練',[6,7,8]],['北境軍團會戰',[0,1,2]],['英雄試煉與遭遇戰',[3,4,5]],['無盡挑戰',[9]]
+  ];
+  let lessonStep=0;
+  function accessHint(i){
+    if(game.canEnterStage(i))return '可進入';
+    if(i===7)return '先用此英雄完成營地初試';
+    if(i===8)return '先用此英雄完成右鍵技能演練';
+    return '先通過「'+MarchGame.stages[i-1].name+'」，或完成此英雄的三堂訓練';
+  }
+  function stagePicker(duelsOnly=false){
+    const groups=duelsOnly?[['英雄決鬥',[3,4]]]:modeGroups;
+    const sections=groups.map(([name,ids])=>'<h3 class="atlas-group">'+name+'</h3><div class="atlas-list">'+ids.map(i=>
+      '<button class="stage-choice" data-brief="'+i+'"><strong>'+MarchGame.stages[i].name+'</strong><span>'+(!game.canEnterStage(i)?'未解鎖 · 看教學':game.completedStages.includes(i)?'已通關':'可進入')+' ›</span></button>').join('')+'</div>').join('');
+    showDialog(title('CAMPAIGN ATLAS',duelsOnly?'英雄決鬥':'關卡總覽')+sections,'stages');
+  }
+  function briefing(i){
+    const here=!homeVisible&&i===game.stageIndex,allowed=game.canEnterStage(i);
+    const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+hint+'</p></li>').join('');
+    const action=here?dialogButton('close','返回戰場',true):allowed?
+      '<button class="primary-button" data-deploy="'+i+'">開始'+(i>=6&&i<=8?'練習':'挑戰')+'</button>':'<p>'+accessHint(i)+'</p>';
+    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+'<ol class="brief-steps">'+steps+'</ol>'+
+      '<div class="dialog-actions">'+dialogButton('atlas','關卡總覽')+action+'</div>','brief');
+  }
+  function updateLesson(){
+    const entries=MarchLessons[game.stageIndex];
+    while(lessonStep<entries.length&&entries[lessonStep][2](game))lessonStep++;
+    const hidden=homeVisible||lessonStep===entries.length||['won','lost'].includes(game.phase);
+    $('lesson-hud').hidden=hidden;
+    if(hidden)return;
+    const [heading,hint]=entries[lessonStep];
+    text('lesson-count','本關教學　'+(lessonStep+1)+' / '+entries.length);
+    text('lesson-heading',heading);text('lesson-hint',hint);
   }
   function resetStage(i) {
     pilot.release();
     if(dialog.open)dialog.close();
     clearTimeout(noticeTimer); $("map-notice").classList.remove("show");
-    game.reset(i);
+    game.reset(i);lessonStep=0;
     lastPhase=game.phase; lastResult=""; lastCombatSound=game.eventId;
     buildRoster(); updateHUD(); field.draw(game);
   }
   function confirmReset(i) {
     if (game.phase==="ready" || game.phase==="won" || game.phase==="lost") { resetStage(i); return; }
-    showDialog(title("REDEPLOYMENT",i===game.stageIndex?"重新部署部队？":"切换战役？")+'<p class="dialog-desc">本次战斗将结束，角色会回到营地。已取得的经验与通关记录会保留。</p><div class="dialog-actions">'+dialogButton("close","留在战场")+dialogButton("restart-"+i,"确认部署",true,"camp")+'</div>',"confirm");
+    showDialog(title("REDEPLOYMENT",i===game.stageIndex?"重新部署部隊？":"切換戰役？")+'<p class="dialog-desc">本次戰鬥將結束，角色會回到營地。已取得的經驗與通關紀錄會保留。</p><div class="dialog-actions">'+dialogButton("close","留在戰場")+dialogButton("restart-"+i,"確認部署",true,"camp")+'</div>',"confirm");
   }
   function result() {
     const won=game.phase==="won";
-    if(game.stage.endless){showDialog(title('ENDLESS WATCH','无尽挑战结束')+'<p class="dialog-desc">抵达第 '+game.wave+' 波，累计击退 '+game.defeated+' 名敌人。经验与波次奖励已保留，当前可分配 '+game.points(game.chosenType)+' 点。</p><div class="dialog-actions">'+dialogButton('home','返回主界面',true,'camp')+'</div>','result');return;}
+    if(game.stage.endless){showDialog(title('ENDLESS WATCH','無盡挑戰結束')+'<p class="dialog-desc">抵達第 '+game.wave+' 波，累計擊退 '+game.defeated+' 名敵人。經驗與波次獎勵已保留，目前可分配 '+game.points(game.chosenType)+' 點。</p><div class="dialog-actions">'+dialogButton('home','返回主畫面',true,'camp')+'</div>','result');return;}
     const next=MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
-    let note=won ? stages[game.stageIndex].fort+"的旗帜已经降下，你赢得了这场战役。" : "留意敌人的蓄力与地面预警，利用走位和攻击收势寻找反击机会。经验已保留。";
-    if(game.world)note=won?['石津签下通商约，第一批车马从灰石河东岸启程。雾松关仍挡在山口。','雾松军收起战旗。守望者交出山道图，带远征军穿过雾松林。','冠岭联军退出平原。三国商道相连，游骑骑士邀你前往林地，争取边境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'远征军撤回营地。');
+    let note=won ? stages[game.stageIndex].fort+"的旗幟已經降下，你贏得了這場戰役。" : "留意敵人的蓄力與地面預警，利用走位和攻擊收勢尋找反擊機會。經驗已保留。";
+    if(game.world)note=won?['石津簽下通商約，第一批車馬從灰石河東岸啓程。霧松關仍擋在山口。','霧松軍收起戰旗。守望者交出山道圖，帶遠征軍穿過霧松林。','冠嶺聯軍退出平原。三國商道相連，遊騎騎士邀你前往林地，爭取邊境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'遠征軍撤回營地。');
     if(game.duel) note=won ? game.stage.rival+"收起武器，向你的角色致意。" : game.stage.tactic;
-    if(game.swarm) note=won?(game.stage.training?'本次训练完成，继续下一场练习。':'巡兵已经全部退场。'):"已击退 "+game.defeated+" 名巡兵。经验已保留，可以重新练习。";
-    if(game.learnedThisBattle.length)note+=' 开放研习：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
-    if(won && game.newUnlocks.length)note+=' 新角色已解锁：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（Shift · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色库，可在主界面单独选择出战。';
-    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"训练完成":game.swarm?"林道大捷":game.duel?"决斗胜利":"会战胜利"):(alive?(game.swarm?"迎战超时":game.duel?"决斗超时":"远征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>战役用时</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已击退':game.duel?'对手生命':'我军余部')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.world?game.troops.filter(u=>u.hp).length+' / '+game.troops.length:game.target.hp)+'</b></div><div><span>出战角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主界面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一场战役":"再次出征",false,"flag")+'</div>',"result");
+    if(game.swarm) note=won?(game.stage.training?'本次訓練完成，繼續下一場練習。':'巡兵已經全部退場。'):"已擊退 "+game.defeated+" 名巡兵。經驗已保留，可以重新練習。";
+    if(game.learnedThisBattle.length)note+=' 開放研習：'+game.learnedThisBattle.map(s=>s.key+' · '+s.name).join('、')+'。';
+    if(won && game.newUnlocks.length)note+=' 新角色已解鎖：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（Shift · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色庫，可在主畫面單獨選擇出戰。';
+    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"訓練完成":game.swarm?"林道大捷":game.duel?"決鬥勝利":"會戰勝利"):(alive?(game.swarm?"迎戰超時":game.duel?"決鬥超時":"遠征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>戰役用時</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已擊退':game.duel?'對手生命':'我軍餘部')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.world?game.troops.filter(u=>u.hp).length+' / '+game.troops.length:game.target.hp)+'</b></div><div><span>出戰角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主畫面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一場戰役":"再次出征",false,"flag")+'</div>',"result");
   }
   function onMainAction() {
     if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
@@ -3852,50 +3925,50 @@ class FirstPerson {
     if(pilot.active() && !dialog.open)pilot.engage();else pilot.release();
     updateHUD();
   }
-  const chapters=['新兵训练营','北境大会战','林地与星阵'];
+  const chapters=['新兵訓練營','北境大會戰','林地與星陣'];
   const routeGoals=[
-    '石津军守在河东。你有十六名盾卫、十二名游弓和八名疾行枪兵。分派三队争夺战旗，迫使石津军让出渡口。',
-    '雾松军在北滩集结，后续援军也将从那里到场。守住军旗，赢得苔林守望者的支持。',
-    '冠岭联军分守三线，中桥还有一支预备队。取得会战胜利，邀游骑骑士加入远征军。',
-    '逐风猎手守着林地商道。赢下她的决斗，森林游侠将加入远征军。',
-    '星镜城邦要求以试炼换取结盟。获胜后，星辉法师将随军出征。',
-    '在林道独自迎战三波巡兵，击退全部九名敌人，招募鸣雷使。',
-    '用移动和左键普攻击退三名陪练。通关后可点亮右键技能。',
-    '至少使用一次右键技能，并击退巡兵。通关后可点亮 Shift 位移。',
-    '用一次 Shift 专属位移，再击退所有巡兵。通关后招募边境枪兵。'
+    '石津軍守在河東。你有十六名盾衛、十二名遊弓和八名疾行槍兵。分派三隊爭奪戰旗，迫使石津軍讓出渡口。',
+    '霧松軍在北灘集結，後續援軍也將從那裡到場。守住軍旗，贏得苔林守望者的支持。',
+    '冠嶺聯軍分守三線，中橋還有一支預備隊。取得會戰勝利，邀遊騎騎士加入遠征軍。',
+    '逐風獵手守著林地商道。贏下她的決鬥，森林遊俠將加入遠征軍。',
+    '星鏡城邦要求以試煉換取結盟。獲勝後，星輝法師將隨軍出征。',
+    '在林道獨自迎戰三波巡兵，擊退全部九名敵人，招募鳴雷使。',
+    '用移動和左鍵普攻擊退三名陪練。通關後可點亮右鍵技能。',
+    '至少使用一次右鍵技能，並擊退巡兵。通關後可點亮 Shift 位移。',
+    '用一次 Shift 專屬位移，再擊退所有巡兵。通關後招募邊境槍兵。'
   ];
   let routePage;
   function renderHome(resetRoute=true){
     const type=game.chosenType,t=MarchGame.types[type];
-    text('home-talents','技能研习 · '+game.points(type)+' 点可分配');
+    text('home-talents','技能研習 · '+game.points(type)+' 點可分配');
     const expedition=nextExpedition();
-    text('expedition-enter',expedition<3?'率军出征 →':'前往会盟 →');
+    text('expedition-enter',expedition<3?'率軍出征 →':'前往會盟 →');
     text('expedition-name',MarchGame.stages[expedition].name);
     text('expedition-brief',routeGoals[expedition]);
-    text('endless-record','最高通过 '+game.waveBest[type]+' 波 · 每三波选强化 · 每十波战首领');
+    text('endless-record','最高通過 '+game.waveBest[type]+' 波 · 每三波選強化 · 每十波戰首領');
     $('home-portrait').src=MarchGame.artwork(type);$('home-portrait').alt=t.name;
-    text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','Lv.'+game.level(type)+' · '+game.practiceXP[type]+' 经验');
-    text('home-collection','已解锁 '+game.unlockedTypes.length+' / '+Object.keys(classes).length);
-    $('home-heroes').innerHTML=Object.keys(classes).map(k=>'<button data-hero="'+k+'" aria-pressed="'+(type===k)+'" '+(game.unlockedTypes.includes(k)?'':'disabled')+' title="'+unlockText(k)+'"><img src="'+MarchGame.artwork(k)+'" alt=""><strong>'+MarchGame.types[k].name+'</strong><small>'+(game.unlockedTypes.includes(k)?(type===k?'已选择':'可出战'):unlockText(k))+'</small></button>').join('');
-    $('home-skills').innerHTML='<div><b>'+inlineSkill(type,'basic')+'左键 · 普通攻击</b><span>已掌握</span></div><div><b>'+inlineSkill(type,'primary')+'右键 · '+t.skill+'</b><span>'+(game.ranks[type].primary?'已点亮':game.learned(type)?'可在技能研习点亮':'先完成营地初试')+'</span></div><div><b>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</b><span>'+(game.ranks[type].mobility?'已点亮':game.mobilityLearned(type)?'可在技能研习点亮':'先完成右键演练')+'</span></div>';
+    text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','Lv.'+game.level(type)+' · '+game.practiceXP[type]+' 經驗');
+    text('home-collection','已解鎖 '+game.unlockedTypes.length+' / '+Object.keys(classes).length);
+    $('home-heroes').innerHTML=Object.keys(classes).map(k=>'<button data-hero="'+k+'" aria-pressed="'+(type===k)+'" '+(game.unlockedTypes.includes(k)?'':'disabled')+' title="'+unlockText(k)+'"><img src="'+MarchGame.artwork(k)+'" alt=""><strong>'+MarchGame.types[k].name+'</strong><small>'+(game.unlockedTypes.includes(k)?(type===k?'已選擇':'可出戰'):unlockText(k))+'</small></button>').join('');
+    $('home-skills').innerHTML='<div><b>'+inlineSkill(type,'basic')+'左鍵 · 普通攻擊</b><span>已掌握</span></div><div><b>'+inlineSkill(type,'primary')+'右鍵 · '+t.skill+'</b><span>'+(game.ranks[type].primary?'已點亮':game.learned(type)?'可在技能研習點亮':'先完成營地初試')+'</span></div><div><b>'+inlineSkill(type,'mobility')+'Shift · '+t.mobility.name+'</b><span>'+(game.ranks[type].mobility?'已點亮':game.mobilityLearned(type)?'可在技能研習點亮':'先完成右鍵演練')+'</span></div>';
     const order=MarchGame.campaign,done=i=>i===6?game.learned(type):i===7?game.mobilityLearned(type):i===8?game.trainingComplete(type):game.completedStages.includes(i);
     const next=order.find(i=>!done(i)),num=i=>String(order.indexOf(i)+1).padStart(2,'0');
     if(resetRoute)routePage=Math.floor(order.indexOf(homeStage)/3);
     const current=order.indexOf(homeStage),count=order.filter(done).length;
     text('route-progress',count+' / '+order.length+' 站已完成');
-    text('route-caption',(next==null?'全程完成 · 自由重玩':homeStage===next?'◆ 下一站':done(homeStage)?'✓ 重温战役':'自选挑战')+'　／　第 '+num(homeStage)+' 站');
+    text('route-caption',(next==null?'全程完成 · 自由重玩':homeStage===next?'◆ 下一站':done(homeStage)?'✓ 重溫戰役':'自選挑戰')+'　／　第 '+num(homeStage)+' 站');
     text('home-stage-name',MarchGame.stages[homeStage].name);
-    text('home-stage-detail',type==='ranger'&&homeStage>=6?['游侠进化一 · 在远处用单箭击退陪练，开放穿云连射研习。','游侠进化二 · 用右键连射追踪游射陪练，通关开放翻滚研习。','游侠进化三 · 用 Shift 翻滚避箭，击退弓手完成训练。'][homeStage-6]:routeGoals[homeStage]);
+    text('home-stage-detail',type==='ranger'&&homeStage>=6?['遊俠進化一 · 在遠處用單箭擊退陪練，開放穿雲連射研習。','遊俠進化二 · 用右鍵連射追蹤遊射陪練，通關開放翻滾研習。','遊俠進化三 · 用 Shift 翻滾避箭，擊退弓手完成訓練。'][homeStage-6]:routeGoals[homeStage]);
     $('home-enter').disabled=!game.canEnterStage(homeStage);
-    text('home-enter',done(homeStage)?'重玩此关 →':current===0?'开始训练 →':'进入此关 →');
+    text('home-enter',done(homeStage)?'重玩此關 →':current===0?'開始訓練 →':'進入此關 →');
     text('route-chapter','第 '+['一','二','三'][routePage]+' 章 · '+(routePage+1)+' / 3');text('route-name',chapters[routePage]);
     $('route-prev').disabled=routePage===0;$('route-next').disabled=routePage===2;
     $('route-back').hidden=homeStage===(next??0)&&routePage===Math.floor(order.indexOf(homeStage)/3);
     const sigils=['swords','spark','compass','castle','castle','castle','bow','spark','flag'];
     $('home-stages').dataset.page=routePage;
     $('home-stages').innerHTML='<svg class="route-trail" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 67 Q9 66 17 55 C27 33 38 65 50 39 S71 28 83 53 Q94 65 100 41"/></svg>'+order.map((i,n)=>{
-      const allowed=game.canEnterStage(i),label=done(i)?'已完成':i===next?'下一站':allowed?'可挑战':'未解锁';
-      const locked=i===7?'先通关营地初试':i===8?'先通关右键技能演练':'先完成该角色的三场训练';
+      const allowed=game.canEnterStage(i),label=done(i)?'已完成':i===next?'下一站':allowed?'可挑戰':'未解鎖';
+      const locked=i===7?'先通關營地初試':i===8?'先通關右鍵技能演練':'先完成該角色的三場訓練';
       return '<button class="route-stop stop-'+n%3+'" data-home-stage="'+i+'" data-state="'+(done(i)?'done':i===next?'next':'later')+'" aria-pressed="'+(homeStage===i)+'" title="'+(allowed?routeGoals[i]:locked)+'" aria-label="第 '+num(i)+' 站，'+MarchGame.stages[i].name+'，'+(allowed?label:locked)+'" '+(Math.floor(n/3)!==routePage?'hidden ':'')+(allowed?'':'disabled')+'><i>'+icon(sigils[n])+'</i><b>'+num(i)+' · '+MarchGame.stages[i].name+'</b><small>'+(done(i)?'✓ ':i===next?'◆ ':'')+label+'</small></button>';
     }).join('');
 
@@ -3936,10 +4009,12 @@ class FirstPerson {
   $('expedition-enter').onclick=()=>{homeStage=nextExpedition();enterFromHome(true);};
   $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
+  $('home-atlas').onclick=()=>stagePicker();
+  $('home-tutorial').onclick=()=>briefing(6);
   $('home-guide').onclick=guide;$('home-codex').onclick=()=>codex();
   function unitSettings(id){codex(game.units[id].type);}
   $('quick-orders').hidden=true;
-  $("appoint").onclick=()=>{game.captain=game.selected;updateHUD();notify(game.units[game.captain].name+"已任命为统领");};
+  $("appoint").onclick=()=>{game.captain=game.selected;updateHUD();notify(game.units[game.captain].name+"已任命為統領");};
   $("main-action").addEventListener("click",onMainAction);
   $("speed").addEventListener("click",()=>{speed=speed===1?2:1; updateHUD();});
   $("reset").addEventListener("click",()=>confirmReset(game.stageIndex));
@@ -3950,7 +4025,7 @@ class FirstPerson {
     try {localStorage.setItem("marchward-sound",soundEnabled?"on":"off");} catch {}
     syncSound(); chime([330,440]);
   });
-  $("help").addEventListener("click",guide);
+  $("help").addEventListener("click",()=>briefing(game.stageIndex));
   $("nav-codex").addEventListener("click",()=>codex());
   const fullscreen=$("fullscreen");
   fullscreen.hidden=!document.fullscreenEnabled;
@@ -3958,10 +4033,10 @@ class FirstPerson {
     try {
       if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    } catch {notify("此窗口未能进入全屏，可使用浏览器的全屏功能。");}
+    } catch {notify("此視窗未能進入全螢幕，可使用瀏覽器的全螢幕功能。");}
   });
   document.addEventListener("fullscreenchange",()=>{
-    fullscreen.title=document.fullscreenElement?"退出全屏":"进入全屏";
+    fullscreen.title=document.fullscreenElement?"退出全螢幕":"進入全螢幕";
     fullscreen.setAttribute("aria-label",fullscreen.title);
   });
   $("stages").addEventListener("click",()=>stagePicker());
@@ -3978,6 +4053,13 @@ class FirstPerson {
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.brief!==undefined){briefing(Number(b.dataset.brief));return;}
+    if(b.dataset.action==='atlas'){stagePicker();return;}
+    if(b.dataset.deploy!==undefined){
+      const i=Number(b.dataset.deploy);if(!game.canEnterStage(i))return;
+      if(homeVisible){homeStage=i;enterFromHome(i<3);}else confirmReset(i);
+      return;
+    }
     if(b.dataset.runUpgrade){
       if(game.chooseRunUpgrade(b.dataset.runUpgrade)){closeDialog();updateHUD();}
       return;
@@ -4007,17 +4089,18 @@ class FirstPerson {
   function advance(now) {
     const step=Math.max(0,Math.min(.15,(now-lastFrame)/1000));
     lastFrame=now;
+    if(homeVisible || document.hidden){requestAnimationFrame(advance);return;}
     pilot.syncInputState();
     if (!homeVisible && !document.hidden && !dialog.open && !pilot.suspended) game.tick(step*(game.phase==="command"?1:speed));
     if(!homeVisible && game.upgradePending && !dialog.open)runUpgrade();
     if(game.practiceRevision!==lastPracticeRevision){
       lastPracticeRevision=game.practiceRevision;
-      if(!saveProgress())notify('当前浏览器无法保存经验，本次学习在当前窗口有效。',4000);
+      if(!saveProgress())notify('目前瀏覽器無法儲存經驗，本次學習在目前視窗有效。',4000);
       const learned=game.latestLearned.splice(0);
-      if(learned.length){notify('可在技能研习点亮：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
+      if(learned.length){notify('可在技能研習點亮：'+learned.map(s=>s.key+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
     }
     if(game.phase!==lastPhase) {
-      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指挥时机 · 点击小兵调整方向":game.duel?"指挥时机 · 点击对手或符印转向":"时间已暂停 · 选择部队后下令",3100);}
+      if(game.phase==="command"){chime([523,659]);notify(game.swarm?"指揮時機 · 點選小兵調整方向":game.duel?"指揮時機 · 點選對手或符印轉向":"時間已暫停 · 選擇部隊後下令",3100);}
       lastPhase=game.phase; updateHUD();
     }
     if((game.phase==="won" || game.phase==="lost") && !lastResult){
@@ -4026,13 +4109,13 @@ class FirstPerson {
         const seconds=Math.floor(game.elapsed);
         if(typeof best[game.stageIndex]!=="number" || seconds<best[game.stageIndex]) best[game.stageIndex]=seconds;
         try{localStorage.setItem("marchward-records",JSON.stringify(best));}catch{}
-        if(!saveProgress())notify('当前浏览器无法保存进度，本次解锁在当前窗口有效。',4000);
+        if(!saveProgress())notify('目前瀏覽器無法儲存進度，本次解鎖在目前視窗有效。',4000);
         buildRoster();
         chime([392,494,587,784]);
       }else chime([392,330,262]);
       result();
     }
-    if(!homeVisible && !document.hidden){
+    if(!homeVisible && !document.hidden && !dialog.open){
       for(const event of game.events)if(event.id>lastCombatSound){
         if(event.kind==='reinforcements'||event.kind==='standard'||event.kind==='maneuver'){notify(event.text,1800);chime([392,494],.025);}
         combatSound(event);lastCombatSound=event.id;
@@ -4043,7 +4126,7 @@ class FirstPerson {
     requestAnimationFrame(advance);
   }
   buildRoster();updateHUD();renderHome();
-  if(!saveProgress())text('home-save','当前浏览器无法保存进度，学习仅在本窗口有效');
+  if(!saveProgress())text('home-save','目前瀏覽器無法儲存進度，學習僅在本視窗有效');
   requestAnimationFrame(advance);
 })();
 

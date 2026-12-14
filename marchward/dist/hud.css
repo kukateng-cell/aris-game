@@ -91,3 +91,11 @@ html,body{height:100%;min-width:0;overflow:hidden}
 #front-lines span[data-side=enemy]{background:#754339}
 #front-lines span::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--control);background:var(--tint)}
 .army-buttons+.army-buttons{margin-top:5px}
+
+.mode-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.atlas-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:8px 0 16px}
+.atlas-list .stage-choice{justify-content:space-between;gap:8px}.atlas-list strong{font-size:15px}.atlas-list span{font-size:11px;color:#625b48}
+.brief-steps{padding-left:24px;color:var(--pine)}.brief-steps li{padding:9px 0 11px 5px;border-bottom:1px solid var(--light-rule)}.brief-steps p{margin:4px 0 0;line-height:1.55;color:#5a554a}
+#lesson-hud{position:absolute;z-index:3;top:calc(var(--pad) + 77px);left:var(--pad);width:min(270px,39%);padding:9px 12px;pointer-events:none}
+#lesson-hud strong,#lesson-hud small{display:block}#lesson-hud small{font-size:10px;color:#d9bd80}#lesson-hud strong{font-size:15px;margin-top:3px}#lesson-hud p{font-size:12px;line-height:1.5;margin:3px 0 0;color:#e3ddca}
+@media(max-width:650px){#lesson-hud{top:56px;width:calc(100% - 174px);max-width:245px;padding:6px 8px}#lesson-hud p{font-size:11px}.atlas-list{grid-template-columns:1fr}}

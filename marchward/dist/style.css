@@ -1,8 +1,8 @@
 :root{
   color-scheme:light;
   --pine:#294c3f;--pine-dark:#233d34;--ink:#30392e;--muted:#726e5e;--brass:#917747;--rule:#bdb19a;--light-rule:#d7ceba;--paper:#f3eedf;--sheet:#f9f5e9;
-  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
-  --sans:"Inter","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:"Inter","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
   font-family:var(--sans);font-size:16px;color:var(--ink);background:#f1eddf
 }
 *{box-sizing:border-box}
