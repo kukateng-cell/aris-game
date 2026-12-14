@@ -124,7 +124,8 @@ function drawSkillMotion(view,ctx,hero){
   }
   if(hero.focusUntil>now){
     const height=view.thirdPerson?1.8:1.5;
-    for(const s of [-1,1])line([local(hero,g.yaw,2.7,s*.55,height),local(hero,g.yaw,3,s*.37,height+.12),local(hero,g.yaw,3.15,s*.18,height)],green,2,.72);
+    const focus=view.reduceMotion?0:Math.max(0,1-(now-hero.skillMotions.ultimate.start)/.5)*.25;
+    for(const s of [-1,1])line([local(hero,g.yaw,2.7,s*(.55+focus),height),local(hero,g.yaw,3,s*(.37+focus),height+.12),local(hero,g.yaw,3.15,s*(.18+focus),height)],green,2,.72);
   }
   if(hero.chargeLeft>0 || hero.evade){
     const e=hero.evade,kind=e?.kind||'charge',a=e?Math.atan2(e.dy,e.dx):g.yaw;
@@ -134,7 +135,10 @@ function drawSkillMotion(view,ctx,hero){
       const first=local(hero,a,.6,side*.39,.25),end=local(hero,a,-1.6,side*.52,.10);
       line([first,local(hero,a,-.45,side*.53,.18),end],color,2,life*.8);
       if(view.thirdPerson)spark(end,color,.09,life);
-      else line([local(hero,g.yaw,2,side*.84,1.25),local(hero,g.yaw,1.15,side*.79,1.05),local(hero,g.yaw,.75,side*.72,.92)],color,2,life*.8);
+      else {
+        const lift=hero.type==='knight'?.85:0;
+        line([local(hero,g.yaw,2,side*.84,1.25+lift),local(hero,g.yaw,1.15,side*.79,1.05+lift),local(hero,g.yaw,.75,side*.72,.92+lift)],color,2,life*.8);
+      }
     }
     if(kind==='rootstep'||kind==='surge')motes(hero,e.age/e.total,color,.77);
   }
@@ -153,6 +157,7 @@ function drawSkillMotion(view,ctx,hero){
     else if(e.kind==='blink' && age<.58){
       for(const center of [e,end]){arc(center,.45+age,.2+age,violet,1-age/.58);motes(center,age/.58,violet,.8);}
     }else if(e.kind==='cast' && e.unitId===hero.id && hero.type==='mage' && age<=.55){
+      arc(end,.4+age*2,.14,violet,.8,age*5,tau*.83);
       const z=.18+7*(1-(age/.55)**2);line([pos(end,z+1.7),pos(end,z)],violet,5,.9);spark(pos(end,z),gold,.27,1);
     }else if(e.kind==='meteor' && age<.48){
       arc(end,.35+3.2*age/.48,.18,violet,1-age/.48);motes(end,age/.48,gold,1+2*age);

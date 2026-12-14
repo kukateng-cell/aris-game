@@ -55,7 +55,7 @@ async function main(){
     checkpoint('Escape freezes time and clears movement/attack; click resumes');
     await page.evaluate(()=>document.exitPointerLock());
     await page.locator('#mouse-lock-overlay').waitFor({state:'visible'});
-    await page.locator('#help').click();await page.locator('dialog').waitFor({state:'visible'});
+    await page.locator('#help').click();await page.locator('#dialog[data-view="brief"]').waitFor({state:'visible'});
     assert(await page.locator('#mouse-lock-overlay').isHidden());
     await page.locator('#close-dialog').click();
     await page.waitForFunction(()=>!!document.pointerLockElement);

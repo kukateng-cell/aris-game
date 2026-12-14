@@ -93,6 +93,26 @@ html,body{height:100%;min-width:0;overflow:hidden}
 .army-buttons+.army-buttons{margin-top:5px}
 
 .mode-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#home-screen .primary-button,#home-screen .paper-button,#home-screen .home-links button,#home-screen .route-nav button,#home-screen #route-back{
+  background:#254e42;color:#f3dfae;border:1px solid #9c9167;border-radius:5px;
+}
+#home-screen #plain-map,#home-screen #expedition-enter{background:#91452e;border-color:#d99a68;color:#fff1cc}
+#home-screen .mode-links button{padding:11px 16px}
+#home-screen button:hover:not(:disabled){filter:brightness(1.18)}
+dialog[data-view="plains"]{width:min(1120px,96vw)}
+.plains-chart{height:clamp(390px,62vh,680px);position:relative;background-size:100% 100%;border:2px solid #81744e;box-shadow:inset 0 0 30px #3e472d80}
+.plains-chart canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.map-battle{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;white-space:nowrap;background:none;border:none;color:#fff1cc;padding:0;gap:2px}
+.map-battle b{border:2px solid #f1d594;background:#883f2b;box-shadow:0 2px 5px #30231977;border-radius:50%;width:32px;height:32px;line-height:28px}
+.map-battle.cleared b{background:#ebc77c;color:#243e30}
+.map-battle span,.map-battle small{background:#203e34;padding:3px 7px;border-radius:3px;font-size:13px}
+.map-battle small{font-size:10px;padding:1px 6px;color:#d9c597}
+.map-battle:hover b,.map-battle:focus-visible b{transform:scale(1.18)}
+@media(max-width:650px){
+  .map-battle span{font-size:10px;padding:3px}.map-battle b{width:25px;height:25px;line-height:21px}
+  dialog[data-view="plains"] .dialog-body{padding:18px 8px}
+  .plains-chart{height:max(490px,62vh)}
+}
 .atlas-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:8px 0 16px}
 .atlas-list .stage-choice{justify-content:space-between;gap:8px}.atlas-list strong{font-size:15px}.atlas-list span{font-size:11px;color:#625b48}
 .brief-steps{padding-left:24px;color:var(--pine)}.brief-steps li{padding:9px 0 11px 5px;border-bottom:1px solid var(--light-rule)}.brief-steps p{margin:4px 0 0;line-height:1.55;color:#5a554a}

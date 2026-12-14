@@ -8,7 +8,7 @@ async function main(){
   try{
     const mobile=process.env.MARCHWARD_MOBILE==='1';
     const page=await browser.newPage(mobile
-      ?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}
+      ?{viewport:{width:844,height:390},hasTouch:true,isMobile:true}
       :{viewport:{width:900,height:620}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,process.argv[2]||'dist/index.html')).href);
@@ -16,7 +16,8 @@ async function main(){
       const orig=FirstPerson.prototype.draw;
       FirstPerson.prototype.draw=function(){window.battleView=this;return orig.call(this);};
     });
-    await page.locator('#home-endless').click();
+    if(mobile)await page.tap('#home-endless');
+    else await page.locator('#home-endless').click();
     await page.waitForFunction(()=>window.battleView?.project);
     const failures=await page.evaluate(()=>{
       const view=window.battleView,g=view.g,types=Object.keys(MarchGame.types),fail=[];

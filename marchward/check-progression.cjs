@@ -20,12 +20,24 @@ async function main(){
     const filename=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';await p.goto(pathToFileURL(path.join(__dirname,filename)).href);
     assert(await p.locator('#home-screen').isVisible());assert(await p.locator('#battle-screen').isHidden());
     assert.equal(await p.locator('html').getAttribute('lang'),'zh-Hant');
-    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),10);
-    for(const i of [0,1,2,3,4,5,6,7,8,9]){
+    await p.locator('#plain-map').click();
+    assert.equal(await p.locator('.map-battle').count(),12);
+    await p.locator('.map-battle').first().click();
+    await p.locator('[data-deploy="10"]').click();
+    assert(await p.evaluate(()=>testGame.phase==='command'&&testGame.stage.plain));
+    await p.locator('[data-flag="1"]').click();
+    await p.locator('#watch-army').click();
+    await p.waitForFunction(()=>testGame.elapsed>.15);
+    await p.locator('#watch-army').click();
+    await p.keyboard.press('m');await locked();
+    await p.keyboard.press('v');await p.waitForTimeout(150);
+    await p.keyboard.press('Escape');await p.locator('#battle-home').click();
+    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),22);
+    for(let i=0;i<22;i++){
       await p.locator('[data-brief="'+i+'"]').click();
       assert.equal(await p.locator('.brief-steps li').count(),3);
-      assert.equal(await p.locator('[data-deploy]').count(),[0,6,9].includes(i)?1:0);
-      await p.locator('[data-action="atlas"]').click();
+      assert.equal(await p.locator('[data-deploy]').count(),i>=10||[0,6,9].includes(i)?1:0);
+      await p.locator('#close-dialog').click();await p.locator('#home-atlas').click();
     }
     await p.locator('[data-brief="9"]').click();await p.locator('[data-deploy="9"]').click();
     assert.equal(await p.evaluate(()=>testGame.stageIndex),9);assert(await p.locator('#lesson-hud').isVisible());

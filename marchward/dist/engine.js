@@ -14,6 +14,7 @@
   const BATTLE_LINES = [
     {name:'北灘',x:53,y:23},{name:'中橋',x:61,y:55},{name:'南原',x:65,y:82}
   ];
+  const GENERAL_STATS={speed:4.1,range:3.8,damage:25,interval:1.45};
   const TYPES = {
     guard: {
       name: "先鋒劍士", role: "近戰", skill: "破陣衝鋒", color: "#a8793a",
@@ -61,15 +62,36 @@
       description:"獨自迎戰三波巡兵。盾兵會包抄，弓兵會預瞄射擊；擊退全部九名小兵即可獲勝。"},
     {name:'營地初試',swarm:true,training:true,hp:3,limit:180,waveSizes:[1,1,1],enemyHp:40,enemyDamage:5,enemySpeed:1.7,windup:1,
       chapter:'序章 I',region:'西岸訓練營',english:'First Steps',art:'arena.webp',fort:'營地陪練',
-      description:'只用 WASD 移動和左鍵普攻，逐個擊退三名陪練。擊退全部陪練後，可用能力點點亮右鍵技能。'},
-    {name:'右鍵技能演練',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
+      description:'只用移動和普攻，逐個擊退三名陪練。擊退全部陪練後，可用能力點點亮主動技能。'},
+    {name:'主動技能演練',swarm:true,training:true,requiredAction:'primary',hp:4,limit:180,waveSizes:[1,1,2],enemyHp:52,enemyDamage:7,enemySpeed:2.1,windup:.85,
       chapter:'序章 II',region:'營地林緣',english:'Edge of the Woods',art:'arena.webp',fort:'林緣巡兵',
-      description:'本關至少使用一次右鍵技能，並擊退巡兵。完成後可在技能研習點亮 Shift 位移。'},
+      description:'本關至少使用一次主動技能，並擊退巡兵。完成後可在技能研習點亮 專屬位移。'},
     {name:'專屬位移演練',swarm:true,training:true,requiredAction:'mobility',hp:5,limit:180,waveSizes:[2,3],enemyHp:60,enemyDamage:9,enemySpeed:2.5,windup:.75,
       chapter:'序章 III',region:'北境哨道',english:'Road to the Outpost',art:'arena.webp',fort:'哨道巡兵',
-      description:'至少使用一次 Shift 位移，擊退混合巡兵。完成訓練後可招募邊境槍兵。'}
+      description:'至少使用一次 專屬位移，擊退混合巡兵。完成訓練後可招募邊境槍兵。'}
   ];
   STAGES.push({name:'無盡哨站',chapter:'無盡挑戰',region:'邊境哨站',fort:'無盡巡兵',art:'arena.webp',description:'每通過三波選擇一次本局強化，每十波單挑一位英雄首領。',swarm:true,endless:true,hp:1,limit:Infinity});
+  // Map position, initial formations, reinforcements, arrival time, objective.
+  const plains=[
+    ['風鈴草甸',12,74,[5,10,5],6,1,22,'清場'],
+    ['白鹿古道',31,65,[11,6,5],8,2,20,'清場'],
+    ['孤松哨野',50,79,[6,12,8],10,0,18,'堅守'],
+    ['南風驛站',72,70,[4,10,12],9,1,16,'主將'],
+    ['暮金麥田',87,49,[9,10,9],10,2,24,'清場'],
+    ['長草坡',65,44,[12,7,10],12,0,19,'堅守'],
+    ['野馬原',43,48,[9,12,9],12,1,15,'主將'],
+    ['赤土營地',19,42,[13,6,12],12,2,18,'清場'],
+    ['霜露丘',10,18,[16,8,8],14,0,20,'堅守'],
+    ['星落牧場',34,20,[9,14,10],14,2,16,'主將'],
+    ['獵隼荒原',57,15,[12,12,11],15,1,20,'清場'],
+    ['王旗之野',82,22,[12,14,12],16,1,15,'主將']
+  ];
+  plains.forEach(([name,mapX,mapY,groups,reserve,lane,arrival,objective],i)=>{
+    const duration=objective==='堅守'?45+i*2:150;
+    STAGES.push({name,mapX,mapY,groups,reserve,lane,arrival,objective,plain:true,
+      region:'長風平原',chapter:'遭遇戰 '+(i+1),fort:name,hp:1,limit:duration,
+      tier:Math.floor(i/3),theme:Math.floor(i/4)});
+  });
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -220,7 +242,7 @@
       return !!this.ranks[type][slot]&&this.eligible(type,slot)&&(this.stageIndex!==8||slot!=='ultimate');
     }
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
-    canEnterStage(index){const type=this.units[this.captain].type;return index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));}
+    canEnterStage(index){const type=this.units[this.captain].type;return !!STAGES[index]?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));}
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
@@ -251,7 +273,7 @@
       this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
       this.orders={};
       this.troops=[];this.mobs=[];this.battle=null;
-      this.fortification=this.world?MarchGame.fortress(this.castle):null;
+      this.fortification=this.world&&!this.stage.plain?MarchGame.fortress(this.castle):null;
       const fort=this.fortification;
       this.openWalls=fort?[...fort.walls,...fort.towers.map(([x,y])=>({x:x-1.8,y:y-2.6,w:3.6,d:5.2}))]:[];
       this.closedWalls=fort?[...this.openWalls,fort.gate]:this.openWalls;
@@ -319,9 +341,14 @@
     }
 
     deployArmies(){
-      const flags=BATTLE_LINES.map(f=>({...f,control:0,owner:0}));
+      const lines=this.stage.plain?[{name:'北野',x:48,y:22},{name:'中原',x:50,y:52},{name:'南坡',x:48,y:81}]:BATTLE_LINES;
+      const flags=lines.map(f=>({...f,control:0,owner:0}));
       this.battle={flags,alliedMorale:100,enemyMorale:100,maneuverAt:47,reserveAt:[38,32,28][this.stageIndex],
         reserve:8+4*this.stageIndex,reserveLane:[2,0,1][this.stageIndex],notice:'選隊伍，再點戰旗下令。旗數領先會削減敵方士氣。',noticeUntil:8};
+      if(this.stage.plain){
+        Object.assign(this.battle,{reserve:this.stage.reserve,reserveLane:this.stage.lane,
+          reserveAt:this.stage.arrival,maneuverAt:Infinity,notice:'選一隊，再點平原上的任意位置部署。',nextPursuit:0});
+      }
       for(const [company,stats] of Object.entries(COMPANIES)){
         const lane={infantry:1,archers:0,scouts:2}[company];
         this.orders[company]={lane,goal:null};
@@ -332,14 +359,89 @@
         }
       }
       this.units[0].x=33;this.units[0].y=55;
-      const weights=[[8,12,6],[12,8,10],[10,14,12]][this.stageIndex];
+      const weights=this.stage.groups||[[8,12,6],[12,8,10],[10,14,12]][this.stageIndex];
       weights.forEach((n,lane)=>this.fieldEnemies(lane,n));
+      // Keep the original army size and the delayed arrival of objective leaders.
+      if(this.stage.objective!=='主將')this.promoteGeneral(this.mobs[weights[0]]);
+    }
+
+    promoteGeneral(m){
+      const tier=this.stage.tier??this.stageIndex,objective=this.stage.objective==='主將';
+      const hp=340+55*tier+(objective?120:0);
+      Object.assign(m,{general:true,elite:true,type:'knight',bow:false,name:'赫嵐',hp,maxHp:hp,
+        heading:Math.PI,state:'進軍',nextRush:this.elapsed+2,recoverUntil:0,rush:null,
+        rushDamage:36+tier*4});
+      this.battle.general=m;
+      if(objective)this.battle.leader=m;
+    }
+
+    planRush(m,target){
+      const gap=distance(m,target);
+      if(!target.hp||gap>12||gap<.1)return null;
+      const dx=(target.x-m.x)/gap,dy=(target.y-m.y)/gap;
+      const length=Math.min(13,Math.max(6,gap+2));
+      let reach=0;
+      // Stop the preview and the actual dash on the same side of blocked terrain.
+      for(let n=1;n<=Math.ceil(length/.2);n++){
+        const d=Math.min(length,n*.2),x=m.x+dx*d,y=m.y+dy*d;
+        if(x<2||x>97||y<4||y>96||!this.walkable(x,y,.85))break;
+        reach=d;
+      }
+      if(reach<3||reach<gap)return null;
+      const radius=1.5,sx=-dy/ASPECT*radius,sy=dx*ASPECT*radius;
+      const end={x:m.x+dx*reach,y:m.y+dy*reach};
+      return {x:m.x,y:m.y,dx,dy,end,reach,radius,travel:0,hit:new Set(),
+        corners:[[m.x+sx,m.y+sy],[end.x+sx,end.y+sy],[end.x-sx,end.y-sy],[m.x-sx,m.y-sy]],
+        launch:this.elapsed+1.35};
+    }
+
+    inRushPath(r,u,start=r.travel,end=r.reach){
+      const x=u.x-r.x,y=(u.y-r.y)/ASPECT,along=x*r.dx+y*r.dy/ASPECT;
+      return along>=start && along<=end && Math.abs(y*r.dx-x*r.dy/ASPECT)<=r.radius;
+    }
+
+    advanceGeneral(m,allies,dt){
+      if(this.elapsed<m.recoverUntil){m.action='ready';m.state='喘息';return;}
+      if(!m.rush && !m.windup && !m.path.length && this.elapsed>=m.nextRush){
+        // The hero takes priority. Otherwise threaten the nearest formation.
+        let plan=this.planRush(m,allies[0]);
+        if(!plan){
+          let victim=null,best=144;
+          for(const u of allies)if(u.hp&&distanceSquared(m,u)<=best){victim=u;best=distanceSquared(m,u);}
+          if(victim)plan=this.planRush(m,victim);
+        }
+        m.nextRush=this.elapsed+.25;
+        if(plan){
+          m.rush=plan;m.heading=Math.atan2(plan.dy/ASPECT,plan.dx);
+          this.emit('rushWarning','赫嵐蓄力 · 離開紅色路線',m,plan.end);
+        }
+      }
+      const r=m.rush;
+      if(!r){
+        this.fightInFormation(m,allies,GENERAL_STATS,dt);
+        m.state=m.action==='march'?'進軍':m.hp<=m.maxHp/2?'激戰':'迎戰';
+        return;
+      }
+      if(this.elapsed<r.launch){m.action='windup';m.state='蓄力';return;}
+      m.action='charge';m.state='突進';
+      const start=r.travel;
+      r.travel=Math.min(r.reach,start+dt*21);
+      this.moveUnit(m,r.x+r.dx*r.travel,r.y+r.dy*r.travel);
+      for(const u of allies){
+        if(!u.hp||r.hit.has(u.id)||!this.inRushPath(r,u,start,r.travel))continue;
+        r.hit.add(u.id);
+        this.hurtUnit(u,m.rushDamage,m,'赤騎突進','melee');
+      }
+      if(r.travel>=r.reach){
+        m.rush=null;m.action='ready';m.state='喘息';m.recoverUntil=this.elapsed+1.6;
+        m.nextRush=this.elapsed+(m.hp<=m.maxHp/2?5:7.5);
+      }
     }
 
     fieldEnemies(lane,count){
       const flag=this.battle.flags[lane];
       for(let i=0;i<count;i++){
-        const bow=i%4===3,hp=(bow?64:88)+this.stageIndex*7;
+        const bow=i%4===3,hp=(bow?64:88)+(this.stage.tier??this.stageIndex)*7;
         this.mobs.push({id:this.mobId++,lane,bow,hp,maxHp:hp,x:72+i%3,y:flag.y+(i%7-3)*2,
           home:{x:flag.x+1+(bow?3:0)+i%3,y:flag.y+(i%5-2)*1.8},
           action:'march',state:'爭奪戰旗',nextAttack:(i%6)*.17,path:[],type:bow?'ranger':'guard'});
@@ -449,7 +551,7 @@
 
     start() {
       if (this.phase !== "ready") return false;
-      if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會右鍵技能。':this.stageIndex===8?'先完成右鍵技能演練，學會 Shift 位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
+      if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
@@ -791,7 +893,7 @@
       if(u.chargeLeft>0)for(const enemy of this.frontEnemies(u,t.range+1,.72)) {
         if(u.chargeHits?.has(enemy))continue;
         u.chargeHits?.add(enemy);this.skillHit(u,enemy,t.power);
-        if(u.type==='knight'&&enemy.hp&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
+        if(u.type==='knight'&&enemy.hp&&!enemy.rush&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
       }
       if(u.burstShots>0) {
         u.burstIn-=dt;
@@ -902,11 +1004,16 @@
 
     hitTarget(kind, unit, amount, text, target=this.target) {
       if(this.world && target===this.castle)return;
+      if(target.general && unit.company && this.elapsed>=target.recoverUntil)amount=Math.round(amount*.65);
       if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
         amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
       }
       const dealt = Math.min(target.hp, amount);
       target.hp -= dealt;
+      if(dealt && target.general && !target.hp){
+        target.rush=null;
+        this.emit('generalDown','赤騎將赫嵐已撤退',unit,target);
+      }
       if(dealt && target.cast && (!target.hp || target.bossType==='warden'))this.endBossCast(target);
       if(dealt && !target.hp && this.runRanks.recovery && unit.hp)
         unit.hp=Math.min(unit.maxHp,unit.hp+5*this.runRanks.recovery);
@@ -997,7 +1104,7 @@
         const side=Math.sign(u.x-this.world.riverX(u.y)),other=Math.sign(goal.x-this.world.riverX(goal.y));
         const crossingY=y+(u.index%4-1.5)*1.15;
         const farBank=bank+other*9;
-        if(side===other)u.path=[];
+        if(this.stage.plain||side===other)u.path=[];
         else if(u.path.at(-1)?.x!==farBank || u.path.at(-1)?.y!==crossingY){
           const crossing=Math.abs(u.y-y)<3 && Math.abs(u.x-bank)<8;
           u.path=crossing?[]:[{x:bank+side*9,y:crossingY}];
@@ -1067,17 +1174,29 @@
       if(b.reserve && this.elapsed>=b.reserveAt){
         const lane=b.reserveLane;
         this.fieldEnemies(lane,b.reserve);b.reserve=0;
+        if(this.stage.objective==='主將')this.promoteGeneral(this.mobs.at(-1));
         b.notice=b.flags[lane].name+'出現敵方援軍';b.noticeUntil=this.elapsed+6;
         this.emit('reinforcements',b.notice,null,b.flags[lane]);
       }
       const troops=this.troops.filter(u=>u.hp),enemies=this.mobs.filter(m=>m.hp),allies=[hero,...troops];
+      if(this.stage.plain && this.elapsed>=b.nextPursuit){
+        b.nextPursuit=this.elapsed+.6;
+        for(const foe of enemies){
+          let nearest=hero,gap=distanceSquared(foe,hero);
+          for(const ally of troops){
+            const d=distanceSquared(foe,ally);
+            if(d<gap){nearest=ally;gap=d;}
+          }
+          foe.home={x:nearest.x,y:nearest.y};
+        }
+      }
       if(this.elapsed>=b.maneuverAt){
         b.maneuverAt=this.elapsed+18;
         const source=b.flags.findIndex((f,i)=>f.owner<0 && !allies.some(u=>distance(u,f)<12) &&
-          enemies.filter(m=>m.lane===i&&distance(m,f)<11).length>=7);
+          enemies.filter(m=>!m.general&&m.lane===i&&distance(m,f)<11).length>=7);
         const next=b.flags.filter(f=>f.owner>=0).sort((a,c)=>c.control-a.control)[0];
         if(source>=0 && next){
-          const detachment=enemies.filter(m=>m.lane===source&&distance(m,b.flags[source])<11).slice(0,4);
+          const detachment=enemies.filter(m=>!m.general&&m.lane===source&&distance(m,b.flags[source])<11).slice(0,4);
           detachment.forEach((m,i)=>{
             m.lane=b.flags.indexOf(next);m.home={x:next.x+2+i*.6,y:next.y+i-2};
             m.path=[{x:70+i*.6,y:m.y},{x:70+i*.6,y:m.home.y}];
@@ -1088,8 +1207,16 @@
       }
       for(const u of troops)this.fightInFormation(u,enemies,COMPANIES[u.company],dt);
       for(const m of enemies)if(m.hp){
+        if(m.general){this.advanceGeneral(m,allies,dt);continue;}
         const stats=m.bow?COMPANIES.archers:COMPANIES.infantry;
         this.fightInFormation(m,allies,stats,dt);
+      }
+      if(this.stage.plain){
+        if(!hero.hp || !troops.some(u=>u.hp))this.finish('lost',hero.hp?'所有部隊已撤退':'統領已撤退');
+        else if(b.leader && !b.leader.hp)this.finish('won','敵方主將撤退');
+        else if(!b.reserve&&!enemies.some(m=>m.hp))this.finish('won','平原已肅清');
+        else if(this.stage.objective==='堅守'&&this.elapsed+1e-8>=this.stage.limit)this.finish('won','援軍抵達，堅守成功');
+        return;
       }
       let advantage=0;
       for(const flag of b.flags){
@@ -1140,7 +1267,7 @@
     }
 
     walkable(x,y,r=.48) {
-      if(this.world && !this.world.walkable(x,y))return false;
+      if(this.world && !this.stage.plain && !this.world.walkable(x,y))return false;
       return !this.solidParts().some(b=>x>b.x-r && x<b.x+b.w+r && y>b.y-r*ASPECT && y<b.y+b.d+r*ASPECT);
     }
 

@@ -87,7 +87,7 @@
       if (!width || !height) return;
       if (this.stageIndex !== game.stageIndex) {
         this.stageIndex = game.stageIndex;
-        this.terrain.style.backgroundImage = `url("assets/${terrains[this.stageIndex]}")`;
+        this.terrain.style.backgroundImage = game.stage.plain?plainTerrain(game.stage.theme):`url("assets/${terrains[this.stageIndex]}")`;
         this.root.dataset.rival = game.stage.portrait || '';
         for (const [id,piece] of this.pieces) {
           if (!game.units[id]) { piece.button.remove(); this.pieces.delete(id); }
@@ -115,7 +115,7 @@
       ctx.clearRect(0, 0, width, height);
       const reduced = this.prefersReducedMotion.matches;
       for(const warning of game.warnings)this.drawMark(ctx,warning,width,height,'#b64e35',true);
-      if(game.world && ordering) {
+      if(game.world && !game.stage.plain && ordering) {
         const b=game.world.bridge;
         ctx.strokeStyle='#ecda9ab0';ctx.lineWidth=2;
         ctx.strokeRect(b.left*width/100,(b.y-b.halfWidth)*height/100,(b.right-b.left)*width/100,b.halfWidth*2*height/100);
@@ -147,7 +147,7 @@
             const end=lead.home;marker(end.x,end.y,'⚑',color);}
           for(const u of troops)marker(u.x,u.y,group==='infantry'?'◆':group==='archers'?'●':'▲',color);
         }
-        for(const f of game.battle.flags){
+        if(!game.stage.plain)for(const f of game.battle.flags){
           const x=f.x*width/100,y=f.y*height/100;
           const tint=f.owner===1?'#236555':f.owner===-1?'#a34a3c':'#705933';
           ctx.save();ctx.beginPath();ctx.ellipse(x,y,width*.08,height*.156,0,0,fullCircle);
@@ -156,7 +156,30 @@
           ctx.textAlign='center';ctx.fillStyle='#ffedc5';ctx.font='bold 11px sans-serif';ctx.fillText('⚑ '+f.name,x,y-11);
           ctx.fillStyle=f.control<0?'#d88167':'#90ccac';ctx.fillRect(x-25,y-7,Math.abs(f.control)*.5,3);ctx.restore();
         }
-        for(const y of [23,82])marker(game.world.riverX(y),y,'淺灘','#29483a');
+        if(!game.stage.plain)for(const y of [23,82])marker(game.world.riverX(y),y,'淺灘','#29483a');
+        if(game.stage.plain){
+          for(const f of game.battle.flags)marker(f.x,f.y,f.name,'#58452b');
+        }
+        const general=game.battle.general;
+        if(general?.hp){
+          const r=general.rush,x=general.x*width/100,y=general.y*height/100;
+          ctx.save();
+          if(r){
+            ctx.beginPath();
+            for(const [cx,cy] of r.corners)ctx.lineTo(cx*width/100,cy*height/100);
+            ctx.closePath();ctx.fillStyle='#c32e24a8';ctx.fill();
+            ctx.strokeStyle='#ffe7a4';ctx.lineWidth=1.5;ctx.stroke();
+          }
+          ctx.textAlign='center';ctx.font='bold 12px sans-serif';
+          const nearFlag=game.battle.flags.some(f=>Math.abs(f.x*width/100-x)<61&&Math.abs(f.y*height/100-y)<32);
+          const labelX=Math.max(36,Math.min(width-36,x)),labelY=y<35||nearFlag&&y+36<height?y+12:y-34;
+          ctx.fillStyle='#612223';ctx.fillRect(labelX-34,labelY,68,22);
+          ctx.fillStyle='#ffdda0';ctx.fillText('赫嵐 '+general.state,labelX,labelY+14);
+          ctx.fillStyle='#ffaa54';ctx.fillRect(labelX-33,labelY+18,66*general.hp/general.maxHp,3);
+          ctx.font='bold 19px sans-serif';ctx.strokeStyle='#712217';ctx.lineWidth=3;
+          ctx.strokeText('★',x,y+6);ctx.fillStyle='#ffdf73';ctx.fillText('★',x,y+6);
+          ctx.restore();
+        }
         if(game.soldierGoal)this.drawMark(ctx,game.soldierGoal,width,height,'#2c6555',false);
       }
       for (const unit of game.units) {

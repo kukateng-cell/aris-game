@@ -8,8 +8,8 @@ const FieldFigures=(()=>{
     storm:['#315d73','#b9d4ca','#79bcce']
   };
   const iron='#4f6269', leather='#634732', wood='#79563a',skin='#bf926d';
-  function makeModel(type){
-    const [cloth,trim,metal]=outfits[type],mounted=type==='knight',archer=type==='ranger';
+  function makeModel(type,general=false){
+    const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:outfits[type],mounted=type==='knight',archer=type==='ranger';
     const armored=['guard','knight','spearman'].includes(type),caster=!armored&&!archer;
     const parts=[],bones={};
     function joint(name,parent,offset){bones[name]={parent,offset,faces:[]};parts.push(name);}
@@ -94,7 +94,10 @@ const FieldFigures=(()=>{
         const rim=(a,y,r)=>[Math.sin(a)*r,y,Math.cos(a)*r];
         face('head',[rim(a,.14,.151),rim(b,.14,.151),rim(b,-.041,.129),rim(a,-.041,.129)],iron);
       }
-      if(type!=='spearman')rings('head',[[.266,.033,.09],[.35,.044,.13,-.025],[.414,.027,.135,-.083],[.44,.009,.055,-.15]],cloth);
+      if(general){
+        rings('head',[[.26,.065,.08],[.34,.075,.09],[.39,.052,.07]],trim);
+        rings('head',[[.36,.05,.06],[.49,.092,.15,-.03],[.62,.072,.19,-.14],[.68,.018,.085,-.32]],cloth);
+      }else if(type!=='spearman')rings('head',[[.266,.033,.09],[.35,.044,.13,-.025],[.414,.027,.135,-.083],[.44,.009,.055,-.15]],cloth);
       else rings('head',[[.14,.213,.209],[.16,.16,.158]],metal,12);
     }else{
       // The open hood frames the face and extends down the nape.
@@ -250,9 +253,9 @@ const FieldFigures=(()=>{
     return palette[Math.max(0,Math.min(31,Math.round(light)))];
   }
   function draw(view,o,p,ctx){
-    const type=o.kind;
-    if(!models.has(type))models.set(type,makeModel(type));
-    const {parts,bones}=models.get(type),time=view.g.elapsed;
+    const type=o.kind,key=o.general?'general':type;
+    if(!models.has(key))models.set(key,makeModel(type,o.general));
+    const {parts,bones}=models.get(key),time=view.g.elapsed;
     const moving=o.player?!!(view.g.input.forward||view.g.input.side||o.evade||o.chargeLeft):['march','charge','strafe','retreat','dodge'].includes(o.action);
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
     const evade=o.evade?o.evade.age/o.evade.total:0,ev=Math.sin(evade*Math.PI),mounted=type==='knight';
