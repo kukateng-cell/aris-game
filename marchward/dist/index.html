@@ -10,13 +10,19 @@
   <link rel="stylesheet" href="battlefield.css">
   <link rel="stylesheet" href="hud.css">
   <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="kingdom.css">
+  <link rel="stylesheet" href="command.css">
   <script defer src="icons.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="plains.js"></script>
+  <script defer src="kingdom.js"></script>
   <script defer src="battlefield.js"></script>
+  <script defer src="review.js"></script>
   <script defer src="skill-icons.js"></script>
   <script defer src="figures.js"></script>
   <script defer src="skill-motion.js"></script>
+  <script defer src="journey.js"></script>
+  <script defer src="hands.js"></script>
   <script defer src="firstperson.js"></script>
   <script defer src="lessons.js"></script>
   <script defer src="app.js"></script>
@@ -24,10 +30,11 @@
 <body>
   <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
     <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
-    <div class="home-intro"><small>嵐川王國 · 北境遠征</small><h2>帶你的軍隊越過灰石河。</h2><p>嵐川要把北方商道納入版圖。河谷三國集結軍團。你將統率盾衛、遊弓和疾行槍隊，親赴戰線爭奪軍旗，讓沿途英雄加入遠征軍。</p><div class="mode-links"><button id="plain-map" class="primary-button">長風平原 · 12 場遭遇戰</button><button id="home-atlas" class="primary-button">關卡總覽</button><button id="home-tutorial" class="paper-button">第一次玩？從新手教學開始</button></div></div>
+    <div class="home-intro"><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
     <div class="home-layout">
       <section class="home-character"><div class="home-section-label">01 / 出戰角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
       <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
+        <button id="last-review" class="paper-button" hidden></button>
         <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
         <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
@@ -38,6 +45,10 @@
   <main id="battle-screen" class="war-table" hidden>
     <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
     <canvas id="eyes" hidden aria-label="統領第一人稱戰場"></canvas>
+    <section id="wayfarer" hidden>
+      <div role="status"><strong id="journey-title"></strong><span id="journey-hint"></span></div>
+      <button id="journey-report" aria-keyshortcuts="B">查看戰報</button>
+    </section>
     <section id="mouse-lock-overlay" hidden aria-label="滑鼠控制與戰鬥暫停">
       <strong>繼續戰鬥</strong><p id="mouse-lock-message">點選繼續後，滑鼠會鎖定在遊戲內。</p>
       <button id="capture-mouse" class="primary-button">點選繼續戰鬥</button>
@@ -53,6 +64,7 @@
     <div id="pilot-pad" hidden role="group" aria-label="移動搖桿，向任意方向拖曳"><i></i></div>
     <button id="field-menu" class="panel" aria-label="戰場選單">選單</button>
     <button id="touch-lesson" class="panel"></button>
+    <button id="undo-order" hidden aria-keyshortcuts="Z" title="撤銷上一道軍令">↶ 撤銷</button>
     <header class="hud-top">
       <div class="mission-seal panel"><img src="assets/crest.svg" alt="行軍手記"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
       <nav class="hud-nav panel" aria-label="戰役工具">
@@ -73,7 +85,7 @@
       <div id="army-orders" hidden><strong id="army-state"></strong><small id="army-tip"></small>
         <div class="army-buttons"><button data-company="infantry">盾衛</button><button data-company="archers">遊弓</button><button data-company="scouts">疾行槍隊</button></div>
         <div class="army-buttons"><button data-flag="0">北灘</button><button data-flag="1">中橋</button><button data-flag="2">南原</button></div>
-        <div class="army-buttons"><button id="rally-order">跟隨英雄</button><button id="watch-army">觀察行軍</button></div></div>
+        <div class="army-buttons"><button id="rally-order">跟隨英雄</button><button id="gather-order" aria-keyshortcuts="G" aria-pressed="false">全軍集結</button><button id="watch-army">觀察行軍</button></div></div>
       <div class="clock-line"><span id="phase-badge"></span><span><i data-icon="clock"></i> <span id="time-value"></span></span></div>
       <div class="order-line"><span id="window-label"></span><strong id="window-value"></strong></div>
       <button id="appoint">任命所選角色為統領</button><button id="main-action" class="primary-button"></button>

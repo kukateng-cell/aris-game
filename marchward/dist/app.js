@@ -127,6 +127,9 @@
       if(metal||magic)layer('triangle',magic?950:1410,magic?1420:820,.19,.056);
     }else if(e.kind==='volley' && e.amount>0){
       if(now-lastHurtSound<.065)return;lastHurtSound=now;layer('sine',128,43,.22,.16);layer('noise',740,260,.14,.13);
+    }else if(e.kind==='prepare'){
+      if(type==='ranger')layer('noise',340,1050,.32,.045);
+      else if(['guard','knight','spearman'].includes(type))layer('noise',320,730,.17,.03);
     }else if(e.kind==='swing'){
       if(type==='ranger')layer('triangle',470,155,.12,.055);
       else if(['mage','warden','storm'].includes(type))layer('sine',310,680,.15,.06);
@@ -139,11 +142,15 @@
     updateHUD();
     $('roster').querySelector('[data-unit="'+id+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
-  function aim(x,y) {
+  function aim(x,y,lane) {
     const unit = game.units[game.selected];
     if (!unit.hp) { notify("角色已撤退，請重新挑戰。"); return; }
-    if (game.aim(unit.id,x,y)) {
-      notify(game.world?MarchGame.companies[game.company].name+'已收到行軍路線':"朝向已調整",1250);
+    const gathering=game.gathering;
+    const issued=gathering?game.gatherAt({x,y},lane):game.world&&game.phase==='command'&&lane!==undefined?
+      game.orderCompany({x,y},game.company,false,lane):game.aim(unit.id,x,y);
+    if (issued) {
+      if(gathering)notify(game.battle.notice,1350);
+      else if(!game.world)notify("朝向已調整",1250);
       chime([392,494],.023);
       updateHUD();
     } else if(game.world && game.phase==='command'){notify('請選擇可通行的地面。');}
@@ -152,6 +159,16 @@
     }
   }
   const field = new Battlefield($("map-scene"), {onSelect:select,onAim:aim});
+  let lastReview=null;
+  function undoOrder(){
+    game.gathering=false;
+    if(!game.undoOrder())return;
+    if(!Object.values(game.orders).some(o=>o.goal)&&game.elapsed===0)lessonStep=0;
+    chime([392,294],.021);updateHUD();
+  }
+  $('undo-order').onclick=undoOrder;
+  $('journey-report').onclick=result;
+  $('last-review').onclick=()=>BattleReview.open(lastReview,showDialog,formatTime,closeDialog);
 
   function buildRoster() {
     $("roster").innerHTML = game.units.map(unit => {
@@ -198,7 +215,17 @@
     text('window-label',game.world?'步卒軍令':'單人戰鬥');
     const tactical=game.world&&(inCommand||game.watchArmy&&phase==='running');
     $('battle-screen').dataset.mode=tactical?'orders':pilot.active()?'hero':'idle';
+    $('battle-screen').dataset.journey=String(!!game.journey);
+    $('wayfarer').hidden=!game.journey;
+    if(game.journey){
+      const earned=game.newUnlocks.map(t=>MarchGame.types[t].name).concat(game.learnedThisBattle.map(s=>s.name));
+      text('journey-title',game.stage.name+' · 勝利'+(earned.length?'　解鎖 '+earned.join('、'):''));
+      text('journey-hint',(touch?'推動搖桿':'WASD 移動 · ← → 轉向')+'，走進路門前往下一站');
+      text('journey-report',touch?'戰報':'戰報 · B');
+    }
     $('army-orders').hidden=!tactical;
+    $('undo-order').hidden=!inCommand||!game.orderHistory.length;
+    text('undo-order',touch?'↶ 撤銷':'↶ 撤銷軍令 · Z');
     $('troop-map').hidden=!game.world||phase!=='running'||game.watchArmy;
     text('troop-map',touch?'指揮':'指揮 M · 暫停');
     $('lane-order').hidden=!game.world||game.stage.plain||!inCommand;text('lane-order','渡河路線 · '+['北灘','中橋','南灘'][game.line]);
@@ -227,17 +254,26 @@
         const remaining=game.mobs.filter(m=>m.hp).length+battle.reserve;
         const total=game.mobs.length+battle.reserve;
         const hold=stage.objective==='堅守',leader=battle.leader;
-        text('objective-kind','平原遭遇戰 · '+stage.objective);
+        text('objective-kind',(stage.province?stage.name:'平原遭遇戰')+' · '+stage.objective);
         text('hp-label',hold?'堅守倒數':leader?'主將生命':'剩餘敵軍（含增援）');
         text('health-numbers',hold?formatTime(Math.ceil(Math.max(0,stage.limit-game.elapsed))):leader?leader.hp+' / '+leader.maxHp:remaining+' / '+total);
         $('hp-fill').style.width=100*(hold?Math.max(0,1-game.elapsed/stage.limit):leader?leader.hp/leader.maxHp:remaining/total)+'%';
       }
-      text('army-state',inCommand?'軍令沙盤 · 時間暫停':'觀察行軍 · 時間流動');
-      text('army-tip',battle.noticeUntil>game.elapsed?battle.notice:inCommand?'選一支隊伍，再點地面下令。':'點「暫停改令」重新部署，或返回英雄。');
+      text('army-state',stage.province?stage.name+' · '+stage.objective+(inCommand?'（暫停）':'（行軍）'):inCommand?'軍令沙盤 · 時間暫停':'觀察行軍 · 時間流動');
+      if(game.gathering)text('army-state','點地面或戰旗集結');
+      text('army-tip',inCommand&&game.orderHistory.length?'確認路線後可觀察行軍，或返回英雄。':battle.noticeUntil>game.elapsed?battle.notice:inCommand?'選一支隊伍，再點地面下令。':'點「暫停改令」重新部署，或返回英雄。');
       for(const b of $('army-orders').querySelectorAll('[data-company]')){
         const key=b.dataset.company,count=living.filter(u=>u.company===key).length;
         b.disabled=!inCommand||!count;b.setAttribute('aria-pressed',String(key===game.company));
-        b.textContent=MarchGame.companies[key].name+' '+count;
+        const order=game.orders[key],flag=order.goal&&flags.find(f=>Math.hypot(f.x-order.goal.x,f.y-order.goal.y)<1);
+        const status=!count?'已撤退':order.escort?'跟隨英雄':!order.goal?'待命':flag?flag.name:order.gather?'集結點':'指定地點';
+        const label=MarchGame.companies[key].name+' '+count;
+        if(b.dataset.route!==status||b.dataset.label!==label||b.dataset.input!==(touch?'touch':'mouse')){
+          b.dataset.label=label;b.dataset.route=status;b.dataset.input=touch?'touch':'mouse';
+          const shortcut=Object.keys(MarchGame.companies).indexOf(key)+1;
+          b.innerHTML='<span>'+(touch?'':'<kbd>'+shortcut+'</kbd>')+label+'</span><small>'+status+'</small>';
+          b.setAttribute('aria-keyshortcuts',String(shortcut));
+        }
       }
       for(const b of $('army-orders').querySelectorAll('[data-flag]')){
         const flag=flags[Number(b.dataset.flag)];
@@ -246,6 +282,10 @@
       }
       text('rally-order',game.orders[game.company].escort?'停止跟隨':'跟隨英雄');
       $('rally-order').disabled=!inCommand||!living.some(u=>u.company===game.company);
+      $('gather-order').disabled=!inCommand||!living.length;
+      $('gather-order').setAttribute('aria-pressed',String(game.gathering));
+      text('gather-order',game.gathering?'取消選點':touch?'全軍集結':'全軍集結 G');
+      if(game.gathering)text('army-tip','點一下集結位置，所有仍在場的部隊都會前往。');
       text('watch-army',inCommand?'觀察行軍':'暫停改令');
     }
     text('window-value',['won','lost'].includes(phase)?'已結束':'Esc 隨時暫停');
@@ -320,7 +360,7 @@
     ];
     if(!pilot.requiresLock){
       rows.splice(0,4,
-        ['compass','移動與視角','左手拖曳搖桿移動，右手在戰場空白處滑動轉向。點「切換到第三人稱」即可看見英雄。'],
+        ['compass','移動與視角','左手拖曳搖桿移動，右手在戰場空白處滑動轉向。點左上「視角」切換第一、第三人稱。可在「選單」調整視野。'],
         ['swords','普攻與技能','長按右下角的普攻可連續攻擊。點技能或位移圖示出招，倒數結束後可以再次使用。'],
         ['squad','指揮部隊','點「指揮」暫停，先選隊伍，再點地圖或「跟隨英雄」。點「觀察行軍」看部隊移動，點「返回英雄」親自帶隊。'],
         ['spark','學習招式','完成三堂訓練後，到主畫面開啟「技能研習」，花費能力點解鎖和強化招式。']);
@@ -350,11 +390,13 @@
     showDialog(title('SKILL BOOK',hero.name+' · 技能研習')+'<p class="dialog-desc">等級 '+game.level(t)+'　可用能力點 '+points+'。每 30 經驗升一級，獲得 1 點。無盡首次通過每組三波再得 1 點。訓練課提供試用招式，實戰技能在這裡點亮。二階、三階分別縮短基礎冷卻 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
   }
   const modeGroups=[
-    ['新手訓練',[6,7,8]],['北境軍團會戰',[0,1,2]],['英雄試煉與遭遇戰',[3,4,5]],['無盡挑戰',[9]],['長風平原 · 遭遇戰',MarchGame.stages.map((s,i)=>s.plain?i:null).filter(i=>i!==null)]
+    ['王國版圖 · 東境遠征',MarchGame.provinces.map(p=>p.id)],
+    ['新手訓練',[6,7,8]],['北境軍團會戰',[0,1,2]],['英雄試煉與遭遇戰',[3,4,5]],['無盡挑戰',[9]],['長風平原 · 遭遇戰',MarchGame.stages.map((s,i)=>s.plain&&!s.province?i:null).filter(i=>i!==null)]
   ];
   let lessonStep=0;
   function accessHint(i){
     if(game.canEnterStage(i))return '可進入';
+    if(stages[i].province)return '先佔領'+Kingdom.missing(game,stages[i]).join('、');
     if(i===7)return '先用此英雄完成營地初試';
     if(i===8)return '先用此英雄完成主動技能演練';
     return '先通過「'+MarchGame.stages[i-1].name+'」，或完成此英雄的三堂訓練';
@@ -370,11 +412,12 @@
     const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+lessonHint(hint)+'</p></li>').join('');
     const action=here?dialogButton('close','返回戰場',true):allowed?
       '<button class="primary-button" data-deploy="'+i+'">開始'+(i>=6&&i<=8?'練習':'挑戰')+'</button>':'<p>'+accessHint(i)+'</p>';
-    const generalTip=(i<3||stages[i].plain)?'<p class="dialog-desc"><strong>★ 赤騎將・赫嵐</strong>　'+
+    const generalTip=(i<3||stages[i].plain||stages[i].province)?'<p class="dialog-desc"><strong>★ 赤騎將・赫嵐</strong>　'+
       (stages[i].objective==='主將'?'他會隨援軍登場，擊退他即可獲勝。':'他會率領中路部隊進場。')+
       '看到紅色路線時往側面移動。他在突進後會喘息 1.6 秒，這時部隊可打出完整傷害。生命降至一半後，他會更頻繁地突進。</p>':'';
-    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+generalTip+'<ol class="brief-steps">'+steps+'</ol>'+
-      '<div class="dialog-actions">'+(homeVisible&&stages[i].plain?dialogButton('plains','返回平原地圖'):dialogButton('atlas','關卡總覽'))+action+'</div>','brief');
+    const commands=generalTip?'<p class="dialog-desc">暫停時先選隊伍，再點戰旗或地面。點「全軍集結」再指定一處，三隊就會一起前往。勝利後走進路門前往下一站。'+(pilot.requiresLock?'按 1、2、3 選隊，G 集結，Z 撤銷，B 看戰報。':'')+'</p>':'';
+    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+commands+generalTip+'<ol class="brief-steps">'+steps+'</ol>'+
+      '<div class="dialog-actions">'+(homeVisible&&stages[i].province?dialogButton('realm','王國版圖'):homeVisible&&stages[i].plain?dialogButton('plains','返回平原地圖'):dialogButton('atlas','關卡總覽'))+action+'</div>','brief');
   }
   function lessonHint(hint){
     if(pilot.requiresLock)return hint;
@@ -398,11 +441,18 @@
     text('lesson-count','本關教學　'+(lessonStep+1)+' / '+entries.length);
     text('lesson-heading',heading);text('lesson-hint',lessonHint(hint));
   }
-  function resetStage(i) {
-    pilot.release();
+  function resetStage(i,walking=false) {
+    if(walking)pilot.clear();else pilot.release();
     if(dialog.open)dialog.close();
     clearTimeout(noticeTimer); $("map-notice").classList.remove("show");
     game.reset(i);lessonStep=0;
+    if(walking){
+      game.start();
+      if(game.world){game.openOrders();pilot.release();}
+      lastFrame=performance.now();
+      chime([392,523,659],.025);
+      notify('抵達 '+game.stage.name+(game.world?' · 請部署部隊':''),2100);
+    }
     lastPhase=game.phase; lastResult=""; lastCombatSound=game.eventId;
     buildRoster(); updateHUD(); field.draw(game);
   }
@@ -412,17 +462,23 @@
   }
   function result() {
     const won=game.phase==="won";
+    if(game.record)lastReview=game.record;
     if(game.stage.endless){showDialog(title('ENDLESS WATCH','無盡挑戰結束')+'<p class="dialog-desc">抵達第 '+game.wave+' 波，累計擊退 '+game.defeated+' 名敵人。經驗與波次獎勵已保留，目前可分配 '+game.points(game.chosenType)+' 點。</p><div class="dialog-actions">'+dialogButton('home','返回主畫面',true,'camp')+'</div>','result');return;}
-    const next=game.stage.plain?(game.stageIndex+1<stages.length?game.stageIndex+1:null):MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
+    const next=game.stage.plain?(stages[game.stageIndex+1]?.mapX?game.stageIndex+1:null):MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
     let note=won ? stages[game.stageIndex].fort+"的旗幟已經降下，你贏得了這場戰役。" : "留意敵人的蓄力與地面預警，利用走位和攻擊收勢尋找反擊機會。經驗已保留。";
-    if(game.stage.plain)note=game.events.at(-1)?.text+'。'+game.stage.name+'的戰報已送返營地。';
+    if(game.stage.province){
+      const n=Kingdom.count(game);
+      note=won?game.stage.name+'已歸入嵐川王國。'+(n===MarchGame.provinces.length?'兩路會師，東境七地全數收復。':'已佔領 '+n+' / '+MarchGame.provinces.length+' 處領地。'):
+        game.events.at(-1)?.text+'。先前取得的領地仍然保留。';
+    }
+    else if(game.stage.plain)note=game.events.at(-1)?.text+'。'+game.stage.name+'的戰報已送返營地。';
     else if(game.world)note=won?['石津簽下通商約，第一批車馬從灰石河東岸啓程。霧松關仍擋在山口。','霧松軍收起戰旗。守望者交出山道圖，帶遠征軍穿過霧松林。','冠嶺聯軍退出平原。三國商道相連，遊騎騎士邀你前往林地，爭取邊境英雄的效忠。'][game.stageIndex]:(game.events.at(-1)?.text||'遠征軍撤回營地。');
     if(game.duel) note=won ? game.stage.rival+"收起武器，向你的角色致意。" : game.stage.tactic;
     if(game.swarm) note=won?(game.stage.training?'本次訓練完成，繼續下一場練習。':'巡兵已經全部退場。'):"已擊退 "+game.defeated+" 名巡兵。經驗已保留，可以重新練習。";
     if(game.learnedThisBattle.length)note+=' 開放研習：'+game.learnedThisBattle.map(s=>controlLabel(s.key)+' · '+s.name).join('、')+'。';
     if(won && game.newUnlocks.length)note+=' 新角色已解鎖：'+game.newUnlocks.map(type=>MarchGame.types[type].name+'（'+controlLabel('Shift')+' · '+MarchGame.types[type].mobility.short+'）').join('、')+'。已加入角色庫，可在主畫面單獨選擇出戰。';
-    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"訓練完成":game.swarm?"林道大捷":game.duel?"決鬥勝利":"會戰勝利"):(alive?(game.swarm?"迎戰超時":game.duel?"決鬥超時":"遠征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>戰役用時</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已擊退':game.duel?'對手生命':'我軍餘部')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.world?game.troops.filter(u=>u.hp).length+' / '+game.troops.length:game.target.hp)+'</b></div><div><span>出戰角色</span><b>'+alive+' / '+game.units.length+'</b></div></div><div class="dialog-actions">'+dialogButton("home","返回主畫面",true,"camp")+dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一場戰役":"再次出征",false,"flag")+'</div>',"result");
+    showDialog(title(won?"VICTORY · CAMPAIGN REPORT":"CAMPAIGN REPORT",won?(game.stage.training?"訓練完成":game.swarm?"林道大捷":game.duel?"決鬥勝利":"會戰勝利"):(alive?(game.swarm?"迎戰超時":game.duel?"決鬥超時":"遠征受挫"):"角色已撤退"))+'<p class="dialog-desc">'+note+'</p><div class="result-stats"><div><span>戰役用時</span><b>'+formatTime(game.elapsed)+'</b></div><div><span>'+(game.swarm?'已擊退':game.duel?'對手生命':'我軍餘部')+'</span><b>'+(game.swarm?game.defeated+' / '+game.swarmTotal:game.world?game.troops.filter(u=>u.hp).length+' / '+game.troops.length:game.target.hp)+'</b></div><div><span>出戰角色</span><b>'+alive+' / '+game.units.length+'</b></div></div>'+(game.record?BattleReview.summary(game.record):'')+'<div class="dialog-actions">'+dialogButton("home","返回主畫面",true,"camp")+(game.journey?dialogButton('close','繼續行軍',true,'flag')+(game.stage.province?dialogButton('realm','王國版圖',false,'map'):''):game.stage.province?dialogButton("realm","返回王國版圖",true,"map")+(won?"":dialogButton("restart-"+game.stageIndex,"再次出征",false,"flag")):dialogButton(won&&next!==null?"restart-"+next:"restart-"+game.stageIndex,won&&next!==null?"下一場戰役":"再次出征",false,"flag"))+'</div>',"result");
   }
   function onMainAction() {
     if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
@@ -449,6 +505,9 @@
   ];
   let routePage;
   function renderHome(resetRoute=true){
+    $('last-review').hidden=!lastReview;
+    if(lastReview)text('last-review','▷ 上場回放 · '+lastReview.stage.name+'　'+formatTime(lastReview.frames.at(-1).time));
+    text('realm-count',Kingdom.count(game)+' / '+MarchGame.provinces.length);
     const type=game.chosenType,t=MarchGame.types[type];
     text('home-talents','技能研習 · '+game.points(type)+' 點可分配');
     const expedition=nextExpedition();
@@ -492,7 +551,7 @@
   function enterFromHome(startInCommand=false){
     if(!game.canEnterStage(homeStage))return;
     resetStage(homeStage);homeVisible=false;$('home-screen').hidden=true;$('battle-screen').hidden=false;
-    if((startInCommand===true || game.stage.plain) && game.world && game.start()){game.openOrders();updateHUD();}
+    if((startInCommand===true || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
     else onMainAction();
   }
   $('home-heroes').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b||b.disabled)return;if(game.setType(0,b.dataset.hero)){homeStage=game.recommendedFor();saveProgress();renderHome();}});
@@ -502,30 +561,32 @@
   $('troop-map').onclick=()=>{if(game.openOrders()){pilot.release();updateHUD();}};
   $('army-orders').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.company)game.selectCompany(b.dataset.company);
+    if(b.id==='gather-order')game.gathering=!game.gathering;
+    if(b.dataset.company){game.gathering=false;game.selectCompany(b.dataset.company);}
     if(b.dataset.flag!==undefined){
       const lane=Number(b.dataset.flag),flag=game.battle.flags[lane];
-      game.orderLane(lane);aim(flag.x,flag.y);
+      aim(flag.x,flag.y,lane);
     }
-    if(b.id==='rally-order')game.toggleEscort();
+    if(b.id==='rally-order'){game.gathering=false;game.toggleEscort();}
     if(b.id==='watch-army'){
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
     updateHUD();
   };
-  $('lane-order').onclick=()=>{game.orderLane((game.line+1)%3);updateHUD();};
+  $('lane-order').onclick=()=>{game.gathering=false;game.orderLane((game.line+1)%3);updateHUD();};
   $('home-talents').onclick=talents;
   function nextExpedition(){return [0,1,2,3,4,5].find(i=>!game.completedStages.includes(i))??0;}
   $('expedition-enter').onclick=()=>{homeStage=nextExpedition();enterFromHome(true);};
   $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
   $('plain-map').onclick=()=>openPlainMap(game,showDialog,title);
+  $('kingdom-map').onclick=()=>Kingdom.open(game,showDialog);
   $('home-atlas').onclick=()=>stagePicker();
   $('touch-lesson').onclick=()=>briefing(game.stageIndex);
   function fieldMenu(){
     const actions=[['help','本關教學'],['stages','關卡總覽'],['nav-codex','角色圖鑑'],
       ['speed','行軍速度 ×'+speed],['sound',soundEnabled?'關閉音效':'開啟音效'],
-      ['reset','重新部署'],['battle-home','返回主畫面']];
+      ['wide','視野 · '+(pilot.wide?'廣角':'標準')],['reset','重新部署'],['battle-home','返回主畫面']];
     if(document.fullscreenEnabled)actions.push(['fullscreen',document.fullscreenElement?'退出全螢幕':'進入全螢幕']);
     const items=actions.map(([id,label])=>'<button class="paper-button" data-tool="'+id+'">'+label+'</button>').join('');
     showDialog(title('MARCHWARD',game.stage.name)+'<div class="field-tools">'+items+'</div><div class="dialog-actions">'+dialogButton('close','返回戰場',true)+'</div>','field-tools');
@@ -576,12 +637,24 @@
     const b=e.target.closest("button"); if (!b) return;
     if(b.dataset.tool){
       const id=b.dataset.tool;
+      if(id==='wide'){
+        pilot.wide=!pilot.wide;pilot.groundKey='';
+        try{localStorage.setItem('marchward-wide',pilot.wide?'on':'off');}catch{}
+        fieldMenu();return;
+      }
       if(id==='fullscreen')closeDialog();
       $(id).click();
       if(id==='speed'||id==='sound')fieldMenu();
       return;
     }
     if(b.dataset.action==='plains'){openPlainMap(game,showDialog,title);return;}
+    if(b.dataset.action==='review'){BattleReview.open(game.record,showDialog,formatTime,result);return;}
+    if(b.dataset.action==='realm'){
+      const retry=game.phase==='lost'?game.stage:game.phase==='won'?MarchGame.provinces.find(p=>
+        p.requires.includes(game.stageIndex)&&game.canEnterStage(p.id)&&!game.completedStages.includes(p.id)):null;
+      if(!homeVisible)showHome();
+      Kingdom.open(game,showDialog,retry);return;
+    }
     if(b.dataset.brief!==undefined){briefing(Number(b.dataset.brief));return;}
     if(b.dataset.action==='atlas'){stagePicker();return;}
     if(b.dataset.deploy!==undefined){
@@ -602,11 +675,21 @@
     else if(b.dataset.action==="gate"){closeDialog();aim(game.target.x,game.target.y);}
     else if(b.dataset.action?.startsWith("restart-")){
       resetStage(Number(b.dataset.action.slice(8)));
-      if(game.stage.plain && game.start()){game.openOrders();updateHUD();}
+      if((game.stage.plain||game.stage.province) && game.start()){game.openOrders();updateHUD();}
     }
   });
   document.addEventListener("keydown",e=>{
     if(homeVisible || dialog.open || rotate.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(game.journey){
+      if(e.code==='KeyB'){e.preventDefault();result();}
+      return;
+    }
+    if(game.phase==='command'&&game.world&&!e.shiftKey){
+      if(e.code==='KeyG'){e.preventDefault();$('gather-order').click();return;}
+      if(e.code==='KeyZ'){e.preventDefault();undoOrder();return;}
+      const company=Object.keys(MarchGame.companies)[Number(e.key)-1];
+      if(company){e.preventDefault();$('army-orders').querySelector('[data-company="'+company+'"]').click();return;}
+    }
     if(e.code==='KeyM'&&game.world&&(game.phase==='command'||game.watchArmy)){
       e.preventDefault();e.stopPropagation();onMainAction();return;
     }
@@ -623,7 +706,12 @@
     lastFrame=now;
     if(homeVisible || document.hidden || rotate.open){requestAnimationFrame(advance);return;}
     pilot.syncInputState();
-    if (!homeVisible && !document.hidden && !dialog.open && !pilot.suspended) game.tick(step*(game.phase==="command"?1:speed));
+    if(!dialog.open&&!pilot.suspended){
+      if(game.journey){
+        const destination=game.walkJourney(step);
+        if(destination!==null)resetStage(destination,true);
+      }else game.tick(step*(game.phase==="command"?1:speed));
+    }
     if(!homeVisible && game.upgradePending && !dialog.open)runUpgrade();
     if(game.practiceRevision!==lastPracticeRevision){
       lastPracticeRevision=game.practiceRevision;
@@ -632,7 +720,7 @@
       if(learned.length){notify('可在技能研習點亮：'+learned.map(s=>controlLabel(s.key)+' · '+s.name).join('、'),3800);chime([523,659,784],.025);}
     }
     if(game.phase!==lastPhase) {
-      if(game.phase==="command"){chime([523,659]);if(pilot.requiresLock)notify(game.swarm?"指揮時機 · 點選小兵調整方向":game.duel?"指揮時機 · 點選對手或符印轉向":"時間已暫停 · 選擇部隊後下令",3100);}
+      if(game.phase==="command"){chime([523,659]);if(pilot.requiresLock&&!game.world)notify(game.swarm?"指揮時機 · 點選小兵調整方向":game.duel?"指揮時機 · 點選對手或符印轉向":"時間已暫停 · 選擇部隊後下令",3100);}
       if(lastPhase==='command')$('map-notice').classList.remove('show');
       lastPhase=game.phase; updateHUD();
     }
@@ -646,7 +734,12 @@
         buildRoster();
         chime([392,494,587,784]);
       }else chime([392,330,262]);
-      result();
+      if(game.phase==='won'&&game.beginJourney()){
+        if(game.record)lastReview=game.record;
+        pilot.clear();lastCombatSound=game.eventId;
+        $('map-notice').classList.remove('show');
+        updateHUD();
+      }else result();
     }
     if(!homeVisible && !document.hidden && !dialog.open){
       for(const event of game.events)if(event.id>lastCombatSound){

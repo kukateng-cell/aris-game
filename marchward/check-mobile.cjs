@@ -49,6 +49,27 @@ async function main(){
     await page.waitForSelector('#rotate-device');
     await orient(landscape);
     assert.doesNotMatch(await page.innerText('#home-skills'),/左鍵|右鍵|Shift/);
+    await tap('#kingdom-map');
+    for(const viewport of [{width:568,height:320},landscape]){
+      await orient(viewport);
+      await checkLayout('.province-pin,.realm-intel button');
+      assert.equal(await page.locator('.province-pin[data-status=open]').count(),2);
+      await tap('[data-region="28"]');
+      assert.match(await page.innerText('.realm-lock'),/白脊關、潮汐口/);
+      await tap('[data-region="22"]');
+    }
+    await tap('[data-deploy="22"]');
+    await page.waitForFunction(()=>testGame.stage.province && testGame.phase==='command');
+    await tap('#main-action');
+    await page.waitForSelector('#pilot-pad');
+    await page.evaluate(()=>testGame.finish('won','test'));
+    await tap('#journey-report');
+    await tap('[data-action="realm"]');
+    assert.equal(await page.getAttribute('[data-region="22"]','data-status'),'own');
+    await page.reload();
+    await tap('#kingdom-map');
+    assert.equal(await page.getAttribute('[data-region="24"]','data-status'),'open');
+    await tap('#close-dialog');
     await tap('#plain-map');
     assert.equal(await page.locator('.map-battle').count(),12);
     for(const viewport of [landscape,{width:568,height:320}]){
@@ -87,6 +108,10 @@ async function main(){
     await checkLayout(hero);
     await orient(landscape);
     await checkLayout(hero);
+    assert(await page.evaluate(()=>{
+      const tiles=Array.from(document.querySelectorAll('.ability-tile'),b=>b.getBoundingClientRect());
+      return tiles.every((a,i)=>tiles.slice(i+1).every(b=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom)>=13));
+    }),'skill spacing');
     const cdp=await page.context().newCDPSession(page);
     const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
     const stick=await point('#pilot-pad',1,.5,.2),look=await point('#eyes',2,.52,.48);
@@ -112,8 +137,9 @@ async function main(){
     await tap('#main-action');
     await page.waitForSelector('#pilot-pad');
     await checkLayout(hero);
+    assert.match(await page.getAttribute('#eyes','aria-label'),/第三/);
     await tap('#switch-view');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('marchward-view')),'third');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('marchward-view')),'first');
     await tap('#main-action');
     await page.waitForFunction(()=>testGame.paused);
     await tap('#main-action');
@@ -122,6 +148,8 @@ async function main(){
     await page.waitForSelector('#army-orders');
     await checkLayout(orders);
     await tap('#field-menu');
+    await tap('[data-tool="wide"]');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('marchward-wide')),'off');
     await orient(portrait);
     await orient(landscape);
     await tap('[data-tool="battle-home"]');

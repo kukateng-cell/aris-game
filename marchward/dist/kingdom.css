@@ -1,0 +1,77 @@
+#home-screen #kingdom-map{background:linear-gradient(#b46a36,#8e3f28);border:1px solid #efc982;color:#fff1c8}
+#home-screen #plain-map{background:#254e42;color:#f3dfae;border-color:#9c9167}
+#home-screen .mode-links{display:flex;gap:10px}
+#home-screen .mode-links button{flex:1 1 auto;width:auto;min-width:0}
+#home-screen #kingdom-map small{margin-left:8px;font:600 12px Georgia;color:#ffdfa3}
+#dialog[data-view=realm]{
+  width:min(1300px,97vw);padding:4px;max-height:97dvh;background:#132e29;
+  color:#ffedbb;border-color:#d1af72;overflow:auto;
+}
+#dialog[data-view=realm] .dialog-body{background:#1d3a31;border:1px solid #a08352;padding:12px}
+#dialog[data-view=realm] .close-dialog{position:absolute;float:none;top:10px;right:10px;background:#133229;color:#ffe5a5;border:1px solid #a18961;height:40px;width:40px}
+.realm-header,.realm-title{display:flex;align-items:center;gap:16px}
+.realm-header{padding-right:54px;margin-bottom:10px;min-height:40px}
+#dialog .realm-header h2{font:700 clamp(18px,2vw,27px) var(--serif);letter-spacing:.14em;margin:0;color:#fff0c6}
+.realm-header strong{font-size:14px;color:#efd192}
+.realm-header span{color:#cedace;font-size:13px}
+.realm-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,24%,308px);gap:12px}
+.realm-chart{position:relative;isolation:isolate;background:#61928c;border:1px solid #c6ac79;min-height:240px;height:min(52vw,76dvh,580px)}
+.realm-chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.realm-chart .province-pin,.realm-home{
+  background:#28362eea;border:1px solid #f4deb2;color:#fff2ce;border-radius:5px;font:600 clamp(12px,1.4vw,17px) var(--serif);
+  padding:6px 10px;white-space:nowrap;position:absolute;transform:translate(-50%,0);box-shadow:0 2px 5px #35211255;
+}
+.realm-chart .province-pin::after{content:'';position:absolute;inset:-36px -5px -4px}
+.realm-chart .province-pin[data-status=own],.realm-home{background:#125345}
+.realm-home{left:10%;top:51%}
+.realm-chart .province-pin[data-status=open]{background:#873929}
+.realm-chart .province-pin[data-status=own]::before{content:'✓ '}
+.realm-chart .province-pin[data-status=open]::before{content:'◆ ';color:#ffdb7b}
+.realm-chart .province-pin[aria-pressed=true]{outline:2px solid #fff7b4;outline-offset:2px}
+.realm-chart .province-pin:hover{filter:brightness(1.16)}
+.realm-intel{display:flex;flex-direction:column;justify-content:center;background:#122e28;padding:16px;gap:16px;border:1px solid #b0966561;min-width:0}
+.realm-title{justify-content:space-between;gap:4px}
+.realm-title h3{font:700 clamp(18px,1.65vw,25px) var(--serif);color:#fff2cc;margin:0}
+.realm-title span,.realm-intel small{font-size:13px;color:#e1c48b}
+.scout-map{position:relative;background-size:100% 100%;border:1px solid #e7ce8a9c;border-radius:4px;aspect-ratio:1.92}
+.scout-map i{position:absolute;transform:translate(-50%,-50%);color:#fff6da;border:1px solid #ffe5a1;border-radius:50%;text-align:center}
+.scout-ally{left:33%;background:#184f43;width:9px;height:9px}
+.scout-foe{left:73%;background:#823627;font:600 10px/15px system-ui;width:17px;height:17px}
+.intel-copy{font-size:15px;line-height:1.6}
+.intel-copy p{margin:10px 0;color:#d2ded0;font-size:14px}
+.realm-intel .primary-button,.realm-lock{background:#974626;border:1px solid #deb36e;color:#fff0c8;width:100%;padding:10px 6px;min-height:44px;font:600 16px var(--serif);text-align:center}
+.realm-lock{background:#263f35;color:#ebd5a8;border-color:#927d50;font-size:13px}
+@media(max-height:590px),(max-width:850px){
+  #dialog[data-view=realm]{width:99vw;padding:2px;max-height:99dvh}
+  #dialog[data-view=realm] .dialog-body{padding:5px}
+  #dialog[data-view=realm] .close-dialog{top:4px;right:6px;min-height:36px;height:36px;width:40px}
+  .realm-header{min-height:34px;gap:12px;margin:0 0 5px 5px}
+  .realm-header span{font-size:11px}
+  .realm-layout{grid-template-columns:minmax(0,1fr) clamp(190px,27vw,248px);gap:6px}
+  .realm-chart{height:clamp(210px,calc(98dvh - 58px),55vw);min-height:0}
+  .realm-chart .province-pin,.realm-home{min-height:26px;padding:4px 6px;font-size:12px}
+  .realm-chart .province-pin::after{inset:-23px -3px -3px}
+  .realm-intel{padding:8px;gap:6px}
+  .realm-intel .scout-map{align-self:center;width:min(100%,44dvh)}
+  .realm-title span,.realm-intel small{font-size:11px}
+  .intel-copy,.intel-copy p{font-size:12px;line-height:1.4}
+  .intel-copy p{margin:4px 0}
+  .realm-intel .primary-button,.realm-lock{font-size:14px;min-height:39px;padding:6px}
+}
+@media(max-height:350px){
+  .realm-intel{padding:5px;gap:4px}
+  .realm-intel .scout-map{width:33dvh}
+  .intel-copy p{font-size:11px;margin:1px 0}
+  .realm-header span{display:none}
+}
+@media(max-width:720px){
+  #home-screen .mode-links{gap:5px}
+  #home-screen .mode-links button{font-size:12px;padding:6px}
+  .realm-chart .province-pin,.realm-home{font-size:11px;padding:3px}
+  .realm-chart .province-pin::after{inset:-17px 0 -3px}
+  .realm-chart .province-pin[data-status=open]::before{content:''}
+}
+@media(max-width:535px) and (pointer:fine){
+  .realm-layout{grid-template-columns:1fr}
+  .realm-intel .scout-map{display:none}
+}

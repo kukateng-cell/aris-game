@@ -13,6 +13,7 @@ async function main(){
       for(const m of living)g.hitTarget('attack',g.units[0],1000,'test fixture',m);g.tick(3);
     }});await p.waitForTimeout(80);
   };
+  const report=async()=>{await p.locator('#journey-report').waitFor();await p.keyboard.press('b');await p.locator('#dialog[data-view=result]').waitFor();};
   const home=async()=>{await p.locator('[data-action="home"]').click();await p.locator('#home-screen').waitFor({state:'visible'});assert(await p.locator('#battle-screen').isHidden());assert.equal(await p.evaluate(()=>!!document.pointerLockElement),false);};
   try{
     await p.addInitScript(()=>{let value;Object.defineProperty(globalThis,'MarchGame',{configurable:true,get(){return value;},set(Original){value=class extends Original{constructor(...args){super(...args);globalThis.testGame=this;}};}});});
@@ -32,11 +33,11 @@ async function main(){
     await p.keyboard.press('m');await locked();
     await p.keyboard.press('v');await p.waitForTimeout(150);
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();
-    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),22);
-    for(let i=0;i<22;i++){
+    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),29);
+    for(let i=0;i<29;i++){
       await p.locator('[data-brief="'+i+'"]').click();
       assert.equal(await p.locator('.brief-steps li').count(),3);
-      assert.equal(await p.locator('[data-deploy]').count(),i>=10||[0,6,9].includes(i)?1:0);
+      assert.equal(await p.locator('[data-deploy]').count(),(i>=10&&i<=23)||[0,6,9].includes(i)?1:0);
       await p.locator('#close-dialog').click();await p.locator('#home-atlas').click();
     }
     await p.locator('[data-brief="9"]').click();await p.locator('[data-deploy="9"]').click();
@@ -59,21 +60,21 @@ async function main(){
     await p.keyboard.down('w');await p.waitForFunction(()=>Math.hypot(testGame.target.x-testGame.units[0].x,(testGame.target.y-testGame.units[0].y)/1.95)<3);await p.keyboard.up('w');await p.waitForFunction(()=>document.getElementById('lesson-count').textContent.includes('2 / 3'));
     await p.mouse.click(720,450);await p.waitForFunction(()=>testGame.mobs[0].hp<40);
     await p.waitForFunction(()=>window.noiseStarts>=2&&testGame.events.some(e=>e.kind==='attack'&&e.impact==='metal'&&e.amount>0));
-    await clear();await p.locator('dialog[open]').waitFor();assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),30);assert(await p.evaluate(()=>testGame.learned('guard')));
+    await clear();await report();assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),30);assert(await p.evaluate(()=>testGame.learned('guard')));
     await home();assert(await p.locator('[data-home-stage="8"]').isDisabled());assert(await p.locator('[data-home-stage="0"]').isEnabled());
     await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),7);await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');
     assert.equal(await p.evaluate(()=>testGame.mobilityLearned('guard')),false);
-    await p.mouse.click(720,450,{button:'right'});await p.locator('dialog[open]').waitFor();assert(await p.evaluate(()=>testGame.mobilityLearned('guard')));
+    await p.mouse.click(720,450,{button:'right'});await report();assert(await p.evaluate(()=>testGame.mobilityLearned('guard')));
     await home();await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),8);
-    await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');await p.keyboard.press('Shift');await p.locator('dialog[open]').waitFor();
+    await clear();assert.equal(await p.evaluate(()=>testGame.phase),'running');await p.keyboard.press('Shift');await report();
     assert(await p.evaluate(()=>testGame.trainingComplete('guard')));assert.equal(await p.evaluate(()=>testGame.practiceXP.guard),120);
     await home();await shot('home-graduated');await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),0);
     assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['guard']);await shot('single-swordsman');
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();await p.locator('#home-heroes [data-hero="spearman"]').click();
     assert.equal(await p.evaluate(()=>testGame.units[0].type),'spearman');assert(await p.locator('[data-home-stage="0"]').isEnabled());assert(await p.locator('[data-home-stage="7"]').isDisabled());
     await enter();assert.equal(await p.evaluate(()=>testGame.stageIndex),6);assert.deepEqual(await p.evaluate(()=>testGame.units.map(u=>u.type)),['spearman']);
-    await clear();await p.locator('dialog[open]').waitFor();await home();await enter();await p.keyboard.press('e');await p.waitForFunction(()=>testGame.lessonUsed.primary);await clear();await p.locator('dialog[open]').waitFor();
-    await home();await enter();await p.keyboard.press('Shift');await p.waitForFunction(()=>testGame.lessonUsed.mobility);await clear();await p.locator('dialog[open]').waitFor();await home();
+    await clear();await report();await home();await enter();await p.keyboard.press('e');await p.waitForFunction(()=>testGame.lessonUsed.primary);await clear();await report();
+    await home();await enter();await p.keyboard.press('Shift');await p.waitForFunction(()=>testGame.lessonUsed.mobility);await clear();await report();await home();
     assert(await p.evaluate(()=>testGame.trainingComplete('spearman')));await p.reload();assert.equal(await p.evaluate(()=>testGame.chosenType),'spearman');assert.equal(await p.locator('#roster [data-unit]').count(),1);
     console.log('PASS: main menu, mobile layout, one initial swordsman, solo stages, actual basic attacks, campaign-gated right-click/Shift and independent hero training with saved selection');
     await enter();await p.evaluate(()=>testGame.finish('lost','test'));await p.locator('dialog[open]').waitFor();await home();assert(await p.locator('#home-screen').isVisible());

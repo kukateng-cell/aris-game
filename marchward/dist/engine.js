@@ -6,6 +6,11 @@
   const ASPECT = 1.95;
   const COMMAND_INTERVAL = 9;
   const COMMAND_DURATION = 7;
+  // Seconds to contact / end of recovery. The renderers read the same clock.
+  const ATTACK_TIMING={
+    guard:[.36,.86],spearman:[.46,.94],knight:[.42,.93],ranger:[.56,1.05],
+    mage:[.4,.88],warden:[.4,.88],storm:[.4,.88]
+  };
   const COMPANIES = {
     infantry:{name:'盾衛',type:'guard',count:16,hp:138,speed:3.3,range:3.4,damage:16,interval:1.55},
     archers:{name:'遊弓',type:'ranger',count:12,hp:82,speed:3.5,range:11,damage:13,interval:2.1},
@@ -92,6 +97,45 @@
       region:'長風平原',chapter:'遭遇戰 '+(i+1),fort:name,hp:1,limit:duration,
       tier:Math.floor(i/3),theme:Math.floor(i/4)});
   });
+  // Region order is part of the save format. Each entry also defines its battle.
+  const PROVINCES=[
+    {name:'蘆灣渡',site:[27,27],via:[],terrain:'河谷',objective:'奪旗',theme:0,tier:0,
+      groups:[7,10,6],reserve:7,lane:2,arrival:36,limit:160,
+      zones:[['reed',38,39,8,10],['reed',68,72,7,10]],
+      detail:'灰石河貫穿南北。中橋和兩處淺灘可渡河，蘆葦地會拖慢行軍。'},
+    {name:'金穗原',site:[27,73],via:[],terrain:'麥田',objective:'清場',theme:1,tier:0,
+      groups:[6,9,7],reserve:8,lane:0,arrival:20,limit:145,
+      zones:[['wheat',47,26,14,16],['wheat',60,77,16,13],['road',52,52,36,6]],
+      detail:'兩片麥田夾著驛道。金色大道上行軍加快兩成，麥田中減速兩成。'},
+    {name:'蒼杉林',site:[47,25],via:[0],terrain:'森林',objective:'堅守',theme:2,tier:1,
+      groups:[11,5,9],reserve:11,lane:2,arrival:21,limit:56,
+      zones:[['wood',48,27,13,23],['wood',58,72,17,14],['road',54,53,29,4]],
+      detail:'杉林環繞營地，林帶內減速三成。中央林道是通往東邊的快線。'},
+    {name:'雙泉澤',site:[47,70],via:[1],terrain:'濕地',objective:'主將',theme:2,tier:1,
+      groups:[8,11,7],reserve:12,lane:1,arrival:19,limit:155,
+      zones:[['marsh',44,41,10,14],['marsh',61,62,11,16],['reed',55,21,13,8]],
+      detail:'兩片藍綠色沼澤交錯，涉水時速度減半。南緣有一條乾燥的草坡。'},
+    {name:'白脊關',site:[67,30],via:[2],terrain:'山隘',objective:'主將',theme:2,tier:2,
+      groups:[7,14,8],reserve:14,lane:0,arrival:22,limit:165,
+      zones:[['scree',50,19,19,23],['scree',52,84,20,20],['road',53,52,24,6]],
+      detail:'兩側碎石坡減速四成。沿著雙塔之間的山道可快速通行。'},
+    {name:'潮汐口',site:[67,75],via:[3],terrain:'河口',objective:'奪旗',theme:1,tier:2,
+      groups:[10,9,13],reserve:15,lane:2,arrival:26,limit:180,
+      zones:[['marsh',38,76,13,15],['marsh',65,22,10,13],['reed',44,18,7,8]],
+      detail:'北灘東側和南灘西側都有潮池，涉水時速度減半。中橋兩端地勢平坦。'},
+    {name:'曜石王城',site:[87,49],via:[4,5],terrain:'王都外城',objective:'主將',theme:1,tier:3,
+      groups:[12,15,11],reserve:16,lane:1,arrival:24,limit:180,
+      zones:[['road',52,52,42,8],['scree',60,28,13,10],['scree',61,77,15,11]],
+      detail:'石鋪大道直抵城下，兩翼的碎石會拖慢行軍。最後一場會戰在城門外展開。'}
+  ];
+  const REGION_START=STAGES.length;
+  const GROUND={wood:['#527359',.7],marsh:['#549495',.5],reed:['#949d55',.75],
+    wheat:['#d9ac4f',.8],scree:['#9c9582',.6],road:['#e6c985',1.2]};
+  PROVINCES.forEach((p,n)=>{
+    Object.assign(p,{id:REGION_START+n,province:true,chapter:'嵐川拓土',region:p.terrain,fort:p.name,
+      plain:p.objective!=='奪旗',hp:1,requires:p.via.map(v=>v+REGION_START)});
+    STAGES.push(p);
+  });
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -168,9 +212,46 @@
     };
   }
 
+  // Record only the information needed for the overhead replay. Positions use
+  // hundredths of a map unit. A zero x-coordinate means the unit is absent.
+  class BattleRecord {
+    constructor(game){
+      this.stage=game.stage;
+      this.groups=['hero',...Object.keys(COMPANIES)];
+      this.soldiers=game.troops.map(u=>u.company);
+      this.hero=game.units[game.captain].name;
+      this.flags=game.stage.plain?[]:game.battle.flags.map(({x,y,name})=>({x,y,name}));
+      this.totals=Object.fromEntries(this.groups.map(key=>[key,{damage:0,defeated:0}]));
+      this.frames=[];this.moments=[];this.next=0;
+    }
+    capture(g,final=false){
+      // Also take a frame on the tick of a milestone, without shifting the
+      // regular half-second samples or recording duplicate timestamps.
+      const due=g.elapsed+1e-7>=this.next;
+      if(!final && !due && !this.changed)return;
+      if(due)this.next+=.5;
+      this.changed=false;
+      const b=g.battle,points=new Uint16Array((1+g.troops.length+g.mobs.length)*2);
+      let i=0;
+      for(const unit of [g.units[g.captain],...g.troops,...g.mobs]){
+        if(unit.hp){points[i]=Math.round(unit.x*100);points[i+1]=Math.round(unit.y*100);}
+        i+=2;
+      }
+      const frame={time:g.elapsed,points,hero:g.units[g.captain].hp,
+        general:b.general?.hp?1+g.troops.length+g.mobs.indexOf(b.general):-1,
+        flags:this.flags.map((_,i)=>b.flags[i].owner),morale:[Math.ceil(b.alliedMorale),Math.ceil(b.enemyMorale)]};
+      if(this.frames.at(-1)?.time===g.elapsed)this.frames.pop();
+      this.frames.push(frame);
+      if(final)this.won=g.phase==='won';
+    }
+    log(time,label){this.moments.push({time,label});this.changed=true;}
+  }
+
   class MarchGame {
     static types = TYPES;
     static stages = STAGES;
+    static provinces=PROVINCES;
+    static ground=GROUND;
     static aspect = ASPECT;
     static world = WORLD;
     static unlocks=UNLOCKS;
@@ -242,12 +323,100 @@
       return !!this.ranks[type][slot]&&this.eligible(type,slot)&&(this.stageIndex!==8||slot!=='ultimate');
     }
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
-    canEnterStage(index){const type=this.units[this.captain].type;return !!STAGES[index]?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));}
+    canEnterStage(index){
+      const stage=STAGES[index],type=this.units[this.captain].type;
+      if(stage?.province)return stage.requires.every(i=>this.completedStages.includes(i));
+      return !!stage?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));
+    }
+    // Join the three existing routes. A branch may only lead to a frontier
+    // the kingdom map has already opened for the current save.
+    destinations(){
+      if(this.phase!=='won'||this.stage.endless)return [];
+      const next=CAMPAIGN[CAMPAIGN.indexOf(this.stageIndex)+1];
+      const plains=STAGES.findIndex(s=>s.mapX!=null);
+      if(this.stage.mapX!=null&&STAGES[this.stageIndex+1]?.mapX!=null)return [this.stageIndex+1];
+      if(CAMPAIGN.includes(this.stageIndex)&&next!==undefined)return this.canEnterStage(next)?[next]:[];
+      const frontier=PROVINCES.filter(p=>this.canEnterStage(p.id)&&!this.completedStages.includes(p.id));
+      if(frontier.length){
+        frontier.sort((a,b)=>Number(b.requires.includes(this.stageIndex))-Number(a.requires.includes(this.stageIndex)));
+        return frontier.map(p=>p.id);
+      }
+      return this.stage.mapX!=null?[0]:[plains];
+    }
+
+    beginJourney(){
+      const ids=this.destinations();
+      if(!ids.length)return false;
+      const hero=this.units[this.captain],origin={x:hero.x,y:hero.y};
+      // Find a clear approach on the actual ground, even when a battle ends
+      // on a bridge or with the player facing a wall. Never relocate the hero.
+      const point=(angle,d)=>({x:origin.x+d*Math.cos(angle),y:origin.y+d*ASPECT*Math.sin(angle)});
+      const clear=(angle,length)=>{
+        for(let i=1;i<=length*5;i++){
+          const {x,y}=point(angle,i/5);
+          if(x<2||x>97||y<4||y>96||!this.walkable(x,y,hero.type==='knight'?.85:.48))return false;
+        }
+        return true;
+      };
+      const exits=[];
+      for(const id of ids){
+        let gate;
+        const facing=exits[0]?.angle??this.yaw;
+        const direction=exits.length&&STAGES[id].site?.[1]>STAGES[exits[0].id].site?.[1]?1:-1;
+        for(const length of [14,11,9,6,4,3.5]){
+          for(let i=0;i<144;i++){
+            const angle=facing+(i%2?direction:-direction)*Math.ceil(i/2)*Math.PI/72;
+            const p=point(angle,length);
+            const radius=length<=6?1.15:2.2;
+            if(exits.length&&(Math.cos(angle-facing)>(length<=6?.9:.83)||distance(p,exits[0])<radius+exits[0].radius+.2))continue;
+            if(clear(angle,length)){gate={...p,id,angle,length,radius};break;}
+          }
+          if(gate)break;
+        }
+        if(gate)exits.push(gate);
+      }
+      if(!exits.length)return false;
+      this.journey={origin,exits,time:0};
+      this.yaw=hero.heading=exits[0].angle;this.pitch=0;
+      hero.evade=null;hero.skillMotion=null;hero.chargeLeft=0;
+      this.input={};
+      return true;
+    }
+
+    walkJourney(seconds){
+      if(!this.journey||this.phase!=='won'||this.paused)return null;
+      const hero=this.units[this.captain],{forward=0,side=0,turn=0}=this.input;
+      const pace=(hero.type==='knight'?7:5.6)/Math.max(1,Math.hypot(forward,side));
+      // Travel runs on its own clock. Battle time, damage and replay stay final.
+      for(let left=seconds;left>1e-8;left-=1/30){
+        const dt=Math.min(1/30,left);
+        this.journey.time+=dt;this.yaw+=turn*2.3*dt;hero.heading=this.yaw;
+        if(!forward&&!side)continue;
+        const c=Math.cos(this.yaw),s=Math.sin(this.yaw);
+        this.moveUnit(hero,hero.x+pace*dt*(forward*c-side*s),hero.y+pace*dt*ASPECT*(forward*s+side*c));
+        const gate=this.journey.exits.find(e=>distance(hero,e)<=e.radius);
+        if(gate&&this.canEnterStage(gate.id))return gate.id;
+      }
+      return null;
+    }
+    terrainAt(x,y){
+      const zones=this.stage.zones;
+      if(zones)for(let i=zones.length-1;i>=0;i--){
+        const [k,cx,cy,rx,ry]=zones[i];
+        if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)return k;
+      }
+      return null;
+    }
+    marchSpeed(u){
+      const ground=this.terrainAt(u.x,u.y);
+      return ground?GROUND[ground][1]:1;
+    }
 
     reset(stageIndex = this.stageIndex) {
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
       this.stage = STAGES[this.stageIndex];
       this.phase = "ready";
+      this.journey=null;this.gathering=false;
       this.paused = false;
       this.elapsed = 0;
       this.runRanks={vitality:0,power:0,recovery:0};
@@ -271,7 +440,7 @@
       this.swarm = Boolean(this.stage.swarm);
       this.world=this.duel || this.swarm ? null : WORLD;
       this.line=1;this.soldierGoal=null;this.watchArmy=false;this.company='infantry';
-      this.orders={};
+      this.orders={};this.orderHistory=[];this.record=null;
       this.troops=[];this.mobs=[];this.battle=null;
       this.fortification=this.world&&!this.stage.plain?MarchGame.fortress(this.castle):null;
       const fort=this.fortification;
@@ -349,6 +518,8 @@
         Object.assign(this.battle,{reserve:this.stage.reserve,reserveLane:this.stage.lane,
           reserveAt:this.stage.arrival,maneuverAt:Infinity,notice:'選一隊，再點平原上的任意位置部署。',nextPursuit:0});
       }
+      if(this.stage.province)Object.assign(this.battle,{reserve:this.stage.reserve,reserveLane:this.stage.lane,
+        reserveAt:this.stage.arrival,notice:this.stage.name+' · '+this.stage.objective+'，選擇部隊後點地圖下令。'});
       for(const [company,stats] of Object.entries(COMPANIES)){
         const lane={infantry:1,archers:0,scouts:2}[company];
         this.orders[company]={lane,goal:null};
@@ -551,10 +722,12 @@
 
     start() {
       if (this.phase !== "ready") return false;
+      if(this.stage.province&&!this.canEnterStage(this.stageIndex)){this.blockedStart='先佔領相連的領地。';return false;}
       if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
+      if(this.battle){this.record=new BattleRecord(this);this.record.capture(this);}
       for (const unit of this.units) unitAction(unit, "march", "行軍中");
       this.emit("launch", "角色已出發");
       return true;
@@ -618,7 +791,14 @@
 
     resumeCommand() {
       if (this.phase !== "command") return false;
+      if(this.orderHistory.length){
+        const names=[...new Set(this.orderHistory.flatMap(o=>o.teams.map(t=>COMPANIES[t.key].name)))];
+        this.record?.log(this.elapsed,names.join('、')+' 接令');
+        this.record?.capture(this);
+        this.orderHistory=[];
+      }
       this.phase = "running";
+      this.gathering=false;
       this.commandLeft = 0;
       this.commandIn = Infinity;
       this.emit("march", "繼續戰鬥");
@@ -626,6 +806,9 @@
     }
 
     emit(kind, text, unit = null, target = null, amount = 0) {
+      if(this.record && ['reinforcements','standard','maneuver','generalDown','won','lost'].includes(kind)){
+        this.record.log(this.elapsed,text);
+      }
       this.events.push({
         id: ++this.eventId, kind, text, t: this.elapsed, unitId: unit?.bow !== undefined ? null : unit?.id ?? null,
         x: unit?.x ?? this.target.x, y: unit?.y ?? this.target.y,
@@ -665,6 +848,7 @@
         if(this.world){
           this.advanceBattle(step);
           if(this.phase!=='running')return;
+          this.record?.capture(this);
         }else if(this.duel && this.target.hp>0)this.rivalAttack(step);
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
@@ -708,7 +892,7 @@
       if(!u.evade && !u.staminaWait)u.stamina=Math.min(100,u.stamina+22*dt);
       u.chargeLeft=Math.max(0,u.chargeLeft-dt);
       if(u.chargeLeft>0)f=Math.max(1,f);
-      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):1)*dt/Math.max(1,Math.hypot(f,side));
+      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):this.marchSpeed(u))*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
         const e=u.evade,progress=e.age/e.total,speed=e.kind==='rootstep'?6:e.kind==='surge'?21:e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
         if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
@@ -724,27 +908,68 @@
       const skill=(k.skill || this.tapSkill) && !u.nextSkill;
       const attack=k.attack || this.tapAttack;this.tapAttack=false;this.tapSkill=false;
       const rolling=u.evade?.kind==='roll';
-      if(skill && !rolling && this.learned(u.type))this.heroSkill(u);
-      if(this.tapAux && !rolling)this.heroAux(u,this.tapAux);
+      // Keep a short follow-through before a buffered bow or polearm action.
+      const handsBusy=()=>u.attackAnimation&&u.attackAnimation.age<u.attackAnimation.hitAt+.1;
+      const handSkill=u.type==='ranger'||u.type==='spearman';
+      if(!rolling&&skill&&this.learned(u.type)){
+        if(handSkill&&handsBusy())u.queuedStrike='primary';
+        else this.heroSkill(u);
+      }
+      if(this.tapAux&&!rolling){
+        if(u.type==='ranger'&&this.tapAux==='secondary'&&handsBusy())u.queuedStrike='secondary';
+        else this.heroAux(u,this.tapAux);
+      }
       this.tapAux=null;
       this.advanceHeroSkills(u,dt);
-      // Basic attacks and skills have separate timers and can overlap.
-      if(attack && !u.nextAttack && !rolling) {
-        u.swing=this.elapsed;u.nextAttack=t.interval;
-        u.attackAnimation={age:0,type:u.type,hitAt:u.type==='ranger'?.26:.18,duration:u.type==='ranger'?.74:.66,struck:false};
-        this.emit('swing',u.name+'準備普通攻擊',u,u);
+      if(!handsBusy()&&!rolling&&u.queuedStrike){
+        const slot=u.queuedStrike;u.queuedStrike=null;
+        if(slot==='primary'&&!u.nextSkill)this.heroSkill(u);
+        if(slot==='secondary')this.heroAux(u,slot);
+      }
+      if((attack||u.queuedBasic)&&!u.nextAttack&&!rolling){
+        u.queuedBasic=!!handsBusy();
+        if(!u.queuedBasic){
+          u.nextAttack=t.interval;
+          this.prepareStrike(u,'basic',...ATTACK_TIMING[u.type]);
+        }
       }
       this.advanceHeroAttack(u,dt);
+    }
+
+    prepareStrike(u,slot,hitAt,duration){
+      u.attackAnimation={age:0,type:u.type,slot,hitAt,duration,struck:false};
+      this.emit('prepare',u.name+'準備出手',u,u);
     }
 
     advanceHeroAttack(u,dt) {
       const a=u.attackAnimation;if(!a)return;
       a.age+=dt;
-      if(!a.struck && a.age>=a.hitAt) {
-        a.struck=true;u.shotAt=this.elapsed;
-        const t=TYPES[a.type],focused=u.focusUntil>this.elapsed,enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
-        if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
-        else if(a.type!=='guard')this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
+      if(!a.struck && a.age+1e-8>=a.hitAt) {
+        a.struck=true;u.shotAt=u.swing=this.elapsed;
+        this.emit('swing',u.name+'出手',u,u);
+        const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
+        if(a.slot==='basic'){
+          const enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
+          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
+          if(a.type==='ranger')this.emit('arrowFlight','普攻',u,enemy||this.skillAim(u)).burstArrow=true;
+          else if(!enemy&&['mage','warden','storm'].includes(a.type))this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
+        }else{
+          this.recordSkillMotion(u,a.slot);
+          if(a.slot==='primary')this.lessonUsed.primary=true;
+          if(a.type==='spearman'){
+            for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
+            u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
+          }else if(a.slot==='secondary'){
+            for(const enemy of this.frontEnemies(u,t.range+2,.65))this.skillHit(u,enemy,32);
+          }else{
+            const enemy=this.frontEnemies(u,t.range+4,.94)[0];
+            if(enemy)this.skillHit(u,enemy,t.power/3);
+            this.emit('arrowFlight',t.skill,u,enemy||this.skillAim(u)).burstArrow=true;
+            if(--u.burstShots>0){
+              a.age-=a.hitAt;a.hitAt=.24;a.duration=.7;a.struck=false;a.repeat=true;
+            }
+          }
+        }
       }
       if(a.age>=a.duration)u.attackAnimation=null;
     }
@@ -770,7 +995,7 @@
       u.evade={kind,struck:new Set(),total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
       this.lessonUsed.mobility=true;
       u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown*this.cdFactor(u.type,'mobility');u.chargeLeft=0;
-      if(kind==='roll')u.attackAnimation=null;
+      if(kind==='roll'){u.attackAnimation=null;u.burstShots=0;u.queuedBasic=false;u.queuedStrike=null;}
       this.emit('evade',ability.name,u,u);return true;
     }
 
@@ -789,7 +1014,7 @@
       foe.dodgeIn=Math.max(0,(foe.dodgeIn??2)-dt);
       const hero=this.units[this.captain],gap=distance(foe,hero);
       const danger=hero.meteor && distance(foe,hero.meteor)<4.5 || hero.chargeLeft>0 && gap<8 ||
-        hero.burstShots>0 && gap<21 || this.elapsed-(hero.swing??-10)<.25 && gap<7;
+        hero.burstShots>0 && gap<21 || (hero.attackAnimation&&!hero.attackAnimation.struck || this.elapsed-(hero.swing??-10)<.25) && gap<7;
       if(!foe.dodgeLeft && !foe.dodgeIn && danger) {
         const a=Math.atan2((victim.y-foe.y)/ASPECT,victim.x-foe.x)+(foe.id%2?1:-1)*Math.PI/2;
         foe.dodgeDX=Math.cos(a);foe.dodgeDY=Math.sin(a);foe.dodgeLeft=.42;foe.dodgeIn=5.5;
@@ -834,6 +1059,11 @@
     heroSkill(u) {
       if(!this.canUse(u.type,'primary'))return false;
       const t=TYPES[u.type];u.nextSkill=t.cooldown*this.cdFactor(u.type,'primary');u.skillSwing=this.elapsed;
+      if(u.type==='ranger'||u.type==='spearman'){
+        if(u.type==='ranger')u.burstShots=3;
+        this.prepareStrike(u,'primary',u.type==='ranger'?.42:.34,.9);
+        return true;
+      }
       this.lessonUsed.primary=true;
       this.recordSkillMotion(u,'primary');
       if(u.type==='warden'){
@@ -848,12 +1078,6 @@
       }else if(u.type==='guard'||u.type==='knight') {
         u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
-      }else if(u.type==='ranger') {
-        u.burstShots=3;u.burstIn=0;
-        this.emit('skill',t.skill,u,u);
-      }else if(u.type==='spearman'){
-        for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
-        u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
       }else {
         u.meteor={...this.skillAim(u),left:.55};
         this.emit('cast',t.skill,u,u.meteor);
@@ -865,16 +1089,18 @@
       const skill=SKILLS[u.type].find(s=>s.slot===slot);
       if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
       u.auxCooldowns[slot]=skill.cooldown*this.cdFactor(u.type,slot);u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
+      if(u.type==='ranger'&&slot==='secondary'){
+        this.prepareStrike(u,slot,.48,.97);return true;
+      }
       this.recordSkillMotion(u,slot);
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
       }else {
-        const targets=u.type==='ranger'?this.frontEnemies(u,TYPES[u.type].range+2,.65):
-          this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
+        const targets=this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
         for(const enemy of targets){
           if(['mage','warden','storm'].includes(u.type))enemy.slowUntil=this.elapsed+4;
-          this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:u.type==='ranger'?32:24);
+          this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:24);
         }
       }
       this.emit('technique',skill.name,u,u);return true;
@@ -894,16 +1120,6 @@
         if(u.chargeHits?.has(enemy))continue;
         u.chargeHits?.add(enemy);this.skillHit(u,enemy,t.power);
         if(u.type==='knight'&&enemy.hp&&!enemy.rush&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
-      }
-      if(u.burstShots>0) {
-        u.burstIn-=dt;
-        while(u.burstShots>0 && u.burstIn<=0) {
-          u.burstShots--;u.burstIn+=.16;u.swing=this.elapsed;u.shotAt=this.elapsed;
-          const enemy=this.frontEnemies(u,t.range+4,.94)[0];
-          if(enemy)this.skillHit(u,enemy,t.power/3);
-          const end=enemy||this.skillAim(u);
-          this.emit(enemy?'arrowFlight':'shot',t.skill,u,end).burstArrow=true;
-        }
       }
       if(u.meteor) {
         u.meteor.left-=dt;
@@ -1010,6 +1226,11 @@
       }
       const dealt = Math.min(target.hp, amount);
       target.hp -= dealt;
+      if(dealt&&this.record){
+        const totals=this.record.totals[unit.company||'hero'];
+        totals.damage+=dealt;
+        if(!target.hp)totals.defeated++;
+      }
       if(dealt && target.general && !target.hp){
         target.rush=null;
         this.emit('generalDown','赤騎將赫嵐已撤退',unit,target);
@@ -1077,15 +1298,110 @@
 
     openOrders(){
       if(!this.world||this.phase!=='running')return false;
+      if(!this.troops.some(u=>u.hp&&u.company===this.company)){
+        const survivor=this.troops.find(u=>u.hp);
+        if(survivor)this.selectCompany(survivor.company);
+      }
       this.paused=false;this.watchArmy=false;this.phase='command';this.commandLeft=Infinity;return true;
+    }
+    // Only orders issued during the current pause can be undone. Restore the
+    // exact remaining waypoints, including a partly completed crossing.
+    rememberOrder(company,keys=[company]){
+      if(this.phase!=='command')return;
+      const {notice,noticeUntil}=this.battle;
+      const teams=keys.map(key=>({key,order:{...this.orders[key]}}));
+      const troops=this.troops.filter(u=>keys.includes(u.company)&&u.hp)
+        .map(u=>({u,home:u.home,path:u.path.slice()}));
+      this.orderHistory.push({company,teams,troops,notice,noticeUntil});
+      if(this.orderHistory.length>32)this.orderHistory.shift();
+    }
+    undoOrder(){
+      if(this.phase!=='command'||!this.orderHistory.length)return false;
+      const {company,teams,troops,notice,noticeUntil}=this.orderHistory.pop();
+      for(const {key,order} of teams)this.orders[key]=order;
+      for(const {u,home,path} of troops){u.home=home;u.path=path;}
+      Object.assign(this.battle,{notice,noticeUntil});
+      this.selectCompany(company);
+      return true;
+    }
+    gatherAt(goal,lane){
+      if(this.phase!=='command'||!this.battle||!Number.isFinite(goal.x)||!Number.isFinite(goal.y)||
+         goal.x<2||goal.x>97||goal.y<4||goal.y>96||!this.walkable(goal.x,goal.y))return false;
+      const troops=this.troops.filter(u=>u.hp);
+      if(!troops.length)return false;
+      const teams=[...new Set(troops.map(u=>u.company))];
+      const routes=this.gatherRoutes(goal);
+      this.rememberOrder(this.company,teams);
+      for(const key of teams){
+        const order=this.orders[key];
+        if(this.battle.flags[lane])order.lane=lane;
+        order.goal={x:goal.x,y:goal.y};order.escort=false;order.gather=true;
+      }
+      // Form six ranks around the marker. Keep every slot on the same
+      // accessible patch of ground as the marker, even at a river's edge.
+      for(const u of troops){
+        const position={infantry:0,archers:24,scouts:16}[u.company]+u.index;
+        const slot={x:clamp(goal.x+(2.5-Math.floor(position/6))*.98,2,97),y:clamp(goal.y+(position%6-2.5)*1.65,4,96)};
+        u.home=routes.clear(goal,slot)?slot:{...goal};
+        u.path=routes.path(u,u.home);
+      }
+      this.selectCompany(this.company);
+      this.gathering=false;
+      this.battle.notice='全軍集結 · '+troops.length+' 人接令';
+      this.battle.noticeUntil=this.elapsed+4;
+      return true;
+    }
+    // Share one reverse search across all three companies. Only build it
+    // when a river or a wall obstructs a soldier's direct approach.
+    gatherRoutes(goal){
+      const clear=(a,b)=>{
+        if(this.stage.plain)return true;
+        const d=distance(a,b),n=Math.ceil(d*(d<1.2?5:20));
+        for(let i=1;i<=n;i++)if(!this.walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
+        return true;
+      };
+      let next;
+      const build=()=>{
+        next=new Map();
+        const queue=[goal];
+        for(let i=0;i<queue.length;i++){
+          const p=queue[i],cx=Math.round(p.x),cy=Math.round(p.y);
+          for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){
+            const key=x*100+y;
+            if(next.has(key)||!this.walkable(x,y)||!clear(p,{x,y}))continue;
+            const node={x,y,next:p};
+            next.set(key,node);queue.push(node);
+          }
+        }
+      };
+      const path=(u,home)=>{
+        if(clear(u,home))return [{...home}];
+        if(!next)build();
+        let p=next.get(Math.round(u.x)*100+Math.round(u.y));
+        if(!p){
+          for(const node of next.values())if(distance(node,u)<1.6&&clear(u,node)){p=node;break;}
+        }
+        const route=[];
+        let from=u;
+        while(p){
+          if(p.next&&!clear(from,p.next)){from={x:p.x,y:p.y};route.push(from);}
+          p=p.next;
+        }
+        if(!clear(from,home))route.push({...goal});
+        route.push({...home});
+        return route;
+      };
+      return {clear,path};
     }
     selectCompany(company){
       this.company=company;this.line=this.orders[company].lane;this.soldierGoal=this.orders[company].goal;
     }
     orderLane(lane){
-      if(!this.world)return;
-      this.line=lane;const order=this.orders[this.company];order.lane=lane;
-      if(order.goal)this.orderCompany(order.goal);
+      if(!this.world||!this.battle.flags[lane]||this.line===lane)return;
+      const order=this.orders[this.company];
+      if(order.goal)return this.orderCompany(order.goal,this.company,order.escort,lane);
+      this.rememberOrder(this.company);
+      order.lane=this.line=lane;
     }
     toggleEscort(){
       if(!this.battle || !this.troops.some(u=>u.hp&&u.company===this.company))return;
@@ -1094,9 +1410,14 @@
       this.battle.notice=COMPANIES[this.company].name+(order.escort?'開始跟隨英雄':'將在此集結');
       this.battle.noticeUntil=this.elapsed+3;
     }
-    orderCompany(goal,company=this.company,escort=false){
-      if(!this.world || !this.walkable(goal.x,goal.y))return false;
+    orderCompany(goal,company=this.company,escort=false,lane=this.orders[company]?.lane){
+      if(!this.world || !this.battle.flags[lane] || !this.walkable(goal.x,goal.y) ||
+         !this.troops.some(u=>u.company===company&&u.hp))return false;
       const order=this.orders[company];
+      this.rememberOrder(company);
+      delete order.gather;
+      order.lane=lane;
+      if(company===this.company)this.line=lane;
       order.goal={x:goal.x,y:goal.y};order.escort=escort;
       if(company===this.company)this.soldierGoal=order.goal;
       const y=[23,55,82][order.lane],bank=this.world.riverX(y);
@@ -1157,13 +1478,16 @@
         return;
       }
       const d=distance(u,goal);
-      u.action=d>.35?'march':'ready';
-      if(d>.35){
-        const f=Math.min(1,dt*stats.speed*(u.slowUntil>this.elapsed?.5:1)/d);
+      // A loose waypoint tolerance cuts corners on narrow bridges.
+      const gathering=u.path.length&&this.orders[u.company]?.gather;
+      const moving=d>(gathering?.001:.35);
+      u.action=moving?'march':'ready';
+      if(moving){
+        const f=Math.min(1,dt*stats.speed*this.marchSpeed(u)*(u.slowUntil>this.elapsed?.5:1)/d);
         u.heading=Math.atan2((goal.y-u.y)/ASPECT,goal.x-u.x);
         this.moveUnit(u,u.x+(goal.x-u.x)*f,u.y+(goal.y-u.y)*f);
       }
-      if(u.path.length && distance(u,goal)<.45)u.path.shift();
+      if(u.path.length && distance(u,goal)<(gathering?.001:.45))u.path.shift();
     }
 
     advanceBattle(dt){
@@ -1304,6 +1628,7 @@
       this.paused = false;
       this.commandLeft = 0;
       this.emit(phase, text);
+      this.record?.capture(this,true);
     }
   }
 

@@ -255,12 +255,14 @@ const FieldFigures=(()=>{
   function draw(view,o,p,ctx){
     const type=o.kind,key=o.general?'general':type;
     if(!models.has(key))models.set(key,makeModel(type,o.general));
-    const {parts,bones}=models.get(key),time=view.g.elapsed;
+    const {parts,bones}=models.get(key),time=view.g.elapsed+(view.g.journey?.time||0);
     const moving=o.player?!!(view.g.input.forward||view.g.input.side||o.evade||o.chargeLeft):['march','charge','strafe','retreat','dodge'].includes(o.action);
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
     const evade=o.evade?o.evade.age/o.evade.total:0,ev=Math.sin(evade*Math.PI),mounted=type==='knight';
     const anim=o.skillMotion,age=time-(anim?.start??-10),sweep=age>=0&&age<.74?Math.sin(age/.74*Math.PI):0;
-    const basic=o.attackAnimation,attack=basic?Math.sin(Math.PI*Math.min(1,basic.age/basic.duration)):Math.max(0,1-(time-(o.swing??-10))/.42);
+    const basic=o.attackAnimation,attack=basic?(basic.struck?
+      Math.max(0,1-(basic.age-basic.hitAt)/(basic.duration-basic.hitAt)):
+      Math.pow(basic.age/basic.hitAt,type==='ranger'?1:2)):Math.max(0,1-(time-(o.swing??-10))/.42);
     const ready=o.action==='windup'||o.cast,cast=ready?.72+.17*Math.sin(time*6):sweep;
     const bow=type==='ranger',pole=type==='knight'||type==='spearman',staff=['mage','warden','storm'].includes(type);
     const charge=o.chargeLeft>0?1:0,thrust=pole?Math.max(attack,cast,charge):0;

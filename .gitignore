@@ -6,6 +6,10 @@ __pycache__/
 *.log
 node_modules/
 
+# Local visual-test screenshots
+/hands-*.png
+/hand-test*.png
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

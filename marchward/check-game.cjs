@@ -36,24 +36,47 @@ const heroArena=type=>{
   g.target=g.mobs[0];return g;
 };
 const control=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds*30);i++){g.elapsed+=1/30;g.controlHero(g.units[0],1/30);}};
+for(const type of Object.keys(MarchGame.types)){
+  const g=heroArena('guard'),u=g.units[0];
+  u.type=type;g.tapAttack=true;
+  control(g,1/30);
+  const action=u.attackAnimation;
+  assert.equal(action.type,type);
+  assert.equal(g.events.some(e=>e.kind==='swing'||e.kind==='arrowFlight'),false);
+  const age=action.age;
+  g.togglePause();g.tick(1);assert.equal(action.age,age);g.togglePause();
+  g.yaw=Math.PI;control(g,1.2);
+  assert.equal(g.mobs[0].hp,1000,'aim is checked at release for '+type);
+  assert.equal(g.events.filter(e=>e.kind==='swing').length,1,'one tap produces one release');
+  assert.equal(u.attackAnimation,null);
+}
+const cancelled=heroArena('ranger');
+cancelled.tapAttack=true;control(cancelled,.25);assert.ok(cancelled.beginEvade('roll'));control(cancelled,.7);
+assert.equal(cancelled.mobs[0].hp,1000);assert.equal(cancelled.units[0].attackAnimation,null);
+const repeat=heroArena('guard');repeat.input={attack:true};control(repeat,2.4);
+assert.equal(repeat.events.filter(e=>e.kind==='attack').length,2,'holding basic repeats only on cooldown');
 for(const type of ['guard','ranger','mage']) {
   const g=heroArena(type),u=g.units[0],t=MarchGame.types[type];
   u.nextSkill=5;g.input={attack:true};control(g,1/30);
   assert.equal(g.mobs[0].hp,1000,'normal attacks visibly wind up before impact');
   assert.ok(u.attackAnimation && !u.attackAnimation.struck);
-  control(g,.3);
+  control(g,.24);
+  assert.equal(g.mobs[0].hp,1000,'a tap must show preparation before contact');
+  control(g,.34);
   assert.equal(g.mobs[0].hp,1000-t.damage,'basic attack works while skill cools down');
-  assert.ok(u.nextSkill<5 && u.nextSkill>4.5,'basic attack must not reset skill cooldown');
-  u.nextSkill=0;u.nextAttack=0;g.input={};g.tapSkill=true;control(g,1/30);
+  assert.ok(Math.abs(u.nextSkill-(5-g.elapsed))<1e-6,'basic attack must not reset skill cooldown');
+  u.nextSkill=0;u.nextAttack=0;g.input={};g.tapSkill=true;control(g,.14);
   assert.equal(u.nextAttack,0,'skill must not consume basic attack timer');
   assert.ok(u.nextSkill>0);
 }
-const burst=heroArena('ranger');burst.tapSkill=true;control(burst,.6);
+const burst=heroArena('ranger');burst.tapSkill=true;control(burst,.35);
+assert.equal(burst.mobs[0].hp,1000,'burst must draw the first arrow before release');
+control(burst,.6);
 assert.equal(burst.mobs[0].hp,955,'three burst arrows deal exactly the skill total');
 assert.equal(burst.events.filter(e=>e.kind==='skill' && e.amount).length,3);
 burst.tapSkill=true;control(burst,.6);assert.equal(burst.mobs[0].hp,955,'cooldown prevents recasting');
-burst.input={attack:true};control(burst,.3);assert.equal(burst.mobs[0].hp,937);
-const aimed=heroArena('ranger');aimed.tapSkill=true;control(aimed,1/30);aimed.yaw=Math.PI;control(aimed,.6);
+burst.input={attack:true};control(burst,.6);assert.equal(burst.mobs[0].hp,937);
+const aimed=heroArena('ranger');aimed.tapSkill=true;control(aimed,.45);aimed.yaw=Math.PI;control(aimed,.6);
 assert.equal(aimed.mobs[0].hp,985,'later arrows follow the changed mouse direction');
 const meteor=heroArena('mage');meteor.tapSkill=true;control(meteor,1/30);
 assert.equal(meteor.mobs[0].hp,1000,'meteor has a visible windup');
@@ -62,7 +85,7 @@ assert.deepEqual(meteor.mobs.map(m=>m.hp),[921,921,1000],'meteor stays at the se
 const charge=heroArena('guard');charge.tapSkill=true;control(charge,1.5);
 assert.ok(charge.units[0].x>20,'charge advances without holding W');
 assert.equal(charge.mobs[0].hp,944,'charge only damages each enemy once');
-const simultaneous=heroArena('guard');simultaneous.input={attack:true};simultaneous.tapSkill=true;control(simultaneous,.26);
+const simultaneous=heroArena('guard');simultaneous.input={attack:true};simultaneous.tapSkill=true;control(simultaneous,.4);
 assert.equal(simultaneous.mobs[0].hp,918,'basic attack and skill can resolve independently together');
 // Dodge direction locks when pressed, with a shared recovery and stamina budget.
 const slide=heroArena('guard');slide.input={side:-1};assert.ok(slide.beginEvade('slide'));

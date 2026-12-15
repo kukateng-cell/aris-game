@@ -56,8 +56,8 @@ def main():
 
         js = re.sub(r'''src="assets/'\+([\w.]+)\+'(\.webp)?"''', image_attribute, js)
         js = js.replace(
-            '`url("assets/${terrains[this.stageIndex]}")`',
-            '`url("${marchwardFiles[terrains[this.stageIndex]]}")`',
+            '`url("assets/${art}")`',
+            '`url("${marchwardFiles[art]}")`',
         )
         js = js.replace('`assets/${unit.type}.webp`', "marchwardFiles[unit.type+'.webp']")
         js = js.replace("`assets/${TYPES[type].art || type+'.webp'}`", "marchwardFiles[TYPES[type].art || type+'.webp']")

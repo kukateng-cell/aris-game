@@ -31,12 +31,25 @@ async function main(){
       }
       for(const type of types){
         g.ranks[type]={primary:1,secondary:1,ultimate:1,mobility:1};g.practiceXP[type]=150;
+        g.chosenType=type;g.reset(9);g.start();g.tapAttack=true;
+        const poses=new Set();
+        for(const dt of [.04,.2,.38,.22]){
+          g.tick(dt);ctx.clearRect(0,0,canvas.width,canvas.height);
+          HeroHands.draw(view,ctx,g.units[0],canvas.width,canvas.height);
+          poses.add(fingerprint());
+        }
+        if(poses.has(null)||poses.size<3)fail.push(type+' first person grip and release');
         for(const slot of ['primary','secondary','ultimate','mobility']){
           g.chosenType=type;g.reset(9);g.start();
           const hero=g.units[0];g.yaw=0;g.target.x=hero.x+6;g.target.y=hero.y;
           if(slot==='primary')g.tapSkill=true;
           else if(slot==='mobility')g.tapEvade='ability';
           else g.tapAux=slot;
+          if((slot==='primary'&&['ranger','spearman'].includes(type))||(slot==='secondary'&&type==='ranger')){
+            g.tick(.1);
+            if(!hero.attackAnimation||hero.skillMotion)fail.push(type+' '+slot+' missing windup');
+            g.tick(hero.attackAnimation.hitAt-.1);
+          }
           const samples=[[],[]];
           for(const dt of [.08,.08]){
             g.tick(dt);
@@ -52,7 +65,7 @@ async function main(){
       return fail;
     });
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);
-    console.log('PASS 28 skill activations render changing effects in both combat cameras');
+    console.log('PASS seven first-person attack poses and 28 changing skill effects in both combat cameras');
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

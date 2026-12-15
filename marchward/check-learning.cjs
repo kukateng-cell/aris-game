@@ -33,8 +33,10 @@ const whirl=arena('guard');assert.ok(whirl.heroAux(whirl.units[0],'secondary'));
 assert.deepEqual(whirl.mobs.map(m=>m.hp),[956,956,1000]);assert.equal(whirl.heroAux(whirl.units[0],'secondary'),false);
 assert.ok(whirl.heroAux(whirl.units[0],'ultimate'));assert.equal(whirl.hurtUnit(whirl.units[0],20,null,'test'),0);
 assert.equal(whirl.hurtUnit(whirl.units[0],30,null,'test'),5);assert.equal(whirl.units[0].shield,0);
-const arrows=arena('ranger');arrows.heroAux(arrows.units[0],'secondary');assert.deepEqual(arrows.mobs.map(m=>m.hp),[968,968,1000]);
-arrows.heroAux(arrows.units[0],'ultimate');arrows.input={attack:true};control(arrows,.3);assert.equal(arrows.mobs[0].hp,943);
+const arrows=arena('ranger');arrows.heroAux(arrows.units[0],'secondary');
+control(arrows,.35);assert.deepEqual(arrows.mobs.map(m=>m.hp),[1000,1000,1000]);
+control(arrows,.15);assert.deepEqual(arrows.mobs.map(m=>m.hp),[968,968,1000]);
+arrows.heroAux(arrows.units[0],'ultimate');arrows.input={attack:true};control(arrows,.7);assert.equal(arrows.mobs[0].hp,943);
 const frost=arena('mage');frost.heroAux(frost.units[0],'secondary');assert.deepEqual(frost.mobs.map(m=>m.hp),[976,976,1000]);
 assert.ok(frost.mobs[0].slowUntil>frost.elapsed);frost.heroAux(frost.units[0],'ultimate');assert.equal(frost.hurtUnit(frost.units[0],50,null,'test'),12);
 const shared=new MarchGame(6,{completed:[3]});shared.setType(0,'ranger');shared.start();
@@ -55,7 +57,8 @@ for(const type of ['knight','spearman']){
   assert.equal(g.units[0].evade.kind,type==='knight'?'gallop':'backstep');
   g.units[0].evade=null;g.units[0].x=50;g.units[0].y=50;g.yaw=0;
   g.mobs=[{id:0,x:55,y:50,hp:200,maxHp:200,bow:false,cooldown:99}];g.target=g.mobs[0];g.input={attack:true};control(g,.3);
-  assert.ok(g.mobs[0].hp<200,'new polearm classes have usable basic attacks');
+  assert.equal(g.mobs[0].hp,200,'polearms must draw back before contact');
+  control(g,.2);assert.ok(g.mobs[0].hp<200,'new polearm classes have usable basic attacks');
   assert.ok(g.heroAux(g.units[0],'secondary'));assert.ok(g.heroAux(g.units[0],'ultimate'));
   assert.equal(g.units.length,1,'training always fields only the chosen character');assert.equal(g.units[0].type,type);
 }

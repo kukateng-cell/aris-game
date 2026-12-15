@@ -36,7 +36,7 @@ const plainTerrain=(()=>{
 })();
 
 function openPlainMap(game,showDialog,title){
-  const battles=MarchGame.stages.filter(stage=>stage.plain);
+  const battles=MarchGame.stages.filter(stage=>stage.plain&&!stage.province);
   const markers=battles.map((stage,n)=>{
     const id=MarchGame.stages.indexOf(stage),done=game.completedStages.includes(id);
     return '<button data-brief="'+id+'" class="map-battle '+(done?'cleared':'')+'" style="left:'+stage.mapX+'%;top:'+stage.mapY+'%">'+
