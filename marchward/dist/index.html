@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="controls.css">
   <link rel="stylesheet" href="kingdom.css">
   <link rel="stylesheet" href="command.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="crossing.css">
   <script defer src="icons.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="plains.js"></script>
@@ -25,18 +27,21 @@
   <script defer src="hands.js"></script>
   <script defer src="firstperson.js"></script>
   <script defer src="lessons.js"></script>
+  <script defer src="story.js"></script>
+  <script defer src="crossing.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
-    <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
-    <div class="home-intro"><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
+    <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-charm">青魚護符</button><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
+    <div class="home-intro"><button id="home-story"><span>劇情戰役</span><strong>第七盞燈</strong><small id="story-bookmark">展開卷首　›</small></button><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-trials"><span>孤鋒試煉</span><b id="trial-count"></b></button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
     <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出戰角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
+      <section class="home-character"><div class="home-section-label">01 / 出戰武藝 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small id="home-weapon">穿越者 · 單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
       <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
         <button id="last-review" class="paper-button" hidden></button>
         <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
+
         <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
         <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
         <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵達</span><button id="route-back">回到推薦關卡</button></div></section>
@@ -45,6 +50,7 @@
   <main id="battle-screen" class="war-table" hidden>
     <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
     <canvas id="eyes" hidden aria-label="統領第一人稱戰場"></canvas>
+    <button id="parry-action" hidden aria-keyshortcuts="Space" type="button">接招</button>
     <section id="wayfarer" hidden>
       <div role="status"><strong id="journey-title"></strong><span id="journey-hint"></span></div>
       <button id="journey-report" aria-keyshortcuts="B">查看戰報</button>

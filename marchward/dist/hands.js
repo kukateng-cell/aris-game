@@ -4,8 +4,14 @@ const HeroHands=(()=>{
   const paths=new Map(),clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   function draw(view,ctx,hero,w,h){
-    const g=view.g,a=hero.attackAnimation,time=g.elapsed;
+    const g=view.g,action=hero.attackAnimation,time=g.elapsed;
+    const bracing=action?.slot==='ultimate'||(action?.slot==='primary'&&['guard','knight'].includes(hero.type));
+    const brace=bracing?(action.struck?1-ease((action.age-action.hitAt)/(action.duration-action.hitAt)):ease(action.age/action.hitAt)):0;
+    const a=bracing?null:action;
     const type=hero.type,mobile=!view.requiresLock;
+    const modern=g.modernWeapon(type);
+    const alloy=['#142836','#4a6478','#c4e1e9','#587683','#172431'];
+    const inlay='#68e1de';
     const scale=Math.min(h/720,w/1040),W=w/scale,H=h/scale;
     const t=a?a.age:0,contact=a?a.hitAt:1,after=t-contact;
     const ready=a?ease(t/(contact*.73)):0;
@@ -13,7 +19,9 @@ const HeroHands=(()=>{
     const follow=a?ease((after-.095)/(a.duration-contact-.095)):0;
     const cock=ready*(1-swing),strike=swing*(1-follow);
     const motion=view.reduceMotion?0:1;
-    const walking=!!(g.input.forward||g.input.side);
+    const parry=g.parry,blocked=g.parryResult?.success&&g.parryResult.until>time;
+    const lift=parry?(parry.ready?1:.48):blocked?ease((g.parryResult.until-time-.48)/.27):0;
+    const walking=!!(g.input.forward||g.input.side)&&g.actionSpeed(hero)>0;
     const bob=motion*(walking?5*Math.sin(time*9):2*Math.sin(time*2));
     const dip=hero.evade?Math.sin(Math.PI*hero.evade.age/hero.evade.total)*75:0;
     const ink='#312623',brass='#d9ae64',lit='#fff0b3';
@@ -113,13 +121,13 @@ const HeroHands=(()=>{
     }
 
     function sword(){
-      const sweep=hero.skillMotion?.slot==='secondary'?Math.sin(Math.PI*clamp((time-hero.skillMotion.start)/.72)):0;
-      const cut=Math.max(strike,sweep);
+      const cut=strike*(a?.slot==='secondary'?1.25:1);
       const x=Math.min(W*.235,330)+64*cock-318*cut,y=H*.218-46*cock+22*cut;
       const angle=-.29+cock*.9-1.41*cut;
       const moving=hero.chargeLeft>0;
       // The inside of the shield is recessed behind the supporting hand.
-      const sx=-Math.min(W*.27,384)-20*cut,sy=H*.275-32*cock;
+      const cover=Math.max(lift,brace,hero.chargeLeft>0?clamp(hero.chargeLeft*4):0);
+      const sx=-Math.min(W*.27,384)-20*cut+98*cover,sy=H*.275-32*cock-76*cover;
       place(sx,sy,-.16,.98,()=>{
         shape('M-169 -95 Q-131 -142 0 -166 Q114 -146 157 -94 L148 12 Q135 133 -3 211 Q-149 147 -165 3Z',across(-170,151,metal),ink,3);
         shape('M-151 -89 Q-115 -128 0 -147 Q99 -130 140 -87 L130 9 Q119 128 -3 188 Q-126 123 -144 -2Z',across(-150,140,['#221919','#59412e','#754930','#432f24','#261f1a']),brass,4);
@@ -153,6 +161,14 @@ const HeroHands=(()=>{
         shape('M0 -86 L16 -68 L0 -50 L-16 -68Z','#173739',lit,2);
         shape('M0 -82 L9 -68 L0 -59 L-11 -68Z','#4faba0',null);
         shape('M-11 -68 L0 -82 L0 -68Z','#cffff0',null);
+        if(modern){
+          shape('M0 -351 L13 -291 L18 -92 L-18 -92 L-13 -291Z',across(-16,16,alloy),'#d0f0f7');
+          shape('M0 -314 L5 -287 L6 -128 L0 -107 L-6 -128 L-5 -287Z','#0e3544','#97c6d6');
+          line([[0,-288],[0,-137]],inlay,2.4);
+          shape('M-87 -81 L-62 -81 L-30 -74 L0 -96 L30 -74 L62 -81 L87 -81 L82 -58 L21 -58 L0 -45 L-21 -58 L-82 -58Z',across(-87,87,alloy));
+          line([[-73,-71],[-28,-67],[0,-82],[28,-67],[73,-71]],inlay,3);
+          for(const j of [-55,55])dot(j,-64,3,'#0c1820','#aac4ca');
+        }
       });
       if(a&&Math.abs(after)<.105&&motion){
         ctx.save();ctx.globalAlpha=.6*(1-Math.abs(after)/.105);
@@ -164,7 +180,7 @@ const HeroHands=(()=>{
       const mounted=type==='knight',rush=mounted&&hero.chargeLeft>0?clamp((2-hero.chargeLeft)*3)*clamp(hero.chargeLeft*5):0;
       const lunge=Math.max(strike,rush);
       const rear=[Math.min(W*.235,334)+cock*65-lunge*123,H*.257+cock*31-lunge*78];
-      const tip=[-226+cock*160+232*lunge,35+cock*49-40*lunge];
+      const tip=[-226+cock*160+232*lunge+75*brace,35+cock*49-40*lunge-72*brace];
       const dx=tip[0]-rear[0],dy=tip[1]-rear[1],len=Math.hypot(dx,dy);
       const angle=Math.atan2(dx,-dy),q=.66-.14*lunge;
       const front=[rear[0]+dx*q,rear[1]+dy*q];
@@ -189,7 +205,7 @@ const HeroHands=(()=>{
       place(...rear,angle,1,()=>{
         const end=-len+98*(1-.36*lunge);
         ctx.beginPath();ctx.moveTo(-24,W);ctx.lineTo(-7,end);ctx.lineTo(7,end);ctx.lineTo(24,W);ctx.closePath();
-        ctx.fillStyle=across(-14,14,['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle=across(-14,14,modern?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
         for(const loc of mounted?[0]:[0,-len*q]){
           for(let j=-6;j<7;j++){
             const y=loc+j*9,r=loc?11:14;
@@ -207,6 +223,13 @@ const HeroHands=(()=>{
         shape('M-11 94 L11 94 L13 132 L-13 132Z',across(-13,13,gold));
         shape('M-14 102 L14 102 L14 122 L-14 122Z',mounted?'#164563':'#913c23');
         stud(0,112);
+        if(modern){
+          shape('M0 10 L17 74 L0 96 L-17 74Z',across(-17,17,alloy),'#e1f4f6');
+          shape('M0 30 L4 73 L0 87 L-4 73Z',inlay,null);
+          shape('M-15 94H15V134H-15Z',across(-15,15,alloy));
+          for(const y of [101,109,126])line([[-14,y],[14,y]],mounted?'#f8c46a':inlay,3);
+          return;
+        }
         const drift=motion*Math.sin(time*4)*6;
         place(10,114,drift*.018,1,()=>{
           shape('M0 0 Q43 23 71 2 L57 22 L77 25 Q28 36 0 14Z',mounted?'#2c6378':'#b04029','#632d20');
@@ -234,7 +257,7 @@ const HeroHands=(()=>{
       left(false);
       // Both flexible limbs end at the same anchors used by the string.
       place(bowX,bowY,0,1,()=>{
-        const wood=across(-26,125,['#482919','#d39851','#754223','#e1b66d','#63321e']);
+        const wood=across(-26,125,modern?alloy:['#482919','#d39851','#754223','#e1b66d','#63321e']);
         for(const sign of [-1,1]){
           ctx.save();ctx.scale(1,sign);
           const end=anchorX-bowX;
@@ -245,11 +268,16 @@ const HeroHands=(()=>{
           ctx.bezierCurveTo(end+24,-span+77,5+tension*41,-166,14,-36);
           ctx.closePath();ctx.fillStyle=wood;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ink;ctx.stroke();
           ctx.beginPath();ctx.moveTo(-6,-47);ctx.bezierCurveTo(-16,-148,66+tension*48,-213,end-5,-span+38);
-          ctx.strokeStyle='#f3ce83';ctx.lineWidth=3;ctx.stroke();
+          ctx.strokeStyle=modern?inlay:'#f3ce83';ctx.lineWidth=3;ctx.stroke();
           place(end,-span,0,1,()=>shape('M-12 -18 L2 -13 L5 11 L-7 14Z',across(-12,4,gold)));
           shape('M-17 -57 L-16 -101 L0 -133 L15 -89 L17 -57Z',across(-17,17,green),brass,2);
           shape('M-10 -81 L0 -112 L8 -81 L0 -68Z',brass,null);
           shape('M-19 -64 L19 -64 L18 -49 L-18 -49Z',across(-18,18,gold));
+          if(modern){
+            shape('M-19 -49L-22 -110L0 -146L21 -111L19 -49Z',across(-22,21,alloy));
+            for(const y of [-111,-93,-75])dot(0,y,6,'#122537',inlay);
+            line([[-18,-57],[18,-57]],inlay,3);
+          }
           ctx.restore();
         }
         shape('M-15 -52 L14 -52 L17 52 L-14 52Z',across(-16,16,hide));
@@ -303,7 +331,7 @@ const HeroHands=(()=>{
     function staff(){
       const light=type==='storm'?'#8cf1ff':type==='warden'?'#aaed88':'#e0b2ff';
       const deep=type==='storm'?'#3260a8':type==='warden'?'#26735c':'#7946a3';
-      const spell=Math.max(cock,strike,hero.meteor?1:1-clamp((time-(hero.skillSwing??-10))/.68));
+      const spell=Math.max(brace,cock,strike,hero.meteor?1:1-clamp((time-(hero.skillSwing??-10))/.68));
       const x=Math.min(W*.226,314)+36*cock-51*strike;
       grip(x,H*.206-23*cock+47*strike,-.14+.38*cock-.45*strike,1,1.15,()=>{
         shape('M-12 210 L-11 -217 L-22 -251 L0 -267 L22 -251 L11 -217 L12 210Z',across(-14,14,hide));
@@ -315,6 +343,11 @@ const HeroHands=(()=>{
         shape('M0 -348 L-11 -294 L0 -248 L-28 -293Z','#ffffff99',null);
         shape('M0 -348 L28 -293 L0 -248 L10 -294Z',deep,null);
         shape('M0 -181 L7 -153 L0 -115 L-7 -153Z',light,brass);
+        if(modern){
+          shape('M-12 -70L-13 -218L-44 -256L-44 -311L-33 -324L-32 -261L0 -234L32 -261L33 -324L44 -311L44 -256L13 -218L12 -70Z',across(-36,36,alloy));
+          line([[-38,-303],[-38,-261],[0,-226],[38,-261],[38,-303]],light,3);
+          for(const y of [-190,-179,-168,-157])line([[-8,y],[8,y]],light,4);
+        }
         if(spell>0){
           ctx.globalAlpha=spell*.82;
           dot(0,-292,13,'#fffee6',null);
@@ -346,7 +379,13 @@ const HeroHands=(()=>{
     }
 
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);
-    ctx.translate(0,bob+dip-(mobile?28:0));
+    if(lift){
+      const d=parry?.direction||g.parryResult.direction,side=d==='left'?-1:d==='right'?1:0;
+      ctx.translate(44*side*lift,-(side?36:92)*lift);
+      ctx.rotate(.14*side*lift*motion);
+    }
+    const settle=hero.recovery?Math.sin(Math.PI*hero.recovery.left/hero.recovery.total):0;
+    ctx.translate(0,bob+dip+motion*settle*16-(type==='ranger'?brace*54:0)-(mobile?28:0));
     ctx.lineJoin='round';ctx.lineCap='round';
     if(type==='guard')sword();
     else if(type==='ranger')bow();

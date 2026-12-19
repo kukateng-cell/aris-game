@@ -8,7 +8,7 @@ const FieldFigures=(()=>{
     storm:['#315d73','#b9d4ca','#79bcce']
   };
   const iron='#4f6269', leather='#634732', wood='#79563a',skin='#bf926d';
-  function makeModel(type,general=false){
+  function makeModel(type,general=false,modern=false){
     const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:outfits[type],mounted=type==='knight',archer=type==='ranger';
     const armored=['guard','knight','spearman'].includes(type),caster=!armored&&!archer;
     const parts=[],bones={};
@@ -183,16 +183,18 @@ const FieldFigures=(()=>{
     }
     if(type==='storm')rings('arm1',[[-.095,.14,.124],[-.04,.153,.146],[.045,.108,.116],[.139,.047,.061]],metal,5);
     joint('weapon',archer?'hand-1':'hand1',[0,-.265,.035]);
+    const shaft=modern?'#354e68':wood,band=modern?'#70ede6':trim;
     if(archer){
       for(const s of [-1,1]){
-        rod('weapon',[0,0,0],[0,s*.34,.105],.035,.025,wood);
-        rod('weapon',[0,s*.34,.105],[0,s*.63,-.055],.025,.011,trim);
+        rod('weapon',[0,0,0],[0,s*.34,.105],.035,.025,shaft);
+        rod('weapon',[0,s*.34,.105],[0,s*.63,-.055],.025,.011,band);
         rod('weapon',[0,s*.63,-.055],[0,0,-.19],.005,.005,'#dfd4af');
       }
     }else if(type==='guard'){
       rod('weapon',[0,-.18,0],[0,.07,0],.033,.035,leather);
-      rod('weapon',[-.14,.065,0],[.14,.065,0],.024,.024,trim);
-      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],'#c2cfd1',4);
+      rod('weapon',[-.14,.065,0],[.14,.065,0],.024,.024,band);
+      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],modern?'#8edce9':'#c2cfd1',4);
+      if(modern)for(const s of [-1,1])rod('weapon',[0,.12,s*.022],[0,.8,s*.014],.014,.009,shaft,4);
       rod('weapon',[0,-.21,0],[0,-.162,0],.044,.035,trim);
       joint('shield','hand-1',[0,-.22,.065]);
       const outline=[[-.199,.25],[-.14,.295],[.14,.295],[.199,.25],[.176,-.07],[.101,-.22],[0,-.31],[-.101,-.22],[-.176,-.07]];
@@ -204,11 +206,12 @@ const FieldFigures=(()=>{
       face('shield',[[-.033,.22,.039],[.033,.22,.039],[.027,-.18,.041],[0,-.23,.029],[-.027,-.18,.041]],trim);
     }else{
       const pole=armored;
-      rod('weapon',[0,-.72,0],[0,pole?1.09:.80,0],.03,.023,wood);
-      for(const y of [-.16,-.06,.06,.67])rod('weapon',[0,y,0],[0,y+.042,0],.034,.034,trim);
+      rod('weapon',[0,-.72,0],[0,pole?1.09:.80,0],.03,.023,shaft);
+      for(const y of [-.16,-.06,.06,.67])rod('weapon',[0,y,0],[0,y+.042,0],.034,.034,band);
       if(pole){
         rings('weapon',[[1.06,.036,.031],[1.15,.097,.034],[1.45,.004,.003]],'#c5d3d0',4);
-        face('weapon',[[0,.99,0],[.028,.84,0],[.35,.73,-.085],[.25,.86,-.068],[.38,.925,-.084]],cloth);
+        if(modern)rod('weapon',[0,.93,0],[0,1.08,0],.044,.044,band);
+        else face('weapon',[[0,.99,0],[.028,.84,0],[.35,.73,-.085],[.25,.86,-.068],[.38,.925,-.084]],cloth);
       }else if(type==='storm'){
         for(const s of [-1,1]){
           rod('weapon',[0,.73,0],[s*.14,.93,0],.033,.023,'#a2c0c2');
@@ -253,10 +256,11 @@ const FieldFigures=(()=>{
     return palette[Math.max(0,Math.min(31,Math.round(light)))];
   }
   function draw(view,o,p,ctx){
-    const type=o.kind,key=o.general?'general':type;
-    if(!models.has(key))models.set(key,makeModel(type,o.general));
+    const type=o.kind,modern=o.player&&!!view.g.modernWeapon(type);
+    const key=o.general?'general':modern?type+'-modern':type;
+    if(!models.has(key))models.set(key,makeModel(type,o.general,modern));
     const {parts,bones}=models.get(key),time=view.g.elapsed+(view.g.journey?.time||0);
-    const moving=o.player?!!(view.g.input.forward||view.g.input.side||o.evade||o.chargeLeft):['march','charge','strafe','retreat','dodge'].includes(o.action);
+    const moving=o.player?!!(o.evade||o.chargeLeft||(view.g.input.forward||view.g.input.side)&&(view.g.journey||view.g.actionSpeed(o)>0)):['march','charge','strafe','retreat','dodge'].includes(o.action);
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
     const evade=o.evade?o.evade.age/o.evade.total:0,ev=Math.sin(evade*Math.PI),mounted=type==='knight';
     const anim=o.skillMotion,age=time-(anim?.start??-10),sweep=age>=0&&age<.74?Math.sin(age/.74*Math.PI):0;
@@ -272,6 +276,13 @@ const FieldFigures=(()=>{
     offset.hips=[0,(mounted?1.62:.9)+(moving?Math.abs(step)*.025:0)-(slide?.40:roll?.24:.04)*ev,mounted?-.08:0];
     if(roll)rot.hips=[evade*tau,0,0];
     rot.chest=[.08*charge+(slide?-.38*ev:0)+thrust*.13,anim?.slot==='secondary'&&type==='guard'?sweep*2.8:attack*.38,0];
+    const pending=o.windup?.direction;
+    if(pending&&!o.bow){
+      const side=pending==='left'?-1:pending==='right'?1:0;
+      rot.chest[1]=side*.58;
+      rot.chest[2]=side*.16;
+      rot.chest[0]=side?-.06:-.22;
+    }
     rot.cloak=[.06+Math.max(0,step)*.11+charge*.24,-step*.04,0];
     rot.head=[-.04*cast,-rot.chest[1]*.5,0];
     if(mounted)rot.horseHead=[step*.065,Math.sin(time*1.3)*.045,0];
@@ -281,7 +292,17 @@ const FieldFigures=(()=>{
       rot['shin'+s]=[mounted?1.10:Math.max(0,-stride)*.69+ev*.82,0,0];
       const raised=bow?(s<0?.9:.70):staff?cast*.84:s>0?thrust*.81+attack*.66:cast*.36;
       rot['arm'+s]=[-.12+stride*.16-raised,-s*(bow?.25:.08),s*(.13+cast*.11)];
+      if(pending&&!o.bow&&s>0){
+        rot['arm'+s][0]-=pending==='up'?1.7:1;
+        rot['arm'+s][2]+=pending==='left'?-.9:pending==='right'?.7:0;
+      }
       rot['hand'+s]=[-.44-(bow&&s>0?.82:.29)*Math.max(attack,cast),0,0];
+      if(o.player&&view.g.parry){
+        const p=view.g.parry,side=p.direction==='left'?-1:p.direction==='right'?1:0;
+        rot.chest[1]=side*.35;
+        rot['arm'+s]=[side?-1.15:-1.65,-side*.44,s*.2+side*.23];
+        rot['hand'+s][0]=p.ready?-1.18:-.88;
+      }
       if(mounted)for(const end of [-1,1]){
         const leg='horse'+s+':'+end,phase=Math.sin(gait+s*.9+end*1.5)*(moving?1:0);
         rot[leg]=[-phase*.39,0,0];rot[leg+'Shin']=[Math.max(0,phase)*.51,0,0];

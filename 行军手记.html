@@ -375,6 +375,56 @@ dialog[data-view="plains"]{width:min(1120px,96vw)}
 #battle-screen{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #battle-screen button{touch-action:manipulation}
 #field-menu,#touch-lesson,#pilot-pad{display:none}
+#parry-action{
+  position:absolute;z-index:6;left:50%;top:67%;transform:translate(-50%,-50%);
+  padding:0 19px;min-height:46px;min-width:118px;touch-action:none;user-select:none;
+  background:linear-gradient(#264a42f7,#0e2926f7);color:#ffe4a0;border:1px solid #f5c977;
+  border-radius:24px;box-shadow:inset 0 0 0 3px #142d29,0 3px 12px #10201db3;
+  font:700 16px var(--sans);letter-spacing:.06em;white-space:nowrap;
+}
+#parry-action[hidden]{display:none}
+#home-screen #home-trials{
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;
+  background:linear-gradient(105deg,#542c2c,#733834 55%,#472827);color:#ffebbe;
+  border:1px solid #d2a35f;border-radius:5px;font:700 17px var(--serif);
+}
+#home-trials:hover,.trial-row:hover{filter:brightness(1.13)}
+#home-trials b{font:600 12px var(--sans);color:#ffdc91}
+.trial-row em{font:22px var(--serif);color:#ecc57a}
+.trial-list{display:grid;gap:7px;margin-top:14px}
+.trial-row{display:flex;align-items:center;gap:16px;text-align:left;padding:10px 16px;
+  background:linear-gradient(110deg,#16342f,#2e4a3c);color:#fff2cd;border:1px solid #aa9565;border-radius:6px}
+.trial-row>b{color:#dcb879;font:italic 24px Georgia,serif}
+.trial-row strong{font:700 18px var(--serif);letter-spacing:.08em}
+.trial-row small{display:block;color:#dbddc6;font-size:12px;margin-top:4px}
+.trial-row i{display:flex;margin-left:auto}
+.trial-row img,.trial-foes img{width:44px;height:44px;object-fit:cover;object-position:top;border-radius:50%;
+  background:#354439;border:2px solid #d5ba7b}
+.trial-row img+img{margin-left:-9px}
+.trial-foes{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.trial-foes span{display:grid;justify-items:center;gap:4px;flex:1;background:#274237;border-radius:5px;color:#ffefc9;padding:10px 4px;font-size:14px}
+.trial-foes small{color:#e4c788;font-size:12px}
+@media(max-height:500px),(max-width:660px){
+  #home-screen #home-trials{padding:6px 4px;font-size:14px;gap:6px}
+  #dialog[data-view=trials],#dialog:has(.trial-foes){max-height:96dvh}
+  #dialog[data-view=trials] .dialog-body,#dialog:has(.trial-foes) .dialog-body{padding:12px 20px}
+  #dialog[data-view=trials] .dialog-label,#dialog:has(.trial-foes) .dialog-label{display:none}
+  #dialog[data-view=trials] h2,#dialog:has(.trial-foes) h2{font-size:20px;margin:0}
+  #dialog[data-view=trials] .dialog-desc,#dialog:has(.trial-foes) .dialog-desc{margin:4px 0;font-size:12px}
+  #dialog:has(.trial-foes) .brief-steps{font-size:13px;margin:5px 0}
+  #dialog:has(.trial-foes) .brief-steps li{padding:4px}
+  #dialog:has(.trial-foes) .dialog-actions{margin-top:7px}
+  .trial-foes{margin:6px 0}
+  .trial-foes span{padding:5px;grid-template-columns:37px 1fr;gap:0 2px;font-size:12px}
+  .trial-foes img{grid-row:span 2}
+  .trial-list{margin-top:6px;gap:4px}
+  .trial-row{padding:4px 12px;gap:9px}
+  .trial-row img,.trial-foes img{width:36px;height:36px}
+  .trial-row strong{font-size:16px}
+  .trial-row small{margin-top:1px}
+}
+@media(max-width:740px){#home-trials b{display:none}}
+[data-input=mouse] #parry-action{pointer-events:none}
 .field-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
 .field-tools button{min-height:44px}
 .home-screen{overscroll-behavior:contain;padding-top:max(18px,4vw,env(safe-area-inset-top));padding-left:max(18px,4vw,env(safe-area-inset-left));padding-right:max(18px,4vw,env(safe-area-inset-right));padding-bottom:max(18px,env(safe-area-inset-bottom))}
@@ -736,6 +786,211 @@ dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-i
 }
 
 </style>
+  <style>
+/* A bound chapter beside the existing campaign shortcuts. */
+#home-story{
+  float:right;display:grid;grid-template-columns:52px 1fr;align-items:center;
+  text-align:left;gap:3px 12px;min-width:252px;margin:0 0 12px 18px;padding:13px 22px 13px 16px;
+  color:#ffe4a3;border:1px solid #dcb66c;border-radius:4px;
+  box-shadow:inset 0 0 0 4px #40271b,inset 0 0 0 5px #d2a15c73,0 6px 20px #081d1940;
+  background:linear-gradient(112deg,#683626,#54241c 72%,#40251d);
+}
+#home-story::before{
+  content:"燈";grid-row:1/4;text-align:center;line-height:52px;font:600 26px/48px var(--serif);
+  color:#f8cc79;border:1px solid #dbb268;border-radius:50%;background:#c7893b21;
+}
+#home-story span{font-size:11px;letter-spacing:.3em}
+#home-story strong{font:700 23px var(--serif);letter-spacing:.18em}
+#home-story small{font-size:12px;color:#f5dbbd}
+#home-story:hover{filter:brightness(1.13)}
+#home-screen .mode-links{clear:both}
+#dialog[data-view=story]{
+  width:min(940px,96vw);max-height:94dvh;padding:4px;background:#102e29;
+  border:1px solid #ddbd77;color:#fae3b4;overflow:auto
+}
+#dialog[data-view=story] .dialog-body{padding:0;background:#112e29;border:1px solid #997a47}
+#dialog[data-view=story] .close-dialog{
+  position:absolute;z-index:3;top:10px;right:10px;float:none;background:#203d34;color:#ffe7b7;
+  border:1px solid #ac925e;border-radius:50%;width:38px;height:38px
+}
+.ink-scene{display:grid;grid-template-columns:34% 1fr;min-height:min(480px,82dvh)}
+.ink-art{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;
+  align-items:center;overflow:hidden;text-align:center;border-right:2px solid #c0a266;
+  background-color:#14372e;background-size:cover;background-position:center;
+}
+.ink-land-0{background-image:var(--marchward-terrain-webp)}
+.ink-land-1{background-image:var(--marchward-terrain-2-webp)}
+.ink-land-2{background-image:var(--marchward-terrain-3-webp)}
+.ink-art::before,.ink-art::after{content:"";position:absolute;inset:0;pointer-events:none}
+.ink-art::before{background:linear-gradient(#112e29ec,#1d332f80 43%,#0a2922dc)}
+.ink-art::after{box-shadow:inset 0 0 65px #061910aa,inset 0 0 0 9px #132f242e;outline:1px solid #e8cb8f61;outline-offset:-10px}
+.ink-art>small,.ink-art>div{position:relative;z-index:1;font:600 13px var(--serif);letter-spacing:.17em;padding:26px 0;color:#ffe4aa;text-shadow:0 1px 5px #11251b}
+.ink-art>img,.ink-lamp{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:94%;height:72%;object-fit:contain;filter:drop-shadow(0 10px 12px #0e201bbd)}
+.ink-lamp{height:65%;filter:drop-shadow(0 1px 18px #ed9e48aa)}
+.ink-lights{display:flex;gap:12px;justify-content:center;margin:0 0 10px}
+.ink-lights i{display:block;width:9px;height:9px;border:1px solid #f5cd80b0;transform:rotate(45deg);background:#162e24}
+.ink-lights .lit{background:#ffde83;box-shadow:0 0 12px #ffc054}
+.ink-page{background:#f3e7cb var(--marchward-grain-png);color:#243a2d;padding:34px clamp(21px,3vw,42px) 25px;display:flex;flex-direction:column}
+.ink-page>small,.ink-index>small{font-size:12px;letter-spacing:.12em;color:#92512b;padding-right:24px}
+#dialog .ink-page h2,#dialog .ink-index h2{margin:9px 0 16px;font:700 32px var(--serif);letter-spacing:.13em}
+.ink-setting,.ink-speech p,.ink-goal{margin:0;line-height:1.75}
+.ink-setting{font:500 16px/1.8 var(--serif);padding-bottom:13px;color:#63533a;border-bottom:1px solid #96763c55}
+.ink-speech{margin:15px 0 2px}
+.ink-speech b{color:#8e422a;font:700 16px var(--serif)}
+.ink-speech small{color:#796c53;font:12px var(--sans);margin-left:10px}
+.ink-speech p{margin-top:4px;font-size:15px}
+.ink-goal{border-left:3px solid #aa7342;padding:8px 12px;background:#dec69856;font-size:13px;margin:14px 0 0}
+.ink-scene footer,.ink-index footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:auto;padding-top:22px}
+.ink-link,.ink-major,.ink-chapters button{
+  font:600 14px var(--sans);border:1px solid #89784d9e;background:#fff9e355;color:#424932;
+  border-radius:4px;min-height:42px;padding:8px 13px
+}
+.ink-major{background:#204738;color:#ffe7b1;border-color:#264c40}
+.ink-scene footer>:first-child{margin-right:auto}
+.ink-link:hover,.ink-major:hover,.ink-chapters button:enabled:hover{background:#8c4028;color:#fff4d8}
+.ink-index{padding:32px;background:linear-gradient(130deg,#142c28,#2d4d3e)}
+.ink-index>small{color:#d7b678}
+.ink-index .ink-major{border-color:#f1d081;background:#86422c}
+.ink-index .ink-link{color:#ffebc5;background:#294438}
+.ink-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 25px}
+.ink-chapters h3{margin:4px 0 8px;color:#edd09a;font:600 17px var(--serif)}
+.ink-chapters button{width:100%;display:flex;align-items:center;gap:8px;color:#fff0cd;background:#112d26a6;margin:4px 0;text-align:left}
+.ink-chapters button:disabled{opacity:.64}
+.ink-chapters i{color:#d3ad6f;font:italic 16px Georgia}
+.ink-chapters small{margin-left:auto;color:#dbcb9f;font-size:11px}
+@media(max-height:540px),(max-width:820px){
+  #home-story{min-width:170px;padding:8px 12px;grid-template-columns:33px 1fr;gap:1px 9px;margin:0 0 8px 12px}
+  #home-story::before{font:600 18px/31px var(--serif)}
+  #home-story strong{font-size:17px}
+  #home-story small,#home-story span{font-size:10px}
+  #dialog[data-view=story]{width:98vw;max-height:98dvh;padding:2px}
+  #dialog[data-view=story] .close-dialog{top:5px;right:5px;width:34px;height:34px;min-height:34px}
+  .ink-scene{grid-template-columns:28% 1fr;min-height:min(340px,88dvh)}
+  .ink-page,.ink-index{padding:14px 18px}
+  .ink-art>small,.ink-art>div{font-size:11px;letter-spacing:.04em;padding:17px 0}
+  .ink-lights{gap:7px;margin-bottom:6px}
+  .ink-lights i{width:7px;height:7px}
+  .ink-page>small,.ink-index>small{font-size:11px}
+  #dialog .ink-page h2,#dialog .ink-index h2{font-size:22px;margin:4px 0 6px}
+  .ink-setting,.ink-speech p{font-size:13px;line-height:1.55}
+  .ink-setting{padding-bottom:6px}
+  .ink-speech{margin-top:6px}
+  .ink-speech b{font-size:14px}
+  .ink-speech small{font-size:11px}
+  .ink-speech p{margin-top:1px}
+  .ink-goal{padding:4px 8px;font-size:12px;margin-top:6px;line-height:1.5}
+  .ink-scene footer,.ink-index footer{padding-top:8px;gap:5px}
+  .ink-link,.ink-major,.ink-chapters button{font-size:13px;padding:6px 10px;min-height:38px}
+  .ink-chapters{gap:8px}
+  .ink-chapters h3{font-size:14px}
+}
+@media(max-width:680px){
+  .ink-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ink-page{padding:12px}
+  .ink-speech p{font-size:12px}
+  .ink-art>small{font-size:10px}
+}
+@media(max-width:490px){
+  #home-story{float:none;margin:8px 0;width:100%}
+  .ink-scene{display:block}
+  .ink-art{min-height:155px}
+  .ink-art>small,.ink-art>div{padding:12px}
+}
+
+
+</style>
+  <style>
+#home-screen .home-links #home-charm{
+  background:linear-gradient(130deg,#165e59,#153a40);color:#ffdfa4;border:1px solid #d5af6d
+}
+#dialog[data-view=crossing]{
+  width:min(920px,97vw);max-height:96dvh;padding:4px;background:#102e29;
+  border:1px solid #ddbd77;color:#fae3b4;overflow:auto
+}
+#dialog[data-view=crossing] .dialog-body{padding:0;background:#112e29;border:1px solid #997a47}
+#dialog[data-view=crossing] .close-dialog{
+  position:absolute;z-index:3;top:8px;right:8px;float:none;background:#142e31;color:#ffe7b7;
+  border:1px solid #ac925e;border-radius:50%;width:36px;height:36px;min-height:36px
+}
+.rift{
+  --muted:#dcc899;--fine:#f4cd83;--tint:#fff3d4;--accent:#f4cd83;--shade:#14352c;
+  display:grid;grid-template-columns:32% minmax(0,1fr);
+  min-height:min(480px,84dvh);background:linear-gradient(124deg,#18352c,#1f463a);color:var(--tint)
+}
+.rift-night{
+  --muted:#bbd1dc;--fine:#8fded9;--tint:#f5f3e7;--accent:#8bdcd4;--shade:#102733;
+  background:linear-gradient(130deg,#0c1925,#18344a)
+}
+.rift aside{
+  position:relative;overflow:hidden;border-right:1px solid #c5aa70;
+  background:linear-gradient(#0d333983,#18382b45,#0b291ff0),var(--marchward-terrain-2-webp) 40% center/cover
+}
+.rift-night aside{background:linear-gradient(#081d33,#415576 41%,#e09a71 76%,#172b39)}
+.rift-city{position:absolute;width:100%;height:62%;bottom:0;left:0}
+.rift aside b{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#081c26e8);
+  padding:40px 0 24px;text-align:center;letter-spacing:.2em;color:#ffe9b2;font:600 14px var(--serif)}
+.rift-pendant{
+  position:absolute;left:50%;top:-2%;transform:translateX(-50%);height:83%;width:100%;
+  filter:drop-shadow(0 6px 6px #041717b3) drop-shadow(0 0 20px #ffe4a339)
+}
+.rift section{display:flex;flex-direction:column;min-width:0;padding:30px 34px 26px}
+.rift section>small{font-size:12px;letter-spacing:.14em;color:var(--fine);padding-right:28px}
+#dialog .rift h2{color:var(--tint);font:700 29px var(--serif);letter-spacing:.15em;margin:8px 0 12px}
+.rift p{font-size:15px;line-height:1.75;margin:0}
+.rift-prose{border-top:1px solid #bba67c66;padding-top:16px}
+.rift-prose p{font:500 17px/1.94 var(--serif);margin-bottom:14px}
+.rift-prose p:last-child{color:var(--fine)}
+.rift footer,.rift-ledger,.rift-item{display:flex;align-items:center;gap:10px}
+.rift footer{margin-top:auto;padding-top:18px;flex-wrap:wrap}
+.rift footer>:last-child{margin-left:auto}
+.rift button,#dialog .rift button{
+  color:var(--tint);background:#10232075;border:1px solid #dbc28880;border-radius:4px;
+  min-height:40px;font:600 14px var(--sans);padding:8px 12px
+}
+#dialog .rift button.rift-major,#dialog .rift button:hover:enabled{color:var(--shade);background:var(--accent)}
+.rift-ledger{margin:12px 0;color:var(--fine);font-size:14px;gap:18px}
+.rift-ledger button{margin-left:auto}
+.rift-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#dialog .rift-tabs button{padding:9px 0;font-size:14px}
+#dialog .rift-tabs button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent);background:#ffffff13}
+.rift-tabs small,.rift-item small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:4px}
+.rift-tabs button:hover small{color:inherit}
+.rift-item{margin:10px 0;background:#051a1c66;border-left:3px solid var(--fine);padding:10px 12px;justify-content:space-between}
+.rift-item strong{font:600 17px var(--serif)}
+.rift-item small{font-size:13px}
+.rift-item>div+div{font-size:13px;color:var(--fine);text-align:right;max-width:45%}
+.rift .rift-tip{color:var(--muted);font-size:13px}
+@media(max-height:560px),(max-width:800px){
+  #dialog[data-view=crossing]{width:98vw;max-height:98dvh;padding:2px}
+  .rift{min-height:min(350px,92dvh);grid-template-columns:25% minmax(0,1fr)}
+  .rift section{padding:12px 16px}
+  .rift section>small{font-size:11px}
+  #dialog .rift h2{font-size:21px;margin:4px 0 6px}
+  .rift p{font-size:13px;line-height:1.5}
+  .rift-prose{padding-top:10px}
+  .rift-prose p{font-size:14px;line-height:1.65;margin-bottom:10px}
+  .rift-ledger{margin:6px 0;gap:12px;font-size:13px}
+  #dialog .rift button,#dialog .rift-tabs button{font-size:13px;min-height:36px;padding:5px 8px}
+  #dialog .rift-tabs button{padding:5px 0}
+  .rift-item{margin:6px 0;padding:6px 9px}
+  .rift-item strong{font-size:14px}
+  .rift .rift-tip,.rift-item small{font-size:12px}
+  .rift footer{padding-top:6px;gap:5px}
+  .rift aside b{font-size:12px;letter-spacing:.04em}
+}
+@media(max-width:680px){
+  .rift section{padding:10px}
+  .rift-tabs{gap:2px}
+  .rift-tabs small{font-size:10px}
+  .rift-ledger{gap:6px}
+  #home-screen .home-links button{padding:6px;font-size:11px}
+  .home-header .home-links{gap:4px}
+}
+
+</style>
+
+
 
 
 
@@ -762,14 +1017,15 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 </head>
 <body>
   <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
-    <header class="home-header"><div class="home-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
-    <div class="home-intro"><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
+    <header class="home-header"><div class="home-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCA2MiIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik00IDUgMjcgMWwyMyA0djI5YzAgMTItMTQgMjEtMjMgMjZDMTggNTUgNCA0NiA0IDM0WiIgZmlsbD0iI2M3YTc2OSIgc3Ryb2tlPSIjZTJjZDk3IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNNyA4IDI3IDQuNSA0NyA4djI2YzAgMTAtMTIgMTgtMjAgMjNDMTkgNTIgNyA0NCA3IDM0WiIgZmlsbD0iIzM4NTI0NyIgc3Ryb2tlPSIjNGM0ZDM4Ii8+CjxwYXRoIGQ9Im0xMCAxMSAxNy0zIDE3IDN2MjJjMCA5LTEwIDE2LTE3IDIxLTctNS0xNy0xMi0xNy0yMVoiIHN0cm9rZT0iI2NmYjU3YSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgo8ZyBmaWxsPSIjZTdkMTkxIiBzdHJva2U9IiNlN2QxOTEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNSAyNGgzdjNoM3YtM2gzdjdIMTV6bTE1IDBoM3YzaDN2LTNoM3Y3aC05em0tOC04aDN2M2g0di0zaDN2OEgyMnoiLz48cGF0aCBkPSJNMTcgMzBoNXYtNmgxMHY2aDVsMiAxMkgxNXoiLz48cGF0aCBkPSJNMTUgNDJoMjR2MkgxNXoiLz48L2c+CjxnIGZpbGw9IiMzNjUwNDYiPjxwYXRoIGQ9Ik0yNCA0MnYtNXEzLTYgNiAwdjVabTEtMTZoMS41djRIMjV6bTQgMGgxLjV2NEgyOXptLTEwIDdoMS42djNIMTl6bTE1IDBoMS42djNIMzR6Ii8+PC9nPjxwYXRoIGQ9Im0yNSA0OCAyIDIgMi0yIiBzdHJva2U9IiNkZmM4OGEiLz4KPC9zdmc+Cg==" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-charm">青魚護符</button><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
+    <div class="home-intro"><button id="home-story"><span>劇情戰役</span><strong>第七盞燈</strong><small id="story-bookmark">展開卷首　›</small></button><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-trials"><span>孤鋒試煉</span><b id="trial-count"></b></button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
     <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出戰角色 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small>單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
+      <section class="home-character"><div class="home-section-label">01 / 出戰武藝 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small id="home-weapon">穿越者 · 單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
       <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
         <button id="last-review" class="paper-button" hidden></button>
         <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
         <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
+
         <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
         <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
         <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵達</span><button id="route-back">回到推薦關卡</button></div></section>
@@ -778,6 +1034,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
   <main id="battle-screen" class="war-table" hidden>
     <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
     <canvas id="eyes" hidden aria-label="統領第一人稱戰場"></canvas>
+    <button id="parry-action" hidden aria-keyshortcuts="Space" type="button">接招</button>
     <section id="wayfarer" hidden>
       <div role="status"><strong id="journey-title"></strong><span id="journey-hint"></span></div>
       <button id="journey-report" aria-keyshortcuts="B">查看戰報</button>
@@ -1037,6 +1294,29 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       plain:p.objective!=='奪旗',hp:1,requires:p.via.map(v=>v+REGION_START)});
     STAGES.push(p);
   });
+  // Keep the existing campaign and province save IDs stable.
+  const TRIALS=[
+    {trial:'twins',name:'雙生誓約',theme:3,limit:100,bosses:['guard','ranger'],goal:2,objective:'同時擊退',
+      description:'先削弱兩人，再於 12 秒內接連擊退兩位首領。',
+      hint:'第一人倒下就開始倒數。超時後他會恢復四成生命。'},
+    {trial:'seals',name:'借雷破印',theme:4,limit:80,bosses:['storm','knight'],goal:3,objective:'破除雷印',
+      description:'站上青色雷印，讓鳴雷使的十字雷陣瞄準你。用落雷擊碎三枚雷印。',
+      hint:'等腳下出現紅圈再離開或接招。避開騎士的衝鋒，別讓鳴雷使離你太遠。'},
+    {trial:'relay',name:'烽火夜奔',theme:2,limit:32,bosses:['knight','spearman','ranger'],goal:5,objective:'傳遞烽火',
+      description:'三位首領追擊中，依次穿過四座金色烽臺，再把火種帶回起點。',
+      hint:'烽臺會回復 12 點生命，也會召來首領攔截。跟隨箭頭衝過光圈，不必擊退追兵。'},
+    {trial:'mirror',name:'映刃之陣',theme:5,limit:75,bosses:['mage','ranger','spearman'],goal:8,objective:'接招蓄能',
+      description:'格擋首領技能，累積 8 點能量。按空白鍵或點「接招」，等外圈轉金後沿箭頭滑動。',
+      hint:'接招得 1 點，完美接招得 2 點。普攻仍須閃避。靠近首領才會引出技能。'},
+    {trial:'crown',name:'流轉王冠',theme:1,limit:120,bosses:['guard','mage','knight'],goal:3,objective:'擊退冠主',
+      description:'只有金冠持有者會受傷。王冠每 9 秒換人，追著金色標記擊退三位首領。',
+      hint:'冠主倒下，王冠立即轉移。每擊退一位冠主回復 30 點生命。'}
+  ];
+  for(const t of TRIALS){
+    Object.assign(t,{id:STAGES.length,chapter:'孤鋒試煉',region:'試煉場',fort:t.objective,art:'arena.webp',
+      swarm:true,hp:t.bosses.length,waveSizes:[t.bosses.length]});
+    STAGES.push(t);
+  }
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -1048,13 +1328,13 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
   TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣電穿行',short:'雷馳',cost:36,cooldown:4.8,duration:.32,description:'沿選定方向極速突進，近身掠過敵人時造成一次 24 點電擊。'};
   const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
   const BOSS_SKILLS={
-    guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外',range:5,radius:4.6,windup:1.35},
-    ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，持續走位',range:19,radius:1.8,windup:.85},
-    mage:{name:'雙重星隕',hint:'同一片落點會被擊中兩次',range:20,radius:3.8,windup:1.4},
-    knight:{name:'鐵騎奔襲',hint:'向側面移動，讓開衝鋒路線',range:14,radius:2.1,windup:1.45},
-    spearman:{name:'貫陣長槍',hint:'向側面走，避開直線槍陣',range:8,radius:1.35,windup:.95},
+    guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外或接招',range:5,radius:4.6,windup:1.35,parry:['left']},
+    ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，可逐擊接招',range:19,radius:1.8,windup:.85,parry:['left','right','up']},
+    mage:{name:'雙重星隕',hint:'同一片落點會被擊中兩次',range:20,radius:3.8,windup:1.4,parry:['up','up']},
+    knight:{name:'鐵騎奔襲',hint:'向側面移動，讓開衝鋒路線',range:14,radius:2.1,windup:1.45,parry:['up']},
+    spearman:{name:'貫陣長槍',hint:'向側面走，避開直線槍陣',range:8,radius:1.35,windup:.95,parry:['right']},
     warden:{name:'林息復甦',hint:'命中正在施法的守望者可打斷回血',range:22,windup:2.2},
-    storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5}
+    storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5,parry:['up']}
   };
   const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
@@ -1076,6 +1356,21 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     {slot:'secondary',key:'R',name:'橫掃槍陣',xp:70,cooldown:12,description:'橫掃較大範圍內的敵人。'},
     {slot:'ultimate',key:'T',name:'列陣護佑',xp:120,cooldown:18,description:'獲得 40 點護盾，持續 7 秒。'}];
   for(const k of ['warden','storm'])SKILLS[k]=SKILLS.mage.map(s=>s.slot==='primary'?{...s,name:TYPES[k].skill,cooldown:TYPES[k].cooldown,description:TYPES[k].skillDescription}:{...s});
+  // Windup and recovery in seconds, in skill-book order. A channel or
+  // charge finishes before its recovery starts. Cooldowns stay independent.
+  const skillTimes={
+    guard:   [[.34,.48],[.42,.56],[.23,.30]],
+    ranger:  [[.42,.46],[.48,.49],[.25,.28]],
+    mage:    [[.55,.48],[.38,.42],[.23,.30]],
+    knight:  [[.46,.58],[.44,.54],[.26,.34]],
+    spearman:[[.34,.56],[.43,.53],[.24,.32]],
+    warden:  [[.38,.36],[.38,.42],[.23,.30]],
+    storm:   [[.40,.44],[.38,.42],[.23,.30]]
+  };
+  for(const [type,skills] of Object.entries(SKILLS)){
+    skills.forEach((s,i)=>{[s.windup,s.recovery]=skillTimes[type][i];});
+    TYPES[type].mobility.recovery=type==='knight'?.22:.16;
+  }
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distanceSquared=(a,b)=>{const dx=a.x-b.x,dy=(a.y-b.y)/ASPECT;return dx*dx+dy*dy;};
   const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / ASPECT);
@@ -1109,7 +1404,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       hp: entry.hp, maxHp: entry.hp, action: "ready", status: "待命",
       nextSkill: type === "guard" ? 5 : 0,
       skillDelay: 0, castWait: null, nextAttack: 0, chargeLeft: 0,
-      stamina:100, evade:null, evadeCooldown:0, staminaWait:0,auxCooldowns:{secondary:0,ultimate:0}
+      stamina:100, evade:null, evadeCooldown:0, staminaWait:0,auxCooldowns:{secondary:0,ultimate:0},
+      recovery:null,queuedAction:null,attackAnimation:null
     };
   }
 
@@ -1148,9 +1444,23 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     log(time,label){this.moments.push({time,label});this.changed=true;}
   }
 
+  // The crossing ledger uses unique victories and purchases. Replaying a chapter
+  // or reloading a save cannot pay the same piece of silver twice.
+  const JOURNAL=[...CAMPAIGN,...PROVINCES.map(p=>p.id)];
+  const RELICS={
+    guard:   {style:'劍盾',teacher:'渡口老兵',name:'夜班鋼劍',cost:3,bonus:4},
+    spearman:{style:'長槍',teacher:'石九',name:'折光合金槍',cost:6,bonus:5},
+    warden:  {style:'春潮',teacher:'青苔',name:'葉脈光纖杖',cost:6,bonus:3},
+    knight:  {style:'騎槍',teacher:'洛川',name:'逐風騎槍',cost:6,bonus:6},
+    ranger:  {style:'弓術',teacher:'晚弦',name:'雨燕碳弓',cost:6,bonus:4},
+    mage:    {style:'星鏡',teacher:'司辰',name:'稜鏡晶杖',cost:6,bonus:3},
+    storm:   {style:'鳴雷',teacher:'鳴夏',name:'極光雷杖',cost:6,bonus:3}
+  };
   class MarchGame {
+    static relics=RELICS;
     static types = TYPES;
     static stages = STAGES;
+    static trials=TRIALS;
     static provinces=PROVINCES;
     static ground=GROUND;
     static aspect = ASPECT;
@@ -1181,6 +1491,19 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     constructor(stageIndex,progress={}) {
       this.eventId = 0;
       this.completedStages=MarchGame.normalizeProgress(progress);
+      const old=progress.crossing;
+      const has=(field,key)=>Array.isArray(old?.[field])&&old[field].includes(key);
+      this.crossing={
+        intro:Number.isInteger(old?.intro)&&old.intro>=0&&old.intro<=3?old.intro:0,
+        traded:JOURNAL.filter(i=>this.completedStages.includes(i)&&has('traded',i)),
+        owned:[],equipped:[]
+      };
+      for(const type of Object.keys(RELICS)){
+        if(has('owned',type)&&this.unlockedTypes.includes(type)&&this.credit>=RELICS[type].cost){
+          this.crossing.owned.push(type);
+          if(has('equipped',type))this.crossing.equipped.push(type);
+        }
+      }
       this.practiceXP=MarchGame.normalizePractice(progress.practiceXP);this.practiceRevision=0;
       const record=(key)=>Array.isArray(progress[key])?progress[key]:[];
       const cleared=i=>this.completedStages.includes(i);
@@ -1204,6 +1527,28 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     get unlockedTypes(){return CLASS_ORDER.filter(type=>UNLOCKS[type]===null || this.completedStages.includes(UNLOCKS[type]));}
+    get silver(){return JOURNAL.filter(i=>this.completedStages.includes(i)&&!this.crossing.traded.includes(i));}
+    get credit(){return 3+this.crossing.traded.length*3-this.crossing.owned.reduce((n,t)=>n+RELICS[t].cost,0);}
+    exchangeSilver(){
+      if(this.phase!=='ready'&&this.phase!=='won')return 0;
+      const silver=this.silver;
+      this.crossing.traded.push(...silver);
+      return silver.length*3;
+    }
+    changeWeapon(type){
+      if(!['ready','won'].includes(this.phase)||!this.unlockedTypes.includes(type))return false;
+      const {owned,equipped}=this.crossing;
+      if(!owned.includes(type)){
+        if(this.credit<RELICS[type].cost)return false;
+        owned.push(type);
+      }
+      const i=equipped.indexOf(type);
+      if(i<0)equipped.push(type);
+      else equipped.splice(i,1);
+      return true;
+    }
+    modernWeapon(type){return this.crossing.equipped.includes(type)?RELICS[type]:null;}
+    basicDamage(type){return TYPES[type].damage+(this.modernWeapon(type)?.bonus||0);}
     get waveCount(){return this.stage.endless?Infinity:this.stage.waveSizes?.length||3;}
     get swarmTotal(){return this.stage.endless?Infinity:this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
     learned(type,slot='primary'){return slot==='primary'?this.primaryUnlockedTypes.includes(type):(slot==='secondary'?this.mobilityLearned(type):this.trainingComplete(type)) && this.practiceXP[type]>=(SKILLS[type].find(s=>s.slot===slot)?.xp??Infinity);}
@@ -1226,6 +1571,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
     canEnterStage(index){
       const stage=STAGES[index],type=this.units[this.captain].type;
+      if(stage?.trial)return true;
       if(stage?.province)return stage.requires.every(i=>this.completedStages.includes(i));
       return !!stage?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));
     }
@@ -1233,6 +1579,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     // the kingdom map has already opened for the current save.
     destinations(){
       if(this.phase!=='won'||this.stage.endless)return [];
+      if(this.stage.trial)return STAGES[this.stageIndex+1]?.trial?[this.stageIndex+1]:[];
       const next=CAMPAIGN[CAMPAIGN.indexOf(this.stageIndex)+1];
       const plains=STAGES.findIndex(s=>s.mapX!=null);
       if(this.stage.mapX!=null&&STAGES[this.stageIndex+1]?.mapX!=null)return [this.stageIndex+1];
@@ -1317,9 +1664,10 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
       this.stage = STAGES[this.stageIndex];
       this.phase = "ready";
-      this.journey=null;this.gathering=false;
+      this.journey=null;this.gathering=false;this.trial=null;
       this.paused = false;
       this.elapsed = 0;
+      this.parry=null;this.parryResult=null;
       this.runRanks={vitality:0,power:0,recovery:0};
       this.upgradePending=false;
       this.commandIn = Infinity;
@@ -1327,7 +1675,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.commandCount = 0;
       this.selected = 0;
       this.events = [];
-      this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
+      this.earnedSilver=false;this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
       this.castle = {
         x: 79, y: 43, hp: this.stage.hp, maxHp: this.stage.hp,
         volleyIn: this.stage.volleyInterval
@@ -1359,9 +1707,89 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       return this;
     }
 
+    startTrial(){
+      const {trial,bosses}=this.stage;
+      const route=trial==='relay'?[[38,57],[52,30],[68,61],[44,85],[23,57]]:
+        trial==='seals'?[[30,57],[41,41],[43,73]]:[];
+      this.trial={score:0,marks:route.map(([x,y])=>({x,y,radius:2.5})),crown:0,swapAt:9};
+      this.mobs=bosses.map((type,i)=>{
+        const bow=['ranger','mage','storm'].includes(type);
+        const hp=trial==='twins'?150:trial==='crown'?104:100;
+        const x=trial==='relay'?[32,46,57][i]:[34,37,35][i];
+        const y=bosses.length===2?[51,64][i]:[57,42,72][i];
+        return {id:i,bossType:type,name:TYPES[type].name,x,y,hp,maxHp:hp,bow,
+          speed:trial==='relay'?4:bow?2.45:3.25,damage:trial==='crown'?8:10,
+          heading:Math.PI,specialIn:1.6+i*1.65,cooldown:1+i*.7,windupTime:.8,
+          action:'march',state:'首領迎戰',dodgeLeft:0,dodgeIn:5+i,flank:bow?.9:.55};
+      });
+      this.target=this.mobs[0];
+    }
+
+    trialGoal(){
+      const t=this.trial;
+      if(this.stage.trial==='crown')return this.mobs[t.crown];
+      if(this.stage.trial==='relay')return t.marks[t.score];
+      if(this.stage.trial==='seals'){
+        const hero=this.units[0];
+        return t.marks.filter(m=>!m.broken).sort((a,b)=>distance(hero,a)-distance(hero,b))[0];
+      }
+      if(this.stage.trial==='twins'&&t.score===1)return this.mobs.find(m=>m.hp);
+    }
+
+    trialHint(){
+      const t=this.trial,mode=this.stage.trial;
+      if(mode==='twins'){
+        const down=this.mobs.find(m=>!m.hp);
+        return down?'復甦倒數 '+Math.max(0,Math.ceil(down.returnAt-this.elapsed))+' 秒':'先削弱兩人，再於 12 秒內擊退雙首領';
+      }
+      if(mode==='relay')return t.score===4?'火種齊備 · 返回起點':'穿過金色烽臺 · 回復 12 生命';
+      if(mode==='seals')return this.mobs[0].cast?'落雷已鎖定 · 快離開紅圈':'站進青色雷印，等鳴雷使瞄準';
+      if(mode==='mirror')return '格擋首領技能 · 完美接招 ＋2';
+      return this.mobs[t.crown].name+' · '+Math.max(0,Math.ceil(t.swapAt-this.elapsed))+' 秒後換冠';
+    }
+
+    advanceTrial(){
+      const t=this.trial,hero=this.units[0],mode=this.stage.trial;
+      if(!hero.hp){this.finish('lost','英雄已撤退');return;}
+      if(mode==='relay'){
+        const mark=t.marks[t.score];
+        if(mark&&distance(hero,mark)<=mark.radius){
+          t.score++;hero.hp=Math.min(hero.maxHp,hero.hp+12);
+          const next=t.marks[t.score];
+          if(next){
+            const ambusher=this.mobs[(t.score-1)%this.mobs.length];
+            if(ambusher.hp){
+              if(ambusher.cast)this.endBossCast(ambusher);
+              Object.assign(ambusher,{x:next.x,y:next.y,cooldown:1.2,specialIn:.8,
+                dodgeLeft:0,windup:null,aimSpot:null,action:'ready'});
+              this.emit('trial',ambusher.name+'在前方攔截',hero,next);
+            }else this.emit('trial','烽火已點燃',hero,mark);
+          }
+        }
+      }
+      if(mode==='twins'||mode==='crown')t.score=this.mobs.filter(m=>!m.hp).length;
+      if(t.score>=this.stage.goal){this.finish('won',this.stage.name+'試煉完成');return;}
+      if(this.elapsed+1e-8>=this.stage.limit){this.finish('lost','試煉時間已到');return;}
+      if(mode==='crown'){
+        const last=this.mobs[t.crown];
+        if(!last.hp||this.elapsed>=t.swapAt){
+          if(!last.hp)hero.hp=Math.min(hero.maxHp,hero.hp+30);
+          do{t.crown=(t.crown+1)%this.mobs.length;}while(!this.mobs[t.crown].hp);
+          t.swapAt=this.elapsed+9;
+        }
+      }else for(const boss of this.mobs){
+        if(boss.hp||this.elapsed<boss.returnAt)continue;
+        Object.assign(boss,{hp:Math.ceil(boss.maxHp*(mode==='twins'?.4:1)),returnAt:null,
+          cooldown:1,specialIn:2,windup:null,aimSpot:null,dodgeLeft:0,action:'march'});
+        if(mode==='twins')t.score=0;
+        this.emit('trial',boss.name+'重新入陣',boss,boss);
+      }
+    }
+
     spawnWave() {
       this.wave++;
       this.waveRest=null;
+      if(this.stage.trial){this.startTrial();return;}
       this.priority=null;
       const hero=this.units[this.captain],training=this.stage.training;
       const bossWave=this.stage.endless&&this.wave%10===0;
@@ -1464,7 +1892,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       const end={x:m.x+dx*reach,y:m.y+dy*reach};
       return {x:m.x,y:m.y,dx,dy,end,reach,radius,travel:0,hit:new Set(),
         corners:[[m.x+sx,m.y+sy],[end.x+sx,end.y+sy],[end.x-sx,end.y-sy],[m.x-sx,m.y-sy]],
-        launch:this.elapsed+1.35};
+        launch:this.elapsed+1.35,speed:21};
     }
 
     inRushPath(r,u,start=r.travel,end=r.reach){
@@ -1485,7 +1913,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         m.nextRush=this.elapsed+.25;
         if(plan){
           m.rush=plan;m.heading=Math.atan2(plan.dy/ASPECT,plan.dx);
-          this.emit('rushWarning','赫嵐蓄力 · 離開紅色路線',m,plan.end);
+          this.emit('rushWarning','赫嵐蓄力 · 接招或離開紅色路線',m,plan.end);
         }
       }
       const r=m.rush;
@@ -1497,12 +1925,12 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(this.elapsed<r.launch){m.action='windup';m.state='蓄力';return;}
       m.action='charge';m.state='突進';
       const start=r.travel;
-      r.travel=Math.min(r.reach,start+dt*21);
+      r.travel=Math.min(r.reach,start+dt*r.speed);
       this.moveUnit(m,r.x+r.dx*r.travel,r.y+r.dy*r.travel);
       for(const u of allies){
         if(!u.hp||r.hit.has(u.id)||!this.inRushPath(r,u,start,r.travel))continue;
         r.hit.add(u.id);
-        this.hurtUnit(u,m.rushDamage,m,'赤騎突進','melee');
+        this.hurtUnit(u,m.rushDamage,m,'赤騎突進','melee',r);
       }
       if(r.travel>=r.reach){
         m.rush=null;m.action='ready';m.state='喘息';m.recoverUntil=this.elapsed+1.6;
@@ -1546,7 +1974,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         }
         if(mob.cooldown<.1 && gap<=range && this.lineOfSight(mob,victim)) {
           const windup=mob.windupTime??(mob.bow?.85:.65);
-          mob.aimSpot={x:victim.x,y:victim.y};mob.windup={left:windup,total:windup};
+          this.beginIncoming(mob,victim,windup);
           mob.action='windup';mob.state=mob.bow?'拉弓瞄準':'舉劍蓄力';continue;
         }
         const recovery=this.elapsed-(mob.swing??-10)<.3;
@@ -1586,31 +2014,44 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         if(type==='storm')for(const [sx,sy] of [[1,0],[-1,0],[0,1],[0,-1]])
           spots.push(mark(hero.x+sx*4,hero.y+sy*4*ASPECT));
         if(type==='warden')spots=[];
-        this.warnings=spots;
-        boss.cast={left:skill.windup,hitsLeft:type==='ranger'?3:type==='mage'?2:1};
+        boss.cast={left:skill.windup,hitsLeft:skill.parry?.length??1,spots};
+        this.refreshWarnings();
         boss.action='windup';boss.state=skill.name;
         return true;
       }
       boss.cast.left-=dt;
       if(boss.cast.left>0)return true;
+      const spots=boss.cast.spots;
       if(type==='warden'){boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.12));this.emit('bossHeal',skill.name,boss,boss);}
       else{
         if(type==='knight'){
-          const end=this.warnings[this.warnings.length-1];this.moveUnit(boss,end.x,end.y);
+          const end=spots[spots.length-1];this.moveUnit(boss,end.x,end.y);
         }
-        if(this.warnings.some(s=>distance(s,hero)<=s.radius))
-          this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area');
-        for(const s of this.warnings)Object.assign(this.emit('bossImpact',skill.name,boss,s),{radius:s.radius,bossType:type});
+        if(this.stage.trial==='seals'&&type==='storm'){
+          for(const mark of this.trial.marks){
+            if(mark.broken||!spots.some(s=>distance(mark,s)<=mark.radius))continue;
+            mark.broken=true;this.trial.score++;
+            this.emit('trial','雷印破除',hero,mark);
+          }
+        }
+        if(spots.some(s=>distance(s,hero)<=s.radius))
+          this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area',boss.cast);
+        for(const s of spots)Object.assign(this.emit('bossImpact',skill.name,boss,s),{radius:s.radius,bossType:type});
       }
-      if(--boss.cast.hitsLeft){
-        boss.cast.left=type==='mage'?.9:.7;
-        if(type==='ranger')this.warnings=[{x:hero.x,y:hero.y,radius:skill.radius}];
+      if(boss.cast.hitsLeft>1){
+        boss.cast={left:type==='mage'?.9:.7,hitsLeft:boss.cast.hitsLeft-1,
+          spots:type==='ranger'?[{x:hero.x,y:hero.y,radius:skill.radius}]:spots};
+        this.refreshWarnings();
       }else this.endBossCast(boss);
       return true;
     }
 
+    refreshWarnings(){
+      this.warnings=this.mobs.flatMap(m=>m.cast?.spots||[]);
+    }
+
     endBossCast(boss){
-      boss.cast=null;this.warnings=[];boss.specialIn=5.5;boss.cooldown=1.1;
+      boss.cast=null;this.refreshWarnings();boss.specialIn=this.stage.trial==='seals'?4:5.5;boss.cooldown=1.1;
       boss.swing=this.elapsed;boss.action='recover';boss.state='收勢中';
     }
 
@@ -1626,6 +2067,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(this.stage.province&&!this.canEnterStage(this.stageIndex)){this.blockedStart='先佔領相連的領地。';return false;}
       if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
+      if(this.trial)this.yaw=0;
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
       if(this.battle){this.record=new BattleRecord(this);this.record.capture(this);}
@@ -1751,6 +2193,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           if(this.phase!=='running')return;
           this.record?.capture(this);
         }else if(this.duel && this.target.hp>0)this.rivalAttack(step);
+        if(this.parry&&!this.parryLive(this.parry))this.parry=null;
+        if(this.trial){this.advanceTrial();continue;}
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
           if (next) this.target=next;
@@ -1784,58 +2228,155 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     controlHero(u,dt) {
       const k=this.input, t=TYPES[u.type];
-      this.yaw+=(k.turn||0)*2.3*dt;
+      if(!this.parry)this.yaw+=(k.turn||0)*2.3*dt;
       u.heading=this.yaw;
       let f=k.forward||0, side=k.side||0;
       if(this.tapEvade){this.beginEvade(this.tapEvade);this.tapEvade=null;}
       u.evadeCooldown=Math.max(0,u.evadeCooldown-dt);
       u.staminaWait=Math.max(0,u.staminaWait-dt);
       if(!u.evade && !u.staminaWait)u.stamina=Math.min(100,u.stamina+22*dt);
-      u.chargeLeft=Math.max(0,u.chargeLeft-dt);
+      if(u.recovery){
+        u.recovery.left-=dt;
+        if(u.recovery.left<1e-8)u.recovery=null;
+      }
+      if(u.chargeLeft>0){
+        u.chargeLeft=Math.max(0,u.chargeLeft-dt);
+        if(!u.chargeLeft)this.startRecovery(u,'primary',SKILLS[u.type][0].recovery);
+      }
       if(u.chargeLeft>0)f=Math.max(1,f);
-      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):this.marchSpeed(u))*dt/Math.max(1,Math.hypot(f,side));
+      const pace=u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):
+        this.marchSpeed(u)*this.actionSpeed(u);
+      const stride=(u.type==='knight'?6.3:4.5)*pace*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
         const e=u.evade,progress=e.age/e.total,speed=e.kind==='rootstep'?6:e.kind==='surge'?21:e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
         if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
         if(e.kind==='surge')for(const foe of this.enemies())if(foe.hp&&distance(u,foe)<2.8&&!e.struck.has(foe)&&this.lineOfSight(u,foe)){e.struck.add(foe);this.skillHit(u,foe,24);}
-        e.age+=dt;e.left=Math.max(0,e.left-dt);if(e.left<1e-8)u.evade=null;
+        e.age+=dt;e.left=Math.max(0,e.left-dt);
+        if(e.left<1e-8){u.evade=null;this.startRecovery(u,'mobility',t.mobility.recovery);}
       }else this.moveUnit(u,u.x+stride*(f*Math.cos(this.yaw)-side*Math.sin(this.yaw)),
         u.y+ASPECT*stride*(f*Math.sin(this.yaw)+side*Math.cos(this.yaw)));
       u.nextAttack=Math.max(0,u.nextAttack-dt);
       u.nextSkill=Math.max(0,u.nextSkill-dt);
       for(const slot of ['secondary','ultimate'])u.auxCooldowns[slot]=Math.max(0,u.auxCooldowns[slot]-dt);
       if(u.shieldUntil<=this.elapsed)u.shield=0;
-      unitAction(u,"commanding","統領中");
-      const skill=(k.skill || this.tapSkill) && !u.nextSkill;
-      const attack=k.attack || this.tapAttack;this.tapAttack=false;this.tapSkill=false;
-      const rolling=u.evade?.kind==='roll';
-      // Keep a short follow-through before a buffered bow or polearm action.
-      const handsBusy=()=>u.attackAnimation&&u.attackAnimation.age<u.attackAnimation.hitAt+.1;
-      const handSkill=u.type==='ranger'||u.type==='spearman';
-      if(!rolling&&skill&&this.learned(u.type)){
-        if(handSkill&&handsBusy())u.queuedStrike='primary';
-        else this.heroSkill(u);
-      }
-      if(this.tapAux&&!rolling){
-        if(u.type==='ranger'&&this.tapAux==='secondary'&&handsBusy())u.queuedStrike='secondary';
-        else this.heroAux(u,this.tapAux);
-      }
-      this.tapAux=null;
-      this.advanceHeroSkills(u,dt);
-      if(!handsBusy()&&!rolling&&u.queuedStrike){
-        const slot=u.queuedStrike;u.queuedStrike=null;
-        if(slot==='primary'&&!u.nextSkill)this.heroSkill(u);
-        if(slot==='secondary')this.heroAux(u,slot);
-      }
-      if((attack||u.queuedBasic)&&!u.nextAttack&&!rolling){
-        u.queuedBasic=!!handsBusy();
-        if(!u.queuedBasic){
+      const primary=k.skill||this.tapSkill,attack=k.attack||this.tapAttack;
+      const slot=this.tapAux||(primary?'primary':null);
+      this.tapAttack=false;this.tapSkill=false;this.tapAux=null;
+      // Keep one deliberate next action, never a whole chain of stale taps.
+      if(!this.parry&&slot&&this.skillReady(u,slot))u.queuedAction=slot;
+      if(!this.parry&&attack&&!u.nextAttack&&!u.queuedAction&&!u.evade)u.queuedAction='basic';
+      if(u.queuedAction&&!this.committed(u)){
+        const next=u.queuedAction;u.queuedAction=null;
+        if(next==='basic'){
           u.nextAttack=t.interval;
-          this.prepareStrike(u,'basic',...ATTACK_TIMING[u.type]);
-        }
+          this.prepareStrike(u,next,...ATTACK_TIMING[u.type]);
+        }else this.startSkill(u,next);
       }
       this.advanceHeroAttack(u,dt);
+      this.advanceHeroSkills(u);
+      unitAction(u,'commanding',u.evade?'位移中':u.chargeLeft?'衝鋒中':u.recovery?'收勢中':u.attackAnimation?'準備出手':'統領中');
     }
+
+    beginIncoming(foe,victim,delay){
+      const index=foe.swingIndex??((Number(foe.id)||0)+(this.swarm?this.wave-1:0));
+      foe.swingIndex=(index+1)%3;
+      foe.windup={left:delay,total:delay,victim,direction:foe.bow?'up':['left','right','up'][index%3]};
+      foe.aimSpot={x:victim.x,y:victim.y};
+    }
+
+    // Only named boss skills have an impact token. A normal windup never qualifies.
+    parryMark(foe){
+      if(foe.general)return foe.rush;
+      if(foe.bossType&&BOSS_SKILLS[foe.bossType].parry)return foe.cast;
+      if(this.duel&&foe===this.target&&this.stage.skill)return foe.aimSpot;
+      return null;
+    }
+    parryTime(foe){
+      if(foe.rush){
+        const r=foe.rush,hero=this.units[this.captain];
+        const along=(hero.x-r.x)*r.dx+(hero.y-r.y)*r.dy/(ASPECT*ASPECT);
+        return Math.max(0,r.launch-this.elapsed)+(along-r.travel)/r.speed;
+      }
+      return foe.cast?.left??foe.volleyIn;
+    }
+    parryLive({foe,mark}){
+      return foe.hp>0&&this.parryMark(foe)===mark&&this.units[this.captain].hp>0;
+    }
+    incoming(){
+      const hero=this.units[this.captain];
+      if(this.phase!=='running'||this.paused||this.watchArmy||this.upgradePending||!hero.hp||
+         hero.chargeLeft>0||this.committed(hero))return null;
+      if(this.trial){
+        let next=null;
+        for(const boss of this.mobs){
+          const hit=this.incomingSkill(boss,hero);
+          if(hit&&(!next||hit.left<next.left))next=hit;
+        }
+        return next;
+      }
+      return this.incomingSkill(this.world?this.battle.general:this.target,hero);
+    }
+    incomingSkill(foe,hero){
+      if(!foe?.hp)return null;
+      const mark=this.parryMark(foe);
+      if(!mark||mark.attempted)return null;
+      const left=this.parryTime(foe);
+      if(!(left>0))return null;
+      if(foe.general){
+        if(mark.hit.has(hero.id)||!this.inRushPath(mark,hero))return null;
+        return {foe,mark,left,name:'赤騎突進',direction:'up'};
+      }
+      if(this.duel){
+        if(distance(hero,mark)>3.4)return null;
+        return {foe,mark,left,name:this.stage.skill,direction:'up'};
+      }
+      if(!mark.spots.some(s=>distance(s,hero)<=s.radius))return null;
+      const skill=BOSS_SKILLS[foe.bossType];
+      return {foe,mark,left,name:skill.name,direction:skill.parry[skill.parry.length-mark.hitsLeft]};
+    }
+    beginParry(){
+      const p=this.incoming();
+      if(!p)return false;
+      p.mark.attempted=true;
+      this.parry={...p,window:.38,dx:0,dy:0};
+      this.units[this.captain].queuedAction=null;
+      this.parryResult=null;
+      return true;
+    }
+    swipeParry(dx,dy){
+      const p=this.parry;
+      if(!p||p.ready||this.paused||this.phase!=='running'||!this.parryLive(p))return;
+      p.dx+=dx;p.dy+=dy;
+      if(Math.hypot(p.dx,p.dy)<26)return;
+      const direction=Math.abs(p.dx)>Math.abs(p.dy)?(p.dx<0?'left':'right'):(p.dy<0?'up':'down');
+      const left=this.parryTime(p.foe);
+      if(direction!==p.direction||left>p.window){
+        this.parryResult={text:direction!==p.direction?'方向錯誤':'接招太早',until:this.elapsed+.75};
+        this.parry=null;
+      }else{
+        p.ready=true;p.perfect=left<=.14;
+      }
+    }
+
+    committed(u){
+      return !!(this.parry&&u===this.units[this.captain]||u.evade||u.recovery||u.attackAnimation&&!u.attackAnimation.struck);
+    }
+
+    actionSpeed(u){
+      if(this.parry&&u===this.units[this.captain])return .15;
+      if(u.recovery){
+        // Plant the feet on contact, then ease smoothly back to full speed.
+        const p=clamp((1-u.recovery.left/u.recovery.total-.32)/.68,0,1);
+        return p*p*(3-2*p);
+      }
+      if(u.attackAnimation&&!u.attackAnimation.struck)return u.type==='ranger'?.65:.48;
+      return 1;
+    }
+
+    startRecovery(u,slot,seconds){
+      if(!u.recovery||u.recovery.left<seconds)u.recovery={slot,total:seconds,left:seconds};
+    }
+
 
     prepareStrike(u,slot,hitAt,duration){
       u.attackAnimation={age:0,type:u.type,slot,hitAt,duration,struck:false};
@@ -1846,38 +2387,38 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       const a=u.attackAnimation;if(!a)return;
       a.age+=dt;
       if(!a.struck && a.age+1e-8>=a.hitAt) {
-        a.struck=true;u.shotAt=u.swing=this.elapsed;
-        this.emit('swing',u.name+'出手',u,u);
-        const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
+        a.struck=true;
+        if(a.slot==='basic'||u.type==='ranger'&&a.slot!=='ultimate'||u.type==='spearman'&&a.slot==='primary'){
+          u.shotAt=u.swing=this.elapsed;
+          this.emit('swing',u.name+'出手',u,u);
+        }
         if(a.slot==='basic'){
+          const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
           const enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
-          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
+          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(this.basicDamage(a.type)*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
           if(a.type==='ranger')this.emit('arrowFlight','普攻',u,enemy||this.skillAim(u)).burstArrow=true;
           else if(!enemy&&['mage','warden','storm'].includes(a.type))this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
         }else{
           this.recordSkillMotion(u,a.slot);
-          if(a.slot==='primary')this.lessonUsed.primary=true;
-          if(a.type==='spearman'){
-            for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
-            u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
-          }else if(a.slot==='secondary'){
-            for(const enemy of this.frontEnemies(u,t.range+2,.65))this.skillHit(u,enemy,32);
-          }else{
-            const enemy=this.frontEnemies(u,t.range+4,.94)[0];
-            if(enemy)this.skillHit(u,enemy,t.power/3);
-            this.emit('arrowFlight',t.skill,u,enemy||this.skillAim(u)).burstArrow=true;
-            if(--u.burstShots>0){
-              a.age-=a.hitAt;a.hitAt=.24;a.duration=.7;a.struck=false;a.repeat=true;
-            }
-          }
+          u.skillSwing=this.elapsed;
+          if(a.slot==='primary'){
+            this.lessonUsed.primary=true;
+            this.releasePrimary(u,a);
+          }else this.releaseAux(u,a.slot);
         }
+        // The first two shots re-arm the same action. Charging has its own
+        // active movement and enters recovery when the charge actually ends.
+        if(a.struck&&u.attackAnimation===a)this.startRecovery(u,a.slot,a.duration-a.hitAt);
       }
-      if(a.age>=a.duration)u.attackAnimation=null;
+      if(a.age+1e-8>=a.duration)u.attackAnimation=null;
     }
+
 
     beginEvade(kind='ability') {
       const u=this.units[this.captain],ability=TYPES[u.type].mobility,cost=ability.cost;
       if(kind==='ability')kind=ability.kind;
+      const canCancel=kind==='roll'&&u.attackAnimation&&!u.attackAnimation.struck&&u.attackAnimation.slot!=='ultimate';
+      if(u.recovery||u.chargeLeft>0||this.upgradePending||this.committed(u)&&!canCancel)return false;
       if(!this.canUse(u.type,'mobility') || kind!==ability.kind || this.phase!=='running' || this.paused || !u.hp || u.evade || u.evadeCooldown>0 || u.stamina<cost)return false;
       const f=this.input.forward||0,side=this.input.side||0;
       const angle=this.yaw+(f||side?Math.atan2(side,f):kind==='backstep'?Math.PI:0),total=ability.duration;
@@ -1896,11 +2437,26 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       u.evade={kind,struck:new Set(),total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
       this.lessonUsed.mobility=true;
       u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown*this.cdFactor(u.type,'mobility');u.chargeLeft=0;
-      if(kind==='roll'){u.attackAnimation=null;u.burstShots=0;u.queuedBasic=false;u.queuedStrike=null;}
+      u.queuedAction=null;
+      if(kind==='roll'){u.attackAnimation=null;u.burstShots=0;}
       this.emit('evade',ability.name,u,u);return true;
     }
 
-    hurtUnit(u,amount,source,text,kind='area') {
+    hurtUnit(u,amount,source,text,kind='area',impact=null) {
+      const p=this.parry;
+      if(p&&impact===p.mark&&u===this.units[this.captain]&&source===p.foe&&this.parryLive(p)){
+        this.parry=null;
+        const label=p.ready?(p.perfect?'完美接招':'格擋成功'):'錯過時機';
+        this.parryResult={text:label,success:p.ready,direction:p.direction,until:this.elapsed+.75};
+        if(p.ready){
+          if(this.stage.trial==='mirror'){
+            this.trial.score=Math.min(this.stage.goal,this.trial.score+(p.perfect?2:1));
+            this.emit('trial',p.perfect?'蓄能 ＋2':'蓄能 ＋1',u,source);
+          }
+          this.emit('parry',label,source,u);
+          return 0;
+        }
+      }
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
       const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
@@ -1931,7 +2487,8 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     frontEnemies(u,reach,cosine=.94) {
-      return this.enemies().filter(m=>m.hp>0 && distance(u,m)<=reach &&
+      const candidates=this.stage.trial==='crown'?[this.mobs[this.trial.crown]]:this.enemies();
+      return candidates.filter(m=>m.hp>0 && distance(u,m)<=reach &&
         Math.cos(Math.atan2((m.y-u.y)/ASPECT,m.x-u.x)-this.yaw)>cosine && this.lineOfSight(u,m)).sort((a,b)=>distance(u,a)-distance(u,b));
     }
 
@@ -1957,18 +2514,45 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       (u.skillMotions??={})[slot]=u.skillMotion;
     }
 
-    heroSkill(u) {
-      if(!this.canUse(u.type,'primary'))return false;
-      const t=TYPES[u.type];u.nextSkill=t.cooldown*this.cdFactor(u.type,'primary');u.skillSwing=this.elapsed;
-      if(u.type==='ranger'||u.type==='spearman'){
-        if(u.type==='ranger')u.burstShots=3;
-        this.prepareStrike(u,'primary',u.type==='ranger'?.42:.34,.9);
-        return true;
+    skillReady(u,slot){
+      if(u.chargeLeft>0||!this.canUse(u.type,slot))return false;
+      return slot==='primary'?!u.nextSkill:u.auxCooldowns[slot]===0;
+    }
+
+    heroSkill(u){return this.startSkill(u,'primary');}
+    heroAux(u,slot){return slot!=='primary'&&this.startSkill(u,slot);}
+
+    startSkill(u,slot){
+      const skill=SKILLS[u.type].find(s=>s.slot===slot);
+      if(!skill||!u.hp||this.phase!=='running'||this.paused||this.upgradePending||
+         this.committed(u)||!this.skillReady(u,slot))return false;
+      const cooldown=skill.cooldown*this.cdFactor(u.type,slot);
+      if(slot==='primary')u.nextSkill=cooldown;
+      else u.auxCooldowns[slot]=cooldown;
+      this.prepareStrike(u,slot,skill.windup,skill.windup+skill.recovery);
+      if(slot==='primary'&&u.type==='ranger')u.burstShots=3;
+      if(slot==='primary'&&u.type==='mage'){
+        // The reticle and falling-star effect keep the original target.
+        u.meteor=this.skillAim(u);
+        this.emit('cast',skill.name,u,u.meteor);
       }
-      this.lessonUsed.primary=true;
-      this.recordSkillMotion(u,'primary');
-      if(u.type==='warden'){
-        for(const a of [u,...this.troops])if(a.hp&&distance(a,u)<14)a.hp=Math.min(a.maxHp,a.hp+42);
+      return true;
+    }
+
+    releasePrimary(u,a){
+      const t=TYPES[u.type];
+      if(u.type==='ranger'){
+        const enemy=this.frontEnemies(u,t.range+4,.94)[0];
+        if(enemy)this.skillHit(u,enemy,t.power/3);
+        this.emit('arrowFlight',t.skill,u,enemy||this.skillAim(u)).burstArrow=true;
+        if(--u.burstShots>0){
+          a.age-=a.hitAt;a.hitAt=.24;a.duration=.24+SKILLS.ranger[0].recovery;a.struck=false;a.repeat=true;
+        }
+      }else if(u.type==='spearman'){
+        for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
+        u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
+      }else if(u.type==='warden'){
+        for(const ally of [u,...this.troops])if(ally.hp&&distance(ally,u)<14)ally.hp=Math.min(ally.maxHp,ally.hp+42);
         u.shield=Math.max(u.shield||0,18);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
       }else if(u.type==='storm'){
         const first=this.frontEnemies(u,18,.85)[0];
@@ -1976,36 +2560,34 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         chain.forEach((e,i)=>this.skillHit(u,e,54-i*12));
         const cast=this.emit('cast',t.skill,u,first||this.skillAim(u));
         cast.chain=chain.map(e=>({x:e.x,y:e.y}));
-      }else if(u.type==='guard'||u.type==='knight') {
-        u.chargeLeft=2;u.chargeHits=new Set();
+      }else if(u.type==='guard'||u.type==='knight'){
+        u.attackAnimation=null;u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
-      }else {
-        u.meteor={...this.skillAim(u),left:.55};
-        this.emit('cast',t.skill,u,u.meteor);
+      }else{
+        const spot=u.meteor;u.meteor=null;
+        this.emit('meteor',t.skill,u,spot);
+        for(const enemy of this.enemies())
+          if(enemy.hp&&distance(enemy,spot)<=3.5&&this.lineOfSight(u,enemy))this.skillHit(u,enemy,t.power);
       }
-      return true;
     }
 
-    heroAux(u,slot){
-      const skill=SKILLS[u.type].find(s=>s.slot===slot);
-      if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
-      u.auxCooldowns[slot]=skill.cooldown*this.cdFactor(u.type,slot);u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
-      if(u.type==='ranger'&&slot==='secondary'){
-        this.prepareStrike(u,slot,.48,.97);return true;
-      }
-      this.recordSkillMotion(u,slot);
+    releaseAux(u,slot){
+      u.auxAt=this.elapsed;u.auxSlot=slot;
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
-      }else {
+      }else if(u.type==='ranger'){
+        for(const enemy of this.frontEnemies(u,TYPES[u.type].range+2,.65))this.skillHit(u,enemy,32);
+      }else{
         const targets=this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
         for(const enemy of targets){
           if(['mage','warden','storm'].includes(u.type))enemy.slowUntil=this.elapsed+4;
           this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:24);
         }
       }
-      this.emit('technique',skill.name,u,u);return true;
+      this.emit('technique',SKILLS[u.type].find(s=>s.slot===slot).name,u,u);
     }
+
 
     awardPractice(amount){
       const type=this.units[this.captain].type,before=this.practiceXP[type];
@@ -2015,21 +2597,12 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       this.emit('experience','練習經驗 +'+amount,this.units[this.captain]);
     }
 
-    advanceHeroSkills(u,dt) {
+    advanceHeroSkills(u) {
       const t=TYPES[u.type];
       if(u.chargeLeft>0)for(const enemy of this.frontEnemies(u,t.range+1,.72)) {
         if(u.chargeHits?.has(enemy))continue;
         u.chargeHits?.add(enemy);this.skillHit(u,enemy,t.power);
         if(u.type==='knight'&&enemy.hp&&!enemy.rush&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
-      }
-      if(u.meteor) {
-        u.meteor.left-=dt;
-        if(u.meteor.left<=0) {
-          const spot=u.meteor;u.meteor=null;
-          this.emit('meteor',t.skill,u,spot);
-          for(const enemy of this.enemies())
-            if(enemy.hp && distance(enemy,spot)<=3.5 && this.lineOfSight(u,enemy))this.skillHit(u,enemy,t.power);
-        }
       }
     }
 
@@ -2121,6 +2694,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
 
     hitTarget(kind, unit, amount, text, target=this.target) {
       if(this.world && target===this.castle)return;
+      if(this.stage.trial==='crown'&&target!==this.mobs[this.trial.crown])return;
       if(target.general && unit.company && this.elapsed>=target.recoverUntil)amount=Math.round(amount*.65);
       if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
         amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
@@ -2145,7 +2719,11 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if(dealt)target.hurtAt=this.elapsed;
       if(dealt && unit.id===this.captain)unit.lastHit=this.elapsed;
       if(this.swarm && dealt && !target.hp)this.defeated++;
-      if(dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
+      if(this.trial&&dealt&&!target.hp){
+        target.returnAt=this.elapsed+(this.stage.trial==='twins'?12:5);
+        target.aimSpot=target.windup=null;
+      }
+      if(!this.trial && dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
         target.practiceAwarded=true;this.awardPractice(target===this.target && this.duel?30:10);
       }
       const event=this.emit(kind,text,unit,target,dealt);
@@ -2189,7 +2767,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if (foe.volleyIn>0) return;
       let hit=false;
       for(const u of this.units)if(u.hp && distance(u,foe.aimSpot)<=3.4) {
-        this.hurtUnit(u,this.stage.volleyDamage,null,this.stage.skill+'命中',this.stage.portrait==='hunter'?'arrow':'area');hit=true;
+        this.hurtUnit(u,this.stage.volleyDamage,foe,this.stage.skill+'命中',this.stage.portrait==='hunter'?'arrow':'area',foe.aimSpot);hit=true;
       }
       if(!hit)this.emit("volley","成功閃避",null,foe.aimSpot);
       foe.aimSpot=null;
@@ -2372,7 +2950,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
             this.hitTarget('attack',u,stats.damage+(rally?4:0),u.name+'攻擊',victim);
           }else{
             const delay=u.bow?.6:.4;
-            u.windup={left:delay,total:delay,victim};u.aimSpot={x:victim.x,y:victim.y};
+            this.beginIncoming(u,victim,delay);
             u.action='windup';
           }
         }
@@ -2510,8 +3088,10 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
     }
 
     finish(phase, text) {
+      this.parry=null;
       if(phase==='won'){
         const type=this.units[this.captain].type;
+        if(this.trial&&!this.completedStages.includes(this.stageIndex))this.awardPractice(30);
         const pending=SKILLS[type].slice(1).filter(s=>!this.learned(type,s.slot));
         if(this.stageIndex===6 && this.practiceXP[type]>=30 && !this.primaryUnlockedTypes.includes(type)){
           this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右鍵',name:TYPES[type].skill});
@@ -2519,6 +3099,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         if(this.stageIndex===7 && !this.mobilityUnlockedTypes.includes(type)){this.mobilityUnlockedTypes.push(type);this.learnedThisBattle.push({key:'Shift',name:TYPES[type].mobility.name});}
         if(this.stageIndex===8 && !this.trainedTypes.includes(type))this.trainedTypes.push(type);
         this.learnedThisBattle.push(...pending.filter(s=>this.learned(type,s.slot)));
+        this.earnedSilver=JOURNAL.includes(this.stageIndex)&&!this.completedStages.includes(this.stageIndex);
         const before=this.unlockedTypes;
         if(!this.completedStages.includes(this.stageIndex))this.completedStages.push(this.stageIndex);
         this.completedStages.sort((a,b)=>a-b);
@@ -2824,7 +3405,7 @@ const Kingdom=(()=>{
     static terrainFor(stage){
       if(stage.province)return Kingdom.terrain(stage);
       if(stage.plain)return plainTerrain(stage.theme);
-      const art=terrains[MarchGame.stages.indexOf(stage)];
+      const art=stage.trial?stage.art:terrains[MarchGame.stages.indexOf(stage)];
       return `url("${marchwardFiles[art]}")`;
     }
     constructor(root, {onSelect, onAim}) {
@@ -3527,7 +4108,7 @@ const FieldFigures=(()=>{
     storm:['#315d73','#b9d4ca','#79bcce']
   };
   const iron='#4f6269', leather='#634732', wood='#79563a',skin='#bf926d';
-  function makeModel(type,general=false){
+  function makeModel(type,general=false,modern=false){
     const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:outfits[type],mounted=type==='knight',archer=type==='ranger';
     const armored=['guard','knight','spearman'].includes(type),caster=!armored&&!archer;
     const parts=[],bones={};
@@ -3702,16 +4283,18 @@ const FieldFigures=(()=>{
     }
     if(type==='storm')rings('arm1',[[-.095,.14,.124],[-.04,.153,.146],[.045,.108,.116],[.139,.047,.061]],metal,5);
     joint('weapon',archer?'hand-1':'hand1',[0,-.265,.035]);
+    const shaft=modern?'#354e68':wood,band=modern?'#70ede6':trim;
     if(archer){
       for(const s of [-1,1]){
-        rod('weapon',[0,0,0],[0,s*.34,.105],.035,.025,wood);
-        rod('weapon',[0,s*.34,.105],[0,s*.63,-.055],.025,.011,trim);
+        rod('weapon',[0,0,0],[0,s*.34,.105],.035,.025,shaft);
+        rod('weapon',[0,s*.34,.105],[0,s*.63,-.055],.025,.011,band);
         rod('weapon',[0,s*.63,-.055],[0,0,-.19],.005,.005,'#dfd4af');
       }
     }else if(type==='guard'){
       rod('weapon',[0,-.18,0],[0,.07,0],.033,.035,leather);
-      rod('weapon',[-.14,.065,0],[.14,.065,0],.024,.024,trim);
-      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],'#c2cfd1',4);
+      rod('weapon',[-.14,.065,0],[.14,.065,0],.024,.024,band);
+      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],modern?'#8edce9':'#c2cfd1',4);
+      if(modern)for(const s of [-1,1])rod('weapon',[0,.12,s*.022],[0,.8,s*.014],.014,.009,shaft,4);
       rod('weapon',[0,-.21,0],[0,-.162,0],.044,.035,trim);
       joint('shield','hand-1',[0,-.22,.065]);
       const outline=[[-.199,.25],[-.14,.295],[.14,.295],[.199,.25],[.176,-.07],[.101,-.22],[0,-.31],[-.101,-.22],[-.176,-.07]];
@@ -3723,11 +4306,12 @@ const FieldFigures=(()=>{
       face('shield',[[-.033,.22,.039],[.033,.22,.039],[.027,-.18,.041],[0,-.23,.029],[-.027,-.18,.041]],trim);
     }else{
       const pole=armored;
-      rod('weapon',[0,-.72,0],[0,pole?1.09:.80,0],.03,.023,wood);
-      for(const y of [-.16,-.06,.06,.67])rod('weapon',[0,y,0],[0,y+.042,0],.034,.034,trim);
+      rod('weapon',[0,-.72,0],[0,pole?1.09:.80,0],.03,.023,shaft);
+      for(const y of [-.16,-.06,.06,.67])rod('weapon',[0,y,0],[0,y+.042,0],.034,.034,band);
       if(pole){
         rings('weapon',[[1.06,.036,.031],[1.15,.097,.034],[1.45,.004,.003]],'#c5d3d0',4);
-        face('weapon',[[0,.99,0],[.028,.84,0],[.35,.73,-.085],[.25,.86,-.068],[.38,.925,-.084]],cloth);
+        if(modern)rod('weapon',[0,.93,0],[0,1.08,0],.044,.044,band);
+        else face('weapon',[[0,.99,0],[.028,.84,0],[.35,.73,-.085],[.25,.86,-.068],[.38,.925,-.084]],cloth);
       }else if(type==='storm'){
         for(const s of [-1,1]){
           rod('weapon',[0,.73,0],[s*.14,.93,0],.033,.023,'#a2c0c2');
@@ -3772,10 +4356,11 @@ const FieldFigures=(()=>{
     return palette[Math.max(0,Math.min(31,Math.round(light)))];
   }
   function draw(view,o,p,ctx){
-    const type=o.kind,key=o.general?'general':type;
-    if(!models.has(key))models.set(key,makeModel(type,o.general));
+    const type=o.kind,modern=o.player&&!!view.g.modernWeapon(type);
+    const key=o.general?'general':modern?type+'-modern':type;
+    if(!models.has(key))models.set(key,makeModel(type,o.general,modern));
     const {parts,bones}=models.get(key),time=view.g.elapsed+(view.g.journey?.time||0);
-    const moving=o.player?!!(view.g.input.forward||view.g.input.side||o.evade||o.chargeLeft):['march','charge','strafe','retreat','dodge'].includes(o.action);
+    const moving=o.player?!!(o.evade||o.chargeLeft||(view.g.input.forward||view.g.input.side)&&(view.g.journey||view.g.actionSpeed(o)>0)):['march','charge','strafe','retreat','dodge'].includes(o.action);
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
     const evade=o.evade?o.evade.age/o.evade.total:0,ev=Math.sin(evade*Math.PI),mounted=type==='knight';
     const anim=o.skillMotion,age=time-(anim?.start??-10),sweep=age>=0&&age<.74?Math.sin(age/.74*Math.PI):0;
@@ -3791,6 +4376,13 @@ const FieldFigures=(()=>{
     offset.hips=[0,(mounted?1.62:.9)+(moving?Math.abs(step)*.025:0)-(slide?.40:roll?.24:.04)*ev,mounted?-.08:0];
     if(roll)rot.hips=[evade*tau,0,0];
     rot.chest=[.08*charge+(slide?-.38*ev:0)+thrust*.13,anim?.slot==='secondary'&&type==='guard'?sweep*2.8:attack*.38,0];
+    const pending=o.windup?.direction;
+    if(pending&&!o.bow){
+      const side=pending==='left'?-1:pending==='right'?1:0;
+      rot.chest[1]=side*.58;
+      rot.chest[2]=side*.16;
+      rot.chest[0]=side?-.06:-.22;
+    }
     rot.cloak=[.06+Math.max(0,step)*.11+charge*.24,-step*.04,0];
     rot.head=[-.04*cast,-rot.chest[1]*.5,0];
     if(mounted)rot.horseHead=[step*.065,Math.sin(time*1.3)*.045,0];
@@ -3800,7 +4392,17 @@ const FieldFigures=(()=>{
       rot['shin'+s]=[mounted?1.10:Math.max(0,-stride)*.69+ev*.82,0,0];
       const raised=bow?(s<0?.9:.70):staff?cast*.84:s>0?thrust*.81+attack*.66:cast*.36;
       rot['arm'+s]=[-.12+stride*.16-raised,-s*(bow?.25:.08),s*(.13+cast*.11)];
+      if(pending&&!o.bow&&s>0){
+        rot['arm'+s][0]-=pending==='up'?1.7:1;
+        rot['arm'+s][2]+=pending==='left'?-.9:pending==='right'?.7:0;
+      }
       rot['hand'+s]=[-.44-(bow&&s>0?.82:.29)*Math.max(attack,cast),0,0];
+      if(o.player&&view.g.parry){
+        const p=view.g.parry,side=p.direction==='left'?-1:p.direction==='right'?1:0;
+        rot.chest[1]=side*.35;
+        rot['arm'+s]=[side?-1.15:-1.65,-side*.44,s*.2+side*.23];
+        rot['hand'+s][0]=p.ready?-1.18:-.88;
+      }
       if(mounted)for(const end of [-1,1]){
         const leg='horse'+s+':'+end,phase=Math.sin(gait+s*.9+end*1.5)*(moving?1:0);
         rot[leg]=[-phase*.39,0,0];rot[leg+'Shin']=[Math.max(0,phase)*.51,0,0];
@@ -4094,8 +4696,14 @@ const HeroHands=(()=>{
   const paths=new Map(),clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   function draw(view,ctx,hero,w,h){
-    const g=view.g,a=hero.attackAnimation,time=g.elapsed;
+    const g=view.g,action=hero.attackAnimation,time=g.elapsed;
+    const bracing=action?.slot==='ultimate'||(action?.slot==='primary'&&['guard','knight'].includes(hero.type));
+    const brace=bracing?(action.struck?1-ease((action.age-action.hitAt)/(action.duration-action.hitAt)):ease(action.age/action.hitAt)):0;
+    const a=bracing?null:action;
     const type=hero.type,mobile=!view.requiresLock;
+    const modern=g.modernWeapon(type);
+    const alloy=['#142836','#4a6478','#c4e1e9','#587683','#172431'];
+    const inlay='#68e1de';
     const scale=Math.min(h/720,w/1040),W=w/scale,H=h/scale;
     const t=a?a.age:0,contact=a?a.hitAt:1,after=t-contact;
     const ready=a?ease(t/(contact*.73)):0;
@@ -4103,7 +4711,9 @@ const HeroHands=(()=>{
     const follow=a?ease((after-.095)/(a.duration-contact-.095)):0;
     const cock=ready*(1-swing),strike=swing*(1-follow);
     const motion=view.reduceMotion?0:1;
-    const walking=!!(g.input.forward||g.input.side);
+    const parry=g.parry,blocked=g.parryResult?.success&&g.parryResult.until>time;
+    const lift=parry?(parry.ready?1:.48):blocked?ease((g.parryResult.until-time-.48)/.27):0;
+    const walking=!!(g.input.forward||g.input.side)&&g.actionSpeed(hero)>0;
     const bob=motion*(walking?5*Math.sin(time*9):2*Math.sin(time*2));
     const dip=hero.evade?Math.sin(Math.PI*hero.evade.age/hero.evade.total)*75:0;
     const ink='#312623',brass='#d9ae64',lit='#fff0b3';
@@ -4203,13 +4813,13 @@ const HeroHands=(()=>{
     }
 
     function sword(){
-      const sweep=hero.skillMotion?.slot==='secondary'?Math.sin(Math.PI*clamp((time-hero.skillMotion.start)/.72)):0;
-      const cut=Math.max(strike,sweep);
+      const cut=strike*(a?.slot==='secondary'?1.25:1);
       const x=Math.min(W*.235,330)+64*cock-318*cut,y=H*.218-46*cock+22*cut;
       const angle=-.29+cock*.9-1.41*cut;
       const moving=hero.chargeLeft>0;
       // The inside of the shield is recessed behind the supporting hand.
-      const sx=-Math.min(W*.27,384)-20*cut,sy=H*.275-32*cock;
+      const cover=Math.max(lift,brace,hero.chargeLeft>0?clamp(hero.chargeLeft*4):0);
+      const sx=-Math.min(W*.27,384)-20*cut+98*cover,sy=H*.275-32*cock-76*cover;
       place(sx,sy,-.16,.98,()=>{
         shape('M-169 -95 Q-131 -142 0 -166 Q114 -146 157 -94 L148 12 Q135 133 -3 211 Q-149 147 -165 3Z',across(-170,151,metal),ink,3);
         shape('M-151 -89 Q-115 -128 0 -147 Q99 -130 140 -87 L130 9 Q119 128 -3 188 Q-126 123 -144 -2Z',across(-150,140,['#221919','#59412e','#754930','#432f24','#261f1a']),brass,4);
@@ -4243,6 +4853,14 @@ const HeroHands=(()=>{
         shape('M0 -86 L16 -68 L0 -50 L-16 -68Z','#173739',lit,2);
         shape('M0 -82 L9 -68 L0 -59 L-11 -68Z','#4faba0',null);
         shape('M-11 -68 L0 -82 L0 -68Z','#cffff0',null);
+        if(modern){
+          shape('M0 -351 L13 -291 L18 -92 L-18 -92 L-13 -291Z',across(-16,16,alloy),'#d0f0f7');
+          shape('M0 -314 L5 -287 L6 -128 L0 -107 L-6 -128 L-5 -287Z','#0e3544','#97c6d6');
+          line([[0,-288],[0,-137]],inlay,2.4);
+          shape('M-87 -81 L-62 -81 L-30 -74 L0 -96 L30 -74 L62 -81 L87 -81 L82 -58 L21 -58 L0 -45 L-21 -58 L-82 -58Z',across(-87,87,alloy));
+          line([[-73,-71],[-28,-67],[0,-82],[28,-67],[73,-71]],inlay,3);
+          for(const j of [-55,55])dot(j,-64,3,'#0c1820','#aac4ca');
+        }
       });
       if(a&&Math.abs(after)<.105&&motion){
         ctx.save();ctx.globalAlpha=.6*(1-Math.abs(after)/.105);
@@ -4254,7 +4872,7 @@ const HeroHands=(()=>{
       const mounted=type==='knight',rush=mounted&&hero.chargeLeft>0?clamp((2-hero.chargeLeft)*3)*clamp(hero.chargeLeft*5):0;
       const lunge=Math.max(strike,rush);
       const rear=[Math.min(W*.235,334)+cock*65-lunge*123,H*.257+cock*31-lunge*78];
-      const tip=[-226+cock*160+232*lunge,35+cock*49-40*lunge];
+      const tip=[-226+cock*160+232*lunge+75*brace,35+cock*49-40*lunge-72*brace];
       const dx=tip[0]-rear[0],dy=tip[1]-rear[1],len=Math.hypot(dx,dy);
       const angle=Math.atan2(dx,-dy),q=.66-.14*lunge;
       const front=[rear[0]+dx*q,rear[1]+dy*q];
@@ -4279,7 +4897,7 @@ const HeroHands=(()=>{
       place(...rear,angle,1,()=>{
         const end=-len+98*(1-.36*lunge);
         ctx.beginPath();ctx.moveTo(-24,W);ctx.lineTo(-7,end);ctx.lineTo(7,end);ctx.lineTo(24,W);ctx.closePath();
-        ctx.fillStyle=across(-14,14,['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle=across(-14,14,modern?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
         for(const loc of mounted?[0]:[0,-len*q]){
           for(let j=-6;j<7;j++){
             const y=loc+j*9,r=loc?11:14;
@@ -4297,6 +4915,13 @@ const HeroHands=(()=>{
         shape('M-11 94 L11 94 L13 132 L-13 132Z',across(-13,13,gold));
         shape('M-14 102 L14 102 L14 122 L-14 122Z',mounted?'#164563':'#913c23');
         stud(0,112);
+        if(modern){
+          shape('M0 10 L17 74 L0 96 L-17 74Z',across(-17,17,alloy),'#e1f4f6');
+          shape('M0 30 L4 73 L0 87 L-4 73Z',inlay,null);
+          shape('M-15 94H15V134H-15Z',across(-15,15,alloy));
+          for(const y of [101,109,126])line([[-14,y],[14,y]],mounted?'#f8c46a':inlay,3);
+          return;
+        }
         const drift=motion*Math.sin(time*4)*6;
         place(10,114,drift*.018,1,()=>{
           shape('M0 0 Q43 23 71 2 L57 22 L77 25 Q28 36 0 14Z',mounted?'#2c6378':'#b04029','#632d20');
@@ -4324,7 +4949,7 @@ const HeroHands=(()=>{
       left(false);
       // Both flexible limbs end at the same anchors used by the string.
       place(bowX,bowY,0,1,()=>{
-        const wood=across(-26,125,['#482919','#d39851','#754223','#e1b66d','#63321e']);
+        const wood=across(-26,125,modern?alloy:['#482919','#d39851','#754223','#e1b66d','#63321e']);
         for(const sign of [-1,1]){
           ctx.save();ctx.scale(1,sign);
           const end=anchorX-bowX;
@@ -4335,11 +4960,16 @@ const HeroHands=(()=>{
           ctx.bezierCurveTo(end+24,-span+77,5+tension*41,-166,14,-36);
           ctx.closePath();ctx.fillStyle=wood;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ink;ctx.stroke();
           ctx.beginPath();ctx.moveTo(-6,-47);ctx.bezierCurveTo(-16,-148,66+tension*48,-213,end-5,-span+38);
-          ctx.strokeStyle='#f3ce83';ctx.lineWidth=3;ctx.stroke();
+          ctx.strokeStyle=modern?inlay:'#f3ce83';ctx.lineWidth=3;ctx.stroke();
           place(end,-span,0,1,()=>shape('M-12 -18 L2 -13 L5 11 L-7 14Z',across(-12,4,gold)));
           shape('M-17 -57 L-16 -101 L0 -133 L15 -89 L17 -57Z',across(-17,17,green),brass,2);
           shape('M-10 -81 L0 -112 L8 -81 L0 -68Z',brass,null);
           shape('M-19 -64 L19 -64 L18 -49 L-18 -49Z',across(-18,18,gold));
+          if(modern){
+            shape('M-19 -49L-22 -110L0 -146L21 -111L19 -49Z',across(-22,21,alloy));
+            for(const y of [-111,-93,-75])dot(0,y,6,'#122537',inlay);
+            line([[-18,-57],[18,-57]],inlay,3);
+          }
           ctx.restore();
         }
         shape('M-15 -52 L14 -52 L17 52 L-14 52Z',across(-16,16,hide));
@@ -4393,7 +5023,7 @@ const HeroHands=(()=>{
     function staff(){
       const light=type==='storm'?'#8cf1ff':type==='warden'?'#aaed88':'#e0b2ff';
       const deep=type==='storm'?'#3260a8':type==='warden'?'#26735c':'#7946a3';
-      const spell=Math.max(cock,strike,hero.meteor?1:1-clamp((time-(hero.skillSwing??-10))/.68));
+      const spell=Math.max(brace,cock,strike,hero.meteor?1:1-clamp((time-(hero.skillSwing??-10))/.68));
       const x=Math.min(W*.226,314)+36*cock-51*strike;
       grip(x,H*.206-23*cock+47*strike,-.14+.38*cock-.45*strike,1,1.15,()=>{
         shape('M-12 210 L-11 -217 L-22 -251 L0 -267 L22 -251 L11 -217 L12 210Z',across(-14,14,hide));
@@ -4405,6 +5035,11 @@ const HeroHands=(()=>{
         shape('M0 -348 L-11 -294 L0 -248 L-28 -293Z','#ffffff99',null);
         shape('M0 -348 L28 -293 L0 -248 L10 -294Z',deep,null);
         shape('M0 -181 L7 -153 L0 -115 L-7 -153Z',light,brass);
+        if(modern){
+          shape('M-12 -70L-13 -218L-44 -256L-44 -311L-33 -324L-32 -261L0 -234L32 -261L33 -324L44 -311L44 -256L13 -218L12 -70Z',across(-36,36,alloy));
+          line([[-38,-303],[-38,-261],[0,-226],[38,-261],[38,-303]],light,3);
+          for(const y of [-190,-179,-168,-157])line([[-8,y],[8,y]],light,4);
+        }
         if(spell>0){
           ctx.globalAlpha=spell*.82;
           dot(0,-292,13,'#fffee6',null);
@@ -4436,7 +5071,13 @@ const HeroHands=(()=>{
     }
 
     ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);
-    ctx.translate(0,bob+dip-(mobile?28:0));
+    if(lift){
+      const d=parry?.direction||g.parryResult.direction,side=d==='left'?-1:d==='right'?1:0;
+      ctx.translate(44*side*lift,-(side?36:92)*lift);
+      ctx.rotate(.14*side*lift*motion);
+    }
+    const settle=hero.recovery?Math.sin(Math.PI*hero.recovery.left/hero.recovery.total):0;
+    ctx.translate(0,bob+dip+motion*settle*16-(type==='ranger'?brace*54:0)-(mobile?28:0));
     ctx.lineJoin='round';ctx.lineCap='round';
     if(type==='guard')sword();
     else if(type==='ranger')bow();
@@ -4479,6 +5120,7 @@ class FirstPerson {
     this.reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const battle=document.getElementById('battle-screen');
     const pad=document.getElementById('pilot-pad');
+    this.parryButton=document.getElementById('parry-action');
     let stick=null,pointer=null,lastX=0,lastY=0;
     let forward=0,side=0;
     const attacks=new Set();
@@ -4506,7 +5148,7 @@ class FirstPerson {
         turn:has('ArrowRight')-has('ArrowLeft'),attack:!!(has('KeyJ') || this.mouseAttack || attacks.size)};
       this.lookBack=this.keys.has('KeyQ');
     };
-    this.clear=()=>{this.keys.clear();attacks.clear();pointer=null;resetStick();this.mouseAttack=false;game.tapAttack=false;game.tapSkill=false;game.tapAux=null;game.tapEvade=null;sync();};
+    this.clear=()=>{this.keys.clear();attacks.clear();pointer=null;resetStick();this.mouseAttack=false;game.tapAttack=false;game.tapSkill=false;game.tapAux=null;game.tapEvade=null;const hero=game.units?.[game.captain];if(hero)hero.queuedAction=null;sync();};
     this.release=()=>{this.clear();this.lockPending=false;this.lockWanted=false;this.lockRequest++;clearTimeout(this.lockTimer);if(document.pointerLockElement===this.canvas)document.exitPointerLock();};
     const loseFocus=()=>{
       if(this.requiresLock && this.active())this.suspended=true;
@@ -4539,10 +5181,11 @@ class FirstPerson {
       if(game.journey&&!['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ'].includes(e.code))return;
       if(e.code==='KeyM' && !e.repeat && game.openOrders()){this.release();e.preventDefault();return;}
       if(e.code==='KeyF' && !e.repeat){if(game.world)game.toggleEscort();e.preventDefault();return;}
+      if(e.code==='Space'){e.preventDefault();if(!e.repeat)game.beginParry();return;}
+      if(game.parry&&['KeyJ','KeyE','KeyR','KeyT','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();return;}
       if(e.code==='KeyE'){e.preventDefault();if(!e.repeat)game.tapSkill=true;return;}
       if(e.code==='KeyR'||e.code==='KeyT'){e.preventDefault();if(!e.repeat)game.tapAux=e.code==='KeyR'?'secondary':'ultimate';return;}
       if(['ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();if(!e.repeat)game.tapEvade='ability';return;}
-      if(e.code==='Space'){e.preventDefault();return;}
       if(!['KeyW','KeyS','KeyD','KeyA','ArrowRight','ArrowLeft','KeyJ','KeyQ'].includes(e.code))return;
       if(e.code==='KeyJ'&&!e.repeat)game.tapAttack=true;
       e.preventDefault();this.keys.add(e.code);sync();
@@ -4573,9 +5216,18 @@ class FirstPerson {
     const look=(dx,dy)=>{game.yaw+=dx*.0025;game.pitch=Math.max(-.65,Math.min(.65,game.pitch+dy*.0025));};
     document.addEventListener('mousemove',e=>{
       if(blocked() || document.pointerLockElement!==this.canvas)return;
+      if(game.parry){this.ignoreNextMouseMove=false;game.swipeParry(e.movementX,e.movementY);return;}
       if(this.ignoreNextMouseMove){this.ignoreNextMouseMove=false;return;}
       if(Number.isFinite(e.movementX) && Number.isFinite(e.movementY))look(e.movementX,e.movementY);
     });
+    const trackTouch=e=>{
+      pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
+      try {this.canvas.setPointerCapture(e.pointerId);}catch{}
+    };
+    this.parryButton.onpointerdown=e=>{
+      e.preventDefault();
+      if(!blocked()&&game.beginParry())trackTouch(e);
+    };
     this.canvas.onpointerdown=e=>{
       if(!this.active() || document.querySelector('dialog[open]'))return;
       if(e.pointerType==='mouse' && document.pointerLockElement!==this.canvas){
@@ -4585,17 +5237,21 @@ class FirstPerson {
         this.requiresLock=false;this.suspended=false;this.syncInputState();
       }
       if(blocked())return;
-      if(game.journey&&e.pointerType==='mouse')return;
+      if((game.journey||game.parry)&&e.pointerType==='mouse')return;
       if(e.pointerType==='mouse' && e.button===2){e.preventDefault();game.tapSkill=true;return;}
       if(e.pointerType==='mouse' && e.button!==0)return;
       if(e.pointerType==='mouse' && document.pointerLockElement===this.canvas){this.mouseAttack=true;game.tapAttack=true;sync();return;}
       if(pointer!==null)return;
-      pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
-      // Touch uses a drag; desktop mouse look always uses bounded pointer lock.
-      try {this.canvas.setPointerCapture(e.pointerId);}catch{}
+      trackTouch(e);
     };
     this.canvas.onpointermove=e=>{
       if(e.pointerType==='mouse' || blocked() || document.pointerLockElement===this.canvas || pointer!==e.pointerId)return;
+      if(game.parry){
+        game.swipeParry(e.clientX-lastX,e.clientY-lastY);
+        lastX=e.clientX;lastY=e.clientY;
+        if(!game.parry||game.parry.ready)pointer=null;
+        return;
+      }
       const scale=1200/Math.max(320,Math.min(720,this.canvas.clientWidth||480));
       look((e.clientX-lastX)*scale,(e.clientY-lastY)*scale*.7);lastX=e.clientX;lastY=e.clientY;
     };
@@ -4607,7 +5263,7 @@ class FirstPerson {
     for(const b of document.querySelectorAll('#combat-hud [data-key]')){
       b.onpointerdown=e=>{
         e.preventDefault();
-        if(blocked())return;
+        if(blocked()||game.parry)return;
         b.setPointerCapture(e.pointerId);
         const key=b.dataset.key;
         if(key==='KeyJ'){game.tapAttack=true;attacks.add(e.pointerId);}
@@ -4658,12 +5314,14 @@ class FirstPerson {
       if(!this.suspended)this.clear();this.suspended=true;
     }else if(!playing || !this.requiresLock)this.suspended=false;
     const overlay=document.getElementById('mouse-lock-overlay');
-    overlay.hidden=!(playing && this.requiresLock && this.suspended);
+    const showOverlay=playing && this.requiresLock && this.suspended;
+    if(overlay.hidden===showOverlay)overlay.hidden=!showOverlay;
     const message=document.getElementById('mouse-lock-message'),label=this.lockMessage ||
       (this.lockPending?'正在鎖定滑鼠，戰鬥將在鎖定後繼續。':'滑鼠已釋放，戰鬥已暫停。點選繼續後，滑鼠會鎖定在遊戲內。');
     if(message.textContent!==label)message.textContent=label;
     const button=document.getElementById('capture-mouse');
-    button.disabled=this.lockPending;const caption=this.lockPending?'正在進入…':'點選繼續戰鬥';
+    if(button.disabled!==this.lockPending)button.disabled=this.lockPending;
+    const caption=this.lockPending?'正在進入…':'點選繼續戰鬥';
     if(button.textContent!==caption)button.textContent=caption;
   }
   draw(){
@@ -4671,9 +5329,16 @@ class FirstPerson {
     if(c.hidden===active){c.hidden=!active;if(!active)this.release();else this.clear();}
     if(document.querySelector('dialog[open]') && (this.lockPending || document.pointerLockElement===c))this.release();
     this.syncInputState();
-    document.getElementById('pilot-pad').hidden=!active;
+    const pad=document.getElementById('pilot-pad');
+    if(pad.hidden===active)pad.hidden=!active;
+    const incoming=active&&!this.suspended&&!g.journey?g.incoming():null;
+    if(this.parryButton.hidden===!!incoming)this.parryButton.hidden=!incoming;
+    if(incoming){
+      const label=(this.requiresLock?'空白鍵 · ':'')+'接招 '+({left:'←',right:'→',up:'↑'})[incoming.direction];
+      if(this.parryButton.textContent!==label)this.parryButton.textContent=label;
+    }
     const combatHud=document.getElementById('combat-hud');
-    combatHud.hidden=!active;
+    if(combatHud.hidden===active)combatHud.hidden=!active;
     const help=document.getElementById('pilot-help');
     const hint=active?
       (!this.requiresLock?'拖動戰場轉向 · 搖桿移動 · 點按技能圖示':(document.pointerLockElement===c?'滑鼠已鎖定 · 左鍵普攻 · Esc 暫停':'點選繼續戰鬥以鎖定滑鼠')+(g.world?' · M 指揮 · F '+(g.orders[g.company].escort?'駐守':'跟隨')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移動'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能隨訓練解鎖')+(g.units.length>1?' · F '+(g.follow?'恢復軍令':'集合'):'')):
@@ -4694,10 +5359,11 @@ class FirstPerson {
     const type=MarchGame.types[hero.type],basicNames={guard:'揮劍',ranger:'射箭',mage:'星芒法彈',knight:'騎槍刺擊',spearman:'長槍刺擊',warden:'藤刺',storm:'電芒'};
     const ability=type.mobility;
     const lessons=MarchGame.skillbook[hero.type],xp=g.practiceXP[hero.type],nextLesson=lessons.find(s=>!g.learned(hero.type,s.slot));
-    document.getElementById('practice-label').textContent='Lv.'+g.level(hero.type)+' · '+xp+' 經驗 · 可用能力點 '+g.points(hero.type);
+    const practice=document.getElementById('practice-label');
+    const label=g.stageIndex===6?'營地初試 · 滑鼠左鍵普攻':g.stageIndex===7?'技能演練 · 滑鼠右鍵施放技能':
+      'Lv.'+g.level(hero.type)+' · '+xp+' 經驗 · 可用能力點 '+g.points(hero.type);
+    if(practice.textContent!==label)practice.textContent=label;
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
-    if(g.stageIndex===6)document.getElementById('practice-label').textContent='營地初試 · 滑鼠左鍵普攻';
-    else if(g.stageIndex===7)document.getElementById('practice-label').textContent='技能演練 · 滑鼠右鍵施放技能';
     if(!this.tiles)this.tiles=Array.from(document.querySelectorAll('#combat-hud [data-slot]'));
     const names={basic:basicNames[hero.type],primary:type.skill,mobility:ability.name,secondary:lessons[1].name,ultimate:lessons[2].name};
     const cds={basic:hero.nextAttack,primary:hero.nextSkill,mobility:hero.evadeCooldown,...hero.auxCooldowns};
@@ -4705,7 +5371,8 @@ class FirstPerson {
       {basic:'普攻',primary:'技能',mobility:'位移',secondary:'副技',ultimate:'絕技'};
     for(const tile of this.tiles){
       const slot=tile.dataset.slot;
-      tile.hidden=slot!=='basic'&&!g.canUse(hero.type,slot);
+      const hide=slot!=='basic'&&!g.canUse(hero.type,slot);
+      if(tile.hidden!==hide)tile.hidden=hide;
       if(tile.hidden)continue;
       if(tile.dataset.hero!==hero.type || tile.dataset.input!==keys[slot]){
         tile.dataset.input=keys[slot];tile.querySelector('kbd').textContent=keys[slot];
@@ -4713,13 +5380,16 @@ class FirstPerson {
         tile.title=names[slot]+'（'+keys[slot]+'）';tile.setAttribute('aria-label',tile.title);
       }
       const cd=cds[slot],low=slot==='mobility'&&hero.stamina<ability.cost;
-      const timer=cd>.04?(cd>=1?Math.ceil(cd):cd.toFixed(1))+'s':low?'不足':slot==='ultimate'&&(hero.focusUntil>g.elapsed||hero.shieldUntil>g.elapsed&&hero.shield>0)?'生效':'';
+      const winding=hero.attackAnimation?.slot===slot&&!hero.attackAnimation.struck;
+      const timer=winding?'起手':hero.recovery?.slot===slot?'收勢':slot==='primary'&&hero.chargeLeft>0?'衝鋒':
+        cd>.04?(cd>=1?Math.ceil(cd):cd.toFixed(1))+'s':low?'不足':slot==='ultimate'&&(hero.focusUntil>g.elapsed||hero.shieldUntil>g.elapsed&&hero.shield>0)?'生效':'';
       const overlay=tile.querySelector('.ability-timer');if(overlay.textContent!==timer)overlay.textContent=timer;
       tile.classList.toggle('recovering',cd>.04||low);
     }
-    document.getElementById('aux-skills').hidden=!g.canUse(hero.type,'secondary')&&!g.canUse(hero.type,'ultimate');
+    const aux=document.getElementById('aux-skills'),hideAux=!g.canUse(hero.type,'secondary')&&!g.canUse(hero.type,'ultimate');
+    if(aux.hidden!==hideAux)aux.hidden=hideAux;
     this.w=w;this.h=h;this.f=f;this.yaw=yaw;
-    const moving=Math.hypot(g.input.forward||0,g.input.side||0)>0;
+    const moving=Math.hypot(g.input.forward||0,g.input.side||0)>0&&(g.journey||g.actionSpeed(hero)>0);
     const low=evade && evade.kind!=='blink'?Math.sin(Math.min(1,progress*4)*Math.PI/2)*(evade.kind==='slide'?.95:evade.kind==='roll'?.56:evade.kind==='backstep'?.14:0)*Math.min(1,(1-progress)*5):0;
     const heroEye=(hero.type==='knight'?2.55:1.7)-low+(moving && !evade?Math.sin(g.elapsed*10)*.035:0)+(g.world && !g.stage.plain && g.world.water(hero.x,hero.y)?.28:0);
     const desiredDistance=Math.max(2.5,(hero.type==='knight'?9:7)*(wide?1.44:1)*f/h);
@@ -4735,9 +5405,10 @@ class FirstPerson {
     const followH=footY-f*(heroEye/desiredDistance+elevation);
     const H=aimH+(followH-aimH)*distance/desiredDistance;
     this.horizon=H;
+    const cosYaw=Math.cos(yaw),sinYaw=Math.sin(yaw);
     this.camera=o=>{
       const dx=o[0]-camera.x,dy=(o[1]-camera.y)/1.95;
-      return {x:-dx*Math.sin(yaw)+dy*Math.cos(yaw),z:dx*Math.cos(yaw)+dy*Math.sin(yaw),up:o[2]||0};
+      return {x:-dx*sinYaw+dy*cosYaw,z:dx*cosYaw+dy*sinYaw,up:o[2]||0};
     };
     this.project=o=>{const p=this.camera(o);return {x:w/2+f*p.x/p.z,y:H+f*(eye-p.up)/p.z,z:p.z};};
     this.queue=[];
@@ -4752,7 +5423,8 @@ class FirstPerson {
       }
       if(out.length<3)return;
       const screen=out.map(p=>[w/2+f*p.x/p.z,H+f*(eye-p.up)/p.z]);
-      if(screen.every(p=>p[0]<-w)||screen.every(p=>p[0]>2*w))return;
+      if(screen.every(p=>p[0]<-1)||screen.every(p=>p[0]>w+1)||
+         screen.every(p=>p[1]<-1)||screen.every(p=>p[1]>h+1))return;
       this.queue.push({z:v.reduce((s,p)=>s+p.z,0)/v.length,draw:()=>{
         ctx.beginPath();screen.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
         ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.65;ctx.stroke();}
@@ -4764,8 +5436,10 @@ class FirstPerson {
     if(!g.world)this.arena();else if(!g.stage.plain)this.landscape(g.world);
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
+    const goal=g.trial&&!g.journey?g.trialGoal():null;
+    if(goal)this.trialMarkers(ctx,goal);
     const dangers=g.journey?[]:[...g.warnings];
-    if(!g.journey&&g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
+    if(!g.journey&&!g.swarm&&g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     if(!g.journey)for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
     for(const spot of dangers)this.danger(spot);
     for(const e of g.events.slice(-20)){
@@ -4832,7 +5506,10 @@ class FirstPerson {
     if(g.journey)JourneyView.roads(this);
     for(const o of [...decorations,...actors]) {
       if(g.journey&&!o.player&&JourneyView.inRoad(g.journey,o))continue;
-      const p=this.project([o.x,o.y,0]);if(p.z<.3 || p.z>100 || p.x<-w*.4 || p.x>w*1.4)continue;
+      const p=this.project([o.x,o.y,0]);if(p.z<.3 || p.z>100)continue;
+      // Include weapons and labels at the edge, even if the soldier's feet are off screen.
+      const margin=Math.max(56,Math.min(w*.4,3.5*f/p.z));
+      if(p.x < -margin || p.x>w+margin)continue;
       this.queue.push({z:p.z,draw:()=>this.sprite(o,p,ctx)});
     }
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());
@@ -4860,17 +5537,22 @@ class FirstPerson {
     if(general?.hp){
       const p=this.project([general.x,general.y,0]);
       if(p.z>.3 && p.x>=0 && p.x<=w)this.actorLabel(general,p,ctx);
-      if(general.rush && g.inRushPath(general.rush,hero)){
+      if(!g.parry&&general.rush && g.inRushPath(general.rush,hero)){
         const y=Math.max(53,h*.15);
         ctx.save();ctx.fillStyle='#81291fee';ctx.fillRect(w/2-94,y,188,27);
         ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff1b8';ctx.textAlign='center';
-        ctx.fillText('赤騎突進 · 向側面閃避',w/2,y+18);ctx.restore();
+        ctx.fillText(incoming?'赤騎突進 · 接招或閃避':'赤騎突進 · 向側面閃避',w/2,y+18);ctx.restore();
       }
     }
     this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
-    if(dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
-      ctx.fillStyle='#7c2f25e8';ctx.fillRect(w/2-145,h*.23,290,34);
-      ctx.fillStyle='#ffedbf';ctx.font='600 16px sans-serif';ctx.textAlign='center';ctx.fillText('攻擊預警 · 立即離開紅圈',w/2,h*.23+23);
+    if(goal&&!g.parry)this.trialCompass(ctx,hero,goal,w,h);
+    if(!g.parry&&dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
+      const compact=w<720,span=compact?166:262;
+      const msg=incoming&&!incoming.foe.general?(g.trial?incoming.name+' · 可接招':'接招或離開紅圈'):'立即離開紅圈';
+      const y=general?.rush?Math.max(53,h*.15)+31:h*(g.parryResult?.until>g.elapsed ? .15 : .21);
+      ctx.fillStyle='#7c2f25e8';ctx.beginPath();ctx.roundRect((w-span)/2,y,span,28,5);ctx.fill();
+      ctx.fillStyle='#ffedbf';ctx.font='600 15px sans-serif';ctx.textAlign='center';
+      ctx.fillText(compact?msg:'攻擊預警 · '+msg,w/2,y+19);
     }
     const hurt=Math.max(0,1-(g.elapsed-g.lastHurt)/.5);
     const blink=Math.max(0,1-(g.elapsed-(hero.blinkAt??-10))/.35);
@@ -4883,11 +5565,11 @@ class FirstPerson {
     ctx.moveTo(aimX-9,aimY);ctx.lineTo(aimX-3,aimY);ctx.moveTo(aimX+3,aimY);ctx.lineTo(aimX+9,aimY);
     ctx.moveTo(aimX,aimY-9);ctx.lineTo(aimX,aimY-3);ctx.moveTo(aimX,aimY+3);ctx.lineTo(aimX,aimY+9);ctx.stroke();
     const attack=hero.attackAnimation;
-    if(attack&&!attack.struck){
-      const amount=Math.min(1,attack.age/attack.hitAt);
+    if(attack&&!attack.struck||hero.recovery){
+      const amount=hero.recovery?hero.recovery.left/hero.recovery.total:Math.min(1,attack.age/attack.hitAt);
       ctx.save();ctx.lineCap='round';
       ctx.beginPath();ctx.arc(aimX,aimY,15,0,Math.PI*2);ctx.lineWidth=4;ctx.strokeStyle='#17231e8a';ctx.stroke();
-      ctx.beginPath();ctx.arc(aimX,aimY,15,-Math.PI/2,Math.PI*(amount*2-.5));ctx.lineWidth=2.3;ctx.strokeStyle='#ffda7c';ctx.stroke();
+      ctx.beginPath();ctx.arc(aimX,aimY,15,-Math.PI/2,Math.PI*(amount*2-.5));ctx.lineWidth=2.3;ctx.strokeStyle=hero.recovery?'#9cebdc':'#ffda7c';ctx.stroke();
       ctx.restore();
     }
     const confirm=1-(g.elapsed-(hero.lastHit??-10))/.19;
@@ -4897,7 +5579,96 @@ class FirstPerson {
       ctx.strokeText('受擊',w/2,h*.37);ctx.fillStyle='#ffd0ac';ctx.fillText('受擊',w/2,h*.37);ctx.restore();}
     ctx.fillStyle='#fff0cd';ctx.font='12px sans-serif';ctx.textAlign='center';
     if(this.lookBack)ctx.fillText('觀察後方',w/2,h*.24);
+    this.drawParry(ctx,w,h);
     ctx.restore();return true;
+  }
+  trialMarkers(ctx,goal){
+    const g=this.g,seals=g.stage.trial==='seals',tone=seals?'#82fff2':'#ffce67';
+    const marks=seals?g.trial.marks:[goal];
+    for(const mark of marks){
+      if(mark.broken)continue;
+      const radius=mark.radius||1.35;
+      this.danger({...mark,radius},seals?'#20d7c64d':'#f1ac274d',tone);
+      this.danger({...mark,radius:radius*.86},'#00000000',tone);
+      const z=mark.bossType?(mark.bossType==='knight'?3.8:2.9):1.6;
+      const p=this.project([mark.x,mark.y,z]);
+      if(p.z<=.3)continue;
+      const pulse=this.reduceMotion?0:Math.sin(g.elapsed*3)*.10;
+      this.queue.push({z:p.z,draw:()=>{
+        const size=Math.max(9,Math.min(26,this.f*.46/p.z));
+        ctx.save();ctx.translate(p.x,p.y+size*pulse);ctx.scale(size,size);
+        ctx.lineWidth=.09;ctx.strokeStyle=tone;ctx.fillStyle='#153734e8';
+        ctx.beginPath();ctx.moveTo(0,-1.2);ctx.lineTo(.86,0);ctx.lineTo(0,1.2);ctx.lineTo(-.86,0);ctx.closePath();
+        ctx.fill();ctx.stroke();ctx.fillStyle=tone;ctx.beginPath();
+        const path=seals?[[.18,-.78],[-.39,.12],[0,.12],[-.15,.78],[.4,-.14],[0,-.14]]:
+          mark.bossType?[[-.5,-.35],[-.22,-.08],[0,-.53],[.22,-.08],[.5,-.35],[.35,.35],[-.35,.35]]:
+          [[0,-.8],[.08,-.13],[.28,-.38],[.4,.2],[0,.7],[-.4,.2],[-.23,-.33],[-.13,-.04]];
+        for(const [x,y] of path)ctx.lineTo(x,y);
+        ctx.closePath();ctx.fill();ctx.restore();
+      }});
+    }
+  }
+  trialCompass(ctx,hero,goal,w,h){
+    const g=this.g,mode=g.stage.trial,dx=goal.x-hero.x,dy=(goal.y-hero.y)/1.95;
+    const angle=Math.atan2(dy,dx)-this.yaw,dist=Math.hypot(dx,dy);
+    const name=mode==='seals'?(dist<=goal.radius?(g.mobs[0].cast?'快離開雷印':'原地引雷'):'雷印'):mode==='relay'?(g.trial.score===4?'起點':'烽臺') :goal.name;
+    const arrow=Math.cos(angle)>.94?'↑':Math.cos(angle)<-.94?'↓':Math.sin(angle)>0?'→':'←';
+    ctx.save();ctx.translate(w/2,Math.max(48,h*.135));
+    ctx.fillStyle='#102824eb';ctx.strokeStyle=ctx.fillStyle;
+    ctx.beginPath();ctx.roundRect(-86,-13,172,26,13);ctx.fill();
+    ctx.fillStyle=mode==='seals'?'#9dfff3':'#ffdb87';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+    ctx.fillText(arrow+'  '+name+'  ·  '+Math.round(dist)+' m',0,5);
+    ctx.restore();
+  }
+  drawParry(ctx,w,h){
+    const g=this.g,p=g.parry,result=g.parryResult;
+    if(!p&&!(result?.until>g.elapsed))return;
+    ctx.save();ctx.translate(w/2,h*.48);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(!p){
+      const fade=Math.min(1,(result.until-g.elapsed)*4);
+      ctx.globalAlpha=fade;ctx.translate(0,-h*.18-8*(1-fade));
+      ctx.fillStyle=result.success?'#103832ef':'#62271eed';
+      ctx.beginPath();ctx.roundRect(-74,-18,148,36,18);ctx.fill();
+      ctx.strokeStyle=ctx.fillStyle=result.success?'#ffde8c':'#ffcbad';ctx.stroke();
+      ctx.font='bold 18px sans-serif';ctx.fillText(result.text,0,1);
+      ctx.restore();return;
+    }
+    const left=g.parryTime(p.foe),open=left<=p.window;
+    const ink=p.ready?'#9af3dd':open?'#ffda79':'#d2e6ec';
+    const r=Math.min(h*.255,w*.21,168),tau=Math.PI*2;
+    const arc=(radius,start,end,color,width)=>{
+      ctx.beginPath();ctx.arc(0,0,radius,start,end);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+    };
+    const shade=ctx.createRadialGradient(0,0,0,0,0,r);
+    shade.addColorStop(0,'#091e1bbc');shade.addColorStop(.66,'#102c29d9');shade.addColorStop(1,'#0b201ff5');
+    ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fill();
+    arc(r,0,tau,'#cdb681',1.5);arc(r*.9,0,tau,'#ebdaa648',1);
+    for(let i=0;i<48;i++){
+      ctx.rotate(tau/48);ctx.fillStyle=i%4?'#cfcdab80':'#eddba8';
+      ctx.fillRect(-.75,-r+3,1.5,r*(i%4?.025:.055));
+    }
+    // Gold indicates the valid gesture window.
+    const progress=Math.min(1,left/p.left);
+    arc(r+5,-Math.PI/2,tau*progress-Math.PI/2,ink,4);
+    for(const [d,a] of [['left',-Math.PI/2],['up',0],['right',Math.PI/2]]){
+      const selected=d===p.direction;
+      ctx.save();ctx.rotate(a);
+      const color=selected?ink:'#bed7cc52';
+      arc(r*.855,-2.05,-1.09,color,selected?5:2);
+      ctx.translate(0,-r*.68);ctx.scale(r/100,r/100);
+      ctx.beginPath();ctx.moveTo(-13,6);ctx.lineTo(0,-7);ctx.lineTo(13,6);
+      ctx.lineWidth=selected?5:3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+    }
+    const dir={left:'左',right:'右',up:'上'}[p.direction];
+    ctx.fillStyle='#ffedcc';ctx.font='600 '+Math.max(12,r*.135)+'px sans-serif';
+    ctx.fillText(p.name,0,-r*.26);
+    ctx.fillStyle=ink;ctx.font='bold '+r*.235+'px sans-serif';
+    ctx.fillText(p.ready?'已迎招':open?'向'+dir+'滑':'等金圈',0,r*.04);
+    ctx.font='600 '+Math.max(11,r*.125)+'px sans-serif';
+    ctx.fillText(p.ready?'等待命中':open?'現在接招':'準備向'+dir+'滑',0,r*.34);
+    ctx.beginPath();ctx.moveTo(0,r*.57);ctx.lineTo(5,r*.63);ctx.lineTo(0,r*.69);ctx.lineTo(-5,r*.63);ctx.closePath();ctx.fill();
+    ctx.restore();
   }
   followDistance(hero,dx,dy,desired){
     const clear=d=>{
@@ -5127,36 +5898,83 @@ class FirstPerson {
   }
   drawSprite(o,p,ctx){
     if(o.player || o.general || o.bossType || o.rival || o.ally && !o.footman){
-      if(o.opacity!==0)FieldFigures.draw(this,o,p,ctx);
+      if(o.general&&p.z>=16&&!o.rush&&!o.windup&&this.g.elapsed-(o.swing??-1)>.45){
+        this.distantGeneral(o,p,ctx);
+      }else if(o.opacity!==0)FieldFigures.draw(this,o,p,ctx);
       if(!o.general)this.actorLabel(o,p,ctx);
       return;
     }
-    const s=Math.min(this.f/p.z,700);ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-    if(o.kind==='tree') {
-      ctx.fillStyle='#263e312c';ctx.beginPath();ctx.ellipse(.4,0,1.5,.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#74634a';ctx.fillRect(-.12,-o.height,.25,o.height);
-      const colors=this.g.stageIndex===2?['#8e6837','#aa813e','#c29b4f']:['#385d47','#476d50','#5c7c55'];
-      if(o.seed%3!==0 && this.g.stageIndex!==1) {
-        ctx.strokeStyle='#66563d';ctx.lineWidth=.12;
-        for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(0,-1.6-j*.6);ctx.lineTo((j%2?1:-1)*.7,-2.7-j*.55);ctx.stroke();}
-        for(let j=0;j<13;j++) {
-          const a=j*2.4,r=.7+(j%3)*.15;
-          ctx.fillStyle=colors[j%3];ctx.beginPath();ctx.ellipse(Math.cos(a)*r,-o.height+.7+Math.sin(a)*r*.9,.75,.65,a*.2,0,Math.PI*2);ctx.fill();
-        }
-        if(p.z<40){for(let j=0;j<18;j++){const a=j*2.399+o.seed,r=.26+(j%6)*.19;
-          ctx.fillStyle=j%3===0?'#c4ce872c':'#294d382b';ctx.beginPath();ctx.ellipse(Math.cos(a)*r,-o.height+.6+Math.sin(a)*r*.75,.22,.13,a,0,Math.PI*2);ctx.fill();}}
-        ctx.restore();return;
+    const s=Math.min(this.f/p.z,700);
+    if(o.kind==='tree'&&p.z>=40){
+      // Distant trees have no seed-dependent highlights, just two silhouettes per height.
+      const palette=this.g.stageIndex===2?'autumn':'green';
+      const round=o.seed%3!==0&&this.g.stageIndex!==1;
+      const key=palette+(round?'round':'pine')+o.height;
+      const cache=this.treeParts ||= new Map();
+      let tree=cache.get(key);
+      if(!tree){
+        const canvas=document.createElement('canvas'),scale=24;
+        canvas.width=4*scale;canvas.height=Math.ceil((o.height+1.5)*scale);
+        const ink=canvas.getContext('2d');
+        ink.setTransform(scale,0,0,scale,scale*2,scale*(o.height+1));
+        ink.lineJoin='round';ink.lineCap='round';
+        this.paintTree(o,ink,false);
+        tree={canvas,height:canvas.height/scale};
+        cache.set(key,tree);
       }
-      for(let j=0;j<5;j++) {
-        ctx.fillStyle=colors[j%3];ctx.beginPath();const y=-o.height+j*.57,span=.4+j*.26;
-        ctx.moveTo(-span,y+.9);ctx.lineTo(.05,y-.4);ctx.lineTo(span+.15,y+.9);ctx.quadraticCurveTo(0,y+.7,-span,y+.9);ctx.fill();
-      }
-      ctx.restore();return;
+      ctx.drawImage(tree.canvas,p.x-2*s,p.y-(o.height+1)*s,4*s,tree.height*s);
+      return;
     }
-    if(o.kind==='rock') {
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+    if(o.kind==='tree')this.paintTree(o,ctx,true);
+    else if(o.kind==='rock'){
       ctx.fillStyle='#696f5d';ctx.beginPath();ctx.moveTo(-.7,0);ctx.lineTo(-.5,-.6);ctx.lineTo(0,-.8);ctx.lineTo(.7,-.45);ctx.lineTo(.9,0);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#a5a58b';ctx.beginPath();ctx.moveTo(-.5,-.6);ctx.lineTo(0,-.8);ctx.lineTo(.5,-.42);ctx.lineTo(-.2,-.3);ctx.closePath();ctx.fill();ctx.restore();return;
+      ctx.fillStyle='#a5a58b';ctx.beginPath();ctx.moveTo(-.5,-.6);ctx.lineTo(0,-.8);ctx.lineTo(.5,-.42);ctx.lineTo(-.2,-.3);ctx.closePath();ctx.fill();
+    }else this.drawTroop(o,s,ctx);
+    ctx.restore();
+    if(o.kind!=='tree'&&o.kind!=='rock')this.actorLabel(o,p,ctx);
+  }
+  distantGeneral(o,p,ctx){
+    // Reuse a distant rider's pose, never its position, label or attack timing.
+    const pose=this.generalPose ||= {canvas:document.createElement('canvas'),t:-1};
+    const scale=48,angle=(o.heading??this.g.yaw)-this.yaw;
+    const side=(p.x-this.w/2)/this.f,up=(p.y-this.horizon)/this.f;
+    if(pose.action!==o.action||pose.id!==o.id||this.g.elapsed<pose.t||
+       this.g.elapsed-pose.t>=(o.action==='march' ? .05 : .15)||Math.abs(angle-pose.angle)>.06||
+       Math.abs(side-pose.side)>.06||Math.abs(up-pose.up)>.04){
+      const c=pose.canvas;
+      if(c.width!==scale*10){c.width=scale*10;c.height=scale*7;}
+      const ink=c.getContext('2d');
+      ink.clearRect(0,0,c.width,c.height);ink.save();
+      const k=scale*p.z/this.f;
+      ink.setTransform(k,0,0,k,scale*5-p.x*k,scale*5-p.y*k);
+      FieldFigures.draw(this,o,p,ink);ink.restore();
+      Object.assign(pose,{action:o.action,id:o.id,t:this.g.elapsed,angle,side,up});
     }
-    const mounted=o.kind==='knight',pole=mounted||o.kind==='spearman';
+    const s=this.f/p.z;
+    ctx.drawImage(pose.canvas,p.x-5*s,p.y-5*s,10*s,7*s);
+  }
+  paintTree(o,ctx,close){
+    ctx.fillStyle='#263e312c';ctx.beginPath();ctx.ellipse(.4,0,1.5,.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#74634a';ctx.fillRect(-.12,-o.height,.25,o.height);
+    const colors=this.g.stageIndex===2?['#8e6837','#aa813e','#c29b4f']:['#385d47','#476d50','#5c7c55'];
+    if(o.seed%3!==0 && this.g.stageIndex!==1) {
+      ctx.strokeStyle='#66563d';ctx.lineWidth=.12;
+      for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(0,-1.6-j*.6);ctx.lineTo((j%2?1:-1)*.7,-2.7-j*.55);ctx.stroke();}
+      for(let j=0;j<13;j++) {
+        const a=j*2.4,r=.7+(j%3)*.15;
+        ctx.fillStyle=colors[j%3];ctx.beginPath();ctx.ellipse(Math.cos(a)*r,-o.height+.7+Math.sin(a)*r*.9,.75,.65,a*.2,0,Math.PI*2);ctx.fill();
+      }
+      if(close){for(let j=0;j<18;j++){const a=j*2.399+o.seed,r=.26+(j%6)*.19;
+        ctx.fillStyle=j%3===0?'#c4ce872c':'#294d382b';ctx.beginPath();ctx.ellipse(Math.cos(a)*r,-o.height+.6+Math.sin(a)*r*.75,.22,.13,a,0,Math.PI*2);ctx.fill();}}
+      return;
+    }
+    for(let j=0;j<5;j++) {
+      ctx.fillStyle=colors[j%3];ctx.beginPath();const y=-o.height+j*.57,span=.4+j*.26;
+      ctx.moveTo(-span,y+.9);ctx.lineTo(.05,y-.4);ctx.lineTo(span+.15,y+.9);ctx.quadraticCurveTo(0,y+.7,-span,y+.9);ctx.fill();
+    }
+  }
+  drawTroop(o,s,ctx){
+    const mounted=o.kind==='knight';
     if(mounted){
       const trot=Math.sin(this.g.elapsed*10+(o.id||0))*.15;
       ctx.fillStyle='#897a5b';ctx.beginPath();ctx.ellipse(0,-.66,.84,.43,0,0,Math.PI*2);ctx.fill();
@@ -5166,17 +5984,54 @@ class FirstPerson {
       ctx.fillStyle='#39443a';ctx.beginPath();ctx.arc(.94,-1.33,.035,0,Math.PI*2);ctx.fill();
       ctx.translate(-.08,-.83);
     }
-    const ally=o.ally,robe=['mage','warden','storm'].includes(o.kind),guard=['guard','knight','spearman'].includes(o.kind);
     ctx.fillStyle='#21372b35';ctx.beginPath();ctx.ellipse(0,0,.52,.14,0,0,Math.PI*2);ctx.fill();
     const moving=['march','charge','commanding','retreat','strafe','dodge'].includes(o.action);
     const step=moving?Math.sin(this.g.elapsed*9+(o.id||0))*.2:0;
     const swing=Math.max(0,1-(this.g.elapsed-(o.swing??-10))/.38);
     const ready=o.action==='windup'||!!o.aimSpot;
+    const incoming=o.windup?.direction;
+    const lean=incoming==='left'?-1:incoming==='right'?1:0;
     const dodge=o.action==='dodge' && o.dodgeLeft>0;
     ctx.translate(dodge?.18:0,dodge?.45:moving?Math.abs(step)*-.12:0);
-    ctx.rotate(dodge?-.65:o.action==='retreat'?-.08:Math.sin(this.g.elapsed*3+(o.id||0))*.018);
+    ctx.rotate(dodge?-.65:o.action==='retreat'?-.08:lean*.08+Math.sin(this.g.elapsed*3+(o.id||0))*.018);
     const flinch=Math.max(0,1-(this.g.elapsed-(o.hurtAt??-10))/.21);
     if(flinch&&!this.reduceMotion){ctx.translate(.06*flinch,-.035*flinch);ctx.rotate(.075*flinch);}
+    // Keep close-ups and active swings fully vector drawn. At a distance only the
+    // legs change with the gait. Body lean, flinch, shadows and HP remain per unit.
+    if(s<=100&&!mounted&&(!swing||o.kind==='ranger')&&(o.kind==='guard'||o.kind==='spearman'||o.kind==='ranger')){
+      const stride=Math.round(step*40);
+      const legs='legs:'+(o.kind==='ranger'?'leather':'steel')+stride;
+      const body=(o.ally?'ally:':'enemy:')+o.kind+':'+(incoming||(ready?'ready':'idle'));
+      this.drawTroopPart(ctx,legs,true,o,stride/40);
+      this.drawTroopPart(ctx,body,false,o,0);
+    }else this.paintTroop(ctx,o,step,swing,'all');
+  }
+  drawTroopPart(ctx,key,legs,o,step){
+    const cache=this.troopParts ||= new Map();
+    let part=cache.get(key);
+    if(!part){
+      const canvas=document.createElement('canvas'),scale=112;
+      // Bound the cached image to the pose, including raised weapons.
+      const raised=o.windup||o.action==='windup'||o.aimSpot;
+      const bounds=legs?[-.55,-.86,1.1,.98]:o.kind==='ranger'?[-.95,-2,1.55,1.55]:
+        o.kind==='spearman'?(raised?[-2,-3.8,4.3,3.35]:[-.65,-2.8,1.3,2.35]):
+        raised?[-1.25,-2.85,2.8,2.4]:[-.65,-2,1.3,1.55];
+      const [x,y,width,height]=bounds;
+      canvas.width=Math.ceil(width*scale);
+      canvas.height=Math.ceil(height*scale);
+      const ink=canvas.getContext('2d');
+      ink.setTransform(scale,0,0,scale,-x*scale,-y*scale);
+      ink.lineJoin='round';ink.lineCap='round';
+      this.paintTroop(ink,o,step,0,legs?'legs':'body');
+      part={canvas,x,y,w:canvas.width/scale,h:canvas.height/scale};
+      cache.set(key,part);
+    }
+    ctx.drawImage(part.canvas,part.x,part.y,part.w,part.h);
+  }
+  paintTroop(ctx,o,step,swing,part){
+    const ally=o.ally,robe=['mage','warden','storm'].includes(o.kind),guard=['guard','knight','spearman'].includes(o.kind);
+    const pole=o.kind==='knight'||o.kind==='spearman',ready=o.action==='windup'||!!o.aimSpot;
+    const incoming=o.windup?.direction,lean=incoming==='left'?-1:incoming==='right'?1:0;
     const shape=(d,fill,stroke,width=.014)=>{
       const paths=this.figurePaths ||= new Map();
       let path=paths.get(d);if(!path){path=new Path2D(d);paths.set(d,path);}
@@ -5190,7 +6045,7 @@ class FirstPerson {
       ctx.lineTo(b[0]-nx*r2,b[1]-ny*r2);ctx.lineTo(a[0]-nx*r1,a[1]-ny*r1);ctx.closePath();
       ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=.012;ctx.strokeStyle='#453e35';ctx.stroke();
     };
-    for(const dir of [-1,1]){
+    if(part!=='body')for(const dir of [-1,1]){
       const knee=[dir*(.145+step*.39),-.34+dir*step*.13],foot=[dir*(.16+step*.76),-.09-Math.max(0,dir*step)*.37];
       segment([dir*.13,-.74],knee,.115,.087,dir<0?'#52473e':'#6a5a4d');
       segment(knee,foot,.09,.062,guard?steel:'#755941');
@@ -5199,6 +6054,7 @@ class FirstPerson {
       shape('M-.073 .044 L.158 .041 .165 .063 -.084 .072Z','#39372e');
       shape('M-.07 -.14 L.069 -.126 .065 -.102 -.068 -.115Z','#997950');ctx.restore();
     }
+    if(part==='legs')return;
     const limb=(a,b,c,color,width)=>{
       segment(a,b,.096,.075,color);segment(b,c,.077,.053,guard?steel:'#846445');
       ctx.save();ctx.translate(...c);ctx.rotate(c[1]<b[1]?-.25:.25);
@@ -5238,13 +6094,13 @@ class FirstPerson {
       shape('M-16 -11 Q-7 -23 5 -19 M-17 2 L-18 -3',null,robe?'#a49ab0':'#899477',1.5);
     }
     ctx.restore();
-    const right=guard?[.34+Math.sin(swing*Math.PI)*.4,ready?-1.75:-.95-swing*.5]:robe?[.42,-1.1-(ready?.3:0)]:[.2+(ready?.1:0),ready?-1.45:-1.12];
+    const right=guard&&incoming?[lean*.36+.13,lean?-1.42:-1.81]:guard?[.34+Math.sin(swing*Math.PI)*.4,ready?-1.75:-.95-swing*.5]:robe?[.42,-1.1-(ready?.3:0)]:[.2+(ready?.1:0),ready?-1.45:-1.12];
     const left=guard?[-.39,-1.07]:robe?[-.4,-1.15-(ready?.2:0)]:[-.55,ready?-1.45:-1.12];
     limb([.26,-1.3],[.43,-1.08],right,ally?'#45695b':'#85523f',.14);
     limb([-.26,-1.3],[-.45,-1.12],left,ally?'#537765':'#9b6048',.14);
     for(const side of [-1,1]){ctx.save();ctx.scale(side,1);shape('M.185 -1.315 Q.245 -1.422 .346 -1.336 L.394 -1.23 .307 -1.198 .213 -1.242Z',guard?steel:robe?'#6c657d':'#897651','#595744');ctx.restore();}
     if(guard){
-      ctx.save();ctx.translate(...right);ctx.rotate(ready?-.9:swing*2.5-.3);
+      ctx.save();ctx.translate(...right);ctx.rotate(incoming?lean*1.04:ready?-.9:swing*2.5-.3);
       ctx.fillStyle=pole?'#8c754e':'#c6cbb9';ctx.fillRect(-.035,pole?-1.6:-.78,.07,pole?2:.9);
       if(pole){ctx.fillStyle='#d7ddc7';ctx.beginPath();ctx.moveTo(0,-1.85);ctx.lineTo(-.12,-1.55);ctx.lineTo(.12,-1.55);ctx.closePath();ctx.fill();}
       if(!pole){shape('M-.036 -.76 L0 -.9 .034 -.76 0 -.13Z','#e4e5ce','#87978e',.009);}ctx.fillStyle='#bba06b';ctx.fillRect(-.12,-.06,.24,.05);ctx.restore();
@@ -5258,7 +6114,6 @@ class FirstPerson {
       ctx.strokeStyle='#e4d9b9';ctx.lineWidth=.014;ctx.beginPath();ctx.moveTo(left[0],left[1]-.47);ctx.lineTo(...right);ctx.lineTo(left[0],left[1]+.47);ctx.stroke();
       if(ready){ctx.strokeStyle='#d0b987';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(...right);ctx.lineTo(left[0]-.3,left[1]);ctx.stroke();}
     }
-    ctx.restore();this.actorLabel(o,p,ctx);
   }
   actorLabel(o,p,ctx){
     const ally=o.ally,mounted=o.kind==='knight',s=Math.min(this.f/p.z,700);
@@ -5279,7 +6134,10 @@ class FirstPerson {
     if(o.player || p.z>40 && !ally)return;
     const width=o.bossType?98:Math.max(28,Math.min(62,s)),top=p.y-s*(mounted?2.95:2.08);
     ctx.fillStyle='#192f28c9';ctx.fillRect(p.x-width/2-3,top-17,width+6,25);ctx.fillStyle=ally?'#d8ebbf':'#edc0a2';ctx.font='600 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(o.bossType?'首領 · '+o.name:o.footman?'友軍 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精銳 · ':'')+(o.state||'敵軍'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
+    const crown=this.g.stage.trial==='crown',marked=crown&&this.g.trial.crown===o.id;
+    const title=o.cast?MarchGame.bossSkills[o.bossType].name:o.name;
+    if(marked)ctx.fillStyle='#ffdc78';
+    ctx.fillText(o.bossType?(marked?'♛ ':crown?'護盾 · ':'首領 · ')+title:o.footman?'友軍 · '+o.name:ally?['I','II','III','IV','V'][o.id]+' '+o.name:(o.elite?'精銳 · ':'')+(o.state||'敵軍'),p.x,top-5);ctx.fillStyle='#172b23';ctx.fillRect(p.x-width/2,top+1,width,3);ctx.fillStyle=ally?'#aed08a':marked?'#ffcd5c':'#db8b69';ctx.fillRect(p.x-width/2,top+1,width*o.hp/o.maxHp,3);
   }
   grass(ctx){
     const hero=this.g.units[this.g.captain];ctx.strokeStyle=this.g.stageIndex===2?'#77774580':'#5e784c70';ctx.lineWidth=.8;
@@ -5349,6 +6207,10 @@ class FirstPerson {
       if(u===hero){ctx.strokeStyle='#eed496';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(p[0]+Math.cos(this.yaw)*12,p[1]+Math.sin(this.yaw)*12);ctx.stroke();}
     }
     for(const foe of this.g.enemies())if(foe.hp){ctx.fillStyle='#e89c77';const p=map(foe);ctx.fillRect(p[0]-2,p[1]-2,4,4);}
+    if(this.g.trial&&!this.g.journey){
+      const goal=this.g.trialGoal();
+      if(goal){ctx.strokeStyle='#ffdd79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(...map(goal),5,0,Math.PI*2);ctx.stroke();}
+    }
     const general=this.g.battle?.general;
     if(general?.hp){const [x,y]=map(general);ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffcf6c';ctx.fillText('★',x,y+5);}
     ctx.fillStyle='#e9ddba';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('戰場方位 · 觀察敵情',4,118);ctx.restore();
@@ -5369,13 +6231,13 @@ const MarchLessons=(()=>{
     [command,capture,['守住旗數優勢','再派一隊爭奪另一面旗。按 M 返回英雄身邊，F 可讓選中的部隊跟隨你。敵軍士氣歸零即可獲勝。',won]],
     [command,['搶先佔旗','霧松軍會增援北灘。先拿下一面旗，留意右上角的援軍倒數。',holdsFlag],['增援抵達後重新下令','按 M 查看三線兵力，把空閒隊伍派到正在爭奪的旗圈。保持旗數領先，直到敵方士氣耗盡。',won]],
     [command,capture,['應對中橋預備隊','敵方預備隊會從中橋加入。可以改派部隊，或讓一隊跟著英雄轉往另一面旗。守住優勢直到敵軍撤退。',won]],
-    [['追上逐風獵手','用 WASD 移動、滑鼠轉向。留意她停步拉弓的時機，瞄準後按左鍵或 J 命中一次。',hitRival],['走出落點','她開始瞄準時向側面移動，離開紅圈。等箭落下再接近，把她的生命降至一半。',g=>g.target.hp<=g.target.maxHp/2],['贏下決鬥','保持在自己武器的射程內，在時限結束前擊敗獵手，即可招募她。',won]],
-    [['找到星鏡術士','轉向術士，接近至武器射程內，瞄準後用左鍵或 J 攻擊。',hitRival],['看下一枚符印','術士每隔 18 秒換位。留意發光的符印，避開星落紅圈，再追上他。',g=>g.target.hp<=g.target.maxHp/2],['完成試煉','持續攻擊直到術士認輸。已學會的攻擊技能命中施法中的術士，可以打斷星落。',won]],
+    [['追上逐風獵手','用 WASD 移動、滑鼠轉向。留意她停步拉弓的時機，瞄準後按左鍵或 J 命中一次。',hitRival],['走出落點','定點飛矢可側移閃避，也可按空白鍵或點「接招」，等外圈轉金後向上滑動。把她的生命降至一半。',g=>g.target.hp<=g.target.maxHp/2],['贏下決鬥','保持在自己武器的射程內，在時限結束前擊敗獵手，即可招募她。',won]],
+    [['找到星鏡術士','轉向術士，接近至武器射程內，瞄準後用左鍵或 J 攻擊。',hitRival],['看下一枚符印','術士每隔 18 秒換位。留意發光的符印，接招或避開星落紅圈，再追上他。',g=>g.target.hp<=g.target.maxHp/2],['完成試煉','持續攻擊直到術士認輸。已學會的攻擊技能命中施法中的術士，可以打斷星落。',won]],
     [['擊退第一名巡兵','面向最近的巡兵，移動到射程內，用左鍵或 J 普攻。',g=>g.defeated>0],['迎接下一波','清空場上的敵人才會出現下一波。遇到弓手瞄準，先橫移再反擊。',g=>g.wave>=2],['清空林道','共有三波、九名巡兵。在時限內全數擊退即可通關。',won]],
-    [['走向陪練','按 W、A、S、D 移動，滑鼠轉向。按 V 或點視角按鈕可切換第三人稱。',g=>Math.hypot(g.units[0].x-38,g.units[0].y-55)>1||g.defeated>0],['命中第一名陪練','按左鍵、J 或點普攻圖示。等準星外的金圈蓄滿才會出手，期間仍可轉向，長按可連攻。',g=>g.defeated>0],['完成三次對練','每波出現一名陪練。擊退三人後，到主畫面的「技能研習」查看剛解鎖的招式。',won]],
-    [['試用角色技能','面向陪練，按右鍵、E 或點技能圖示。本課提供試用，實際施放一次即可完成這一步。',g=>g.lessonUsed.primary],['趁冷卻時普攻','技能圖示會顯示冷卻時間。等候時用左鍵或 J 普攻，擊退一名陪練。',g=>g.defeated>0],['清空三波陪練','保持移動，待技能恢復後再用。擊退全部四人即可完成本課。',won]],
+    [['走向陪練','按 W、A、S、D 移動，滑鼠轉向。按 V 或點視角按鈕可切換第三人稱。',g=>Math.hypot(g.units[0].x-38,g.units[0].y-55)>1||g.defeated>0],['命中第一名陪練','按左鍵、J 或點普攻圖示。等準星外的金圈蓄滿才會出手，期間仍可轉向，長按可連攻。',g=>g.defeated>0],['完成三次對練','陪練蓄力時走出紅圈，等他收勢再反擊。擊退三人即可研習技能。',won]],
+    [['試用角色技能','面向陪練，按右鍵、E 或點技能圖示。金圈蓄滿時出手，青色圈消退時完成收勢。',g=>g.lessonUsed.primary],['趁冷卻時普攻','收勢時會短暫停步，接著逐漸恢復移速。收勢後用左鍵或 J 普攻，擊退一名陪練。',g=>g.defeated>0],['清空三波陪練','保持移動，待技能恢復後再用。擊退全部四人即可完成本課。',won]],
     [['試用專屬位移','朝想移動的方向按 Shift，或點位移圖示。每位英雄的動作不同，本課需要成功使用一次。',g=>g.lessonUsed.mobility],['避開瞄準','看到弓手瞄準時離開原位，注意位移的消耗與冷卻，再回身普攻。',g=>g.defeated>0],['完成最後一課','擊退兩波共五名陪練，完成這名英雄的訓練。',won]],
-    [['守過第一波','擊退場上所有敵人即可進入下一波。無盡挑戰沒有時限，先熟悉普攻與走位。',g=>g.wave>=2],['選第一次強化','每通過三波會暫停戰鬥。從生命、傷害或恢復中選一項，強化只在本次挑戰生效。',g=>Object.values(g.runRanks).some(n=>n>0)],['挑戰英雄首領','每十波會出現一位英雄首領。留意敵情欄的技能提示，擊敗首領後繼續挑戰更高波次。',g=>g.wave>10]]
+    [['守過第一波','擊退場上所有敵人即可進入下一波。無盡挑戰沒有時限，先熟悉普攻與走位。',g=>g.wave>=2],['選第一次強化','每通過三波會暫停戰鬥。從生命、傷害或恢復中選一項，強化只在本次挑戰生效。',g=>Object.values(g.runRanks).some(n=>n>0)],['挑戰英雄首領','每十波會出現一位英雄首領。首領施放傷害技能時，按空白鍵或點「接招」。等外圈轉金，沿箭頭滑動。連擊要逐次接招。',g=>g.wave>10]]
   ];
   for(const stage of MarchGame.stages.filter(s=>s.plain||s.province)){
     if(stage.province){
@@ -5398,7 +6260,404 @@ const MarchLessons=(()=>{
       [stage.objective,objective,won]
     ]);
   }
+  for(const s of MarchGame.trials){
+    lessons[s.id]=[[s.objective,s.description,g=>g.trial.score>0],['試煉訣竅',s.hint,won]];
+  }
   return lessons;
+})();
+
+</script>
+<script>
+// The journal follows existing stage IDs. North and south findings stand alone
+// so either approach to the capital can be played first.
+const MarchStory=(()=>{
+  const order=[...MarchGame.campaign,...MarchGame.provinces.map(p=>p.id)];
+  const cast={
+    you:['你','穿越者 · 遠征統領'],sister:['阿禾','你的妹妹 · 青魚號領航員'],
+    helm:['赫嵐','曜石王城 · 赤騎將'],king:['嵐川王','王庭來令'],
+    spear:['石九','邊境槍兵','spearman'],warden:['青苔','苔林守望者','warden'],
+    horse:['洛川','遊騎騎士','knight'],hunter:['晚弦','逐風獵手','ranger'],
+    mage:['司辰','星鏡術士','mage'],storm:['鳴夏','鳴雷使','storm'],
+    ferryman:['老秦','灰石渡船夫'],clerk:['小滿','金穗原糧吏']
+  };
+  // Each scene has a setting followed by a short exchange.
+  const scenes={
+    6:['青魚歸來','一場初雪，十七艘載著冬糧的船在東境失去音訊。第八天，營門外漂來一盞畫著青魚的船燈。',
+      [['you','這條魚少一片鱗。阿禾七歲那年畫的，還說等我回家再補上。'],['spear','統領，燈肚裡有張紙。只剩半張了。這字你認得嗎？']],
+      '你把護符貼在燈上，兩條青魚的輪廓恰好重合。撥開燈芯，薄紙上只剩兩行小字。',
+      [['sister','哥，別信沉船的消息。數一數，岸上還亮著幾盞燈？'],['you','東境七站，往年入夜就亮。今晚，連離我們最近的那一盞也黑了。']]],
+    7:['空白的軍令','王庭送來一卷東境圖。七座燈站旁，各留了一格蓋印的空白。',
+      [['king','封河前拿下東境七地。找到糧船，把領航員帶回來受審。'],['you','阿禾還沒回來，罪名倒比她先到了。']],
+      '營地演練結束，石九從王令的封蠟下挑出一截藍線。',
+      [['spear','封蠟裡有兩層線。這道命令，被人拆過。'],['you','把線留著。等見到送信的人，我要親自問他。']]],
+    8:['第三十七雙靴','雨水灌進新兵的靴子。石九把三十六雙靴子倒扣在長凳上，另留了一雙放在火邊。',
+      [['spear','河對岸的孩子都拿蘆葦當槍。真要過河，先學會在泥裡把腳拔出來。'],['you','火邊那雙是誰的？']],
+      '最後一場演練結束，石九背起長槍，站到隊尾。',
+      [['spear','我的。原本打算明早就回鄉。可我娘也在青魚號上，替你妹妹煮飯。'],['you','那就一起走。等找到她們，你去洗碗。']]],
+    0:['渡船只剩一班','石津邊軍封了灰石渡。河灘擠滿了等藥的病人，王庭的驛使則抱著七地通行文書。',
+      [['ferryman','等潮水一退，今晚只夠渡一班。你搶下這面旗，誰先上船就得你說了算。'],['you','先把兩岸的戰旗拿下。別讓船再空跑一趟。']],
+      '石津簽了通商約。老秦把跳板搭上岸，左邊是藥車，右邊是急著趕路的驛使。',
+      [['ferryman','兩邊都說自己等不得。統領，你來點名。']]],
+    1:['松枝上的線','霧松軍的援軍沿北灘而來。一名守望者背著藥簍，站在兩軍之間。',
+      [['warden','你們的王說，是我們熄了燈。他有沒有告訴你，最後一個來添燈油的人是誰？'],['you','等兩邊收起旗，我就到林子裡聽你說。']],
+      '守望者交出山道圖。圖上縫路的藍線，和王令封蠟裡那截一模一樣。',
+      [['warden','我拆了你的軍令，想看看你們給阿禾定了甚麼罪。去年冬天，是她帶著我兒子一站站添燈油。這回她又救了整村的人。'],['you','救了整村的人？船艙裡還裝得下這麼多人？']]],
+    2:['馬背上的渡簿','冠嶺聯軍把渡簿鎖進了騎兵的鞍箱。三條河道上，只有中橋仍有馬蹄聲。',
+      [['horse','你若能讓三支隊伍平安過河，我就信你有本事把人帶回去。'],['you','那你把鞍箱留好。我要看原簿。']],
+      '聯軍退去。洛川卸下馬鞍，讓你親手翻到最後一頁。',
+      [['horse','十七艘船，出港時吃水深，進東境時更深。沿路多載了四百一十二人。'],['you','最後這行字我認得。阿禾每次寫「歸」，都把末筆拖得像條魚尾。'],['horse','我替你牽馬。去問問林子裡那位獵手，她見過上船的人。']]],
+    3:['沒有箭頭的箭','一支鈍箭釘在你腳邊。逐風獵手從樹上跳下來，腰間掛著一串小木牌。',
+      [['hunter','軍隊留在林外。你一個人來，贏了我，木牌就給你。'],['you','給我看一眼就夠了。這些名字，渡簿上都有。']],
+      '晚弦把木牌一張張攤開。每一張背面，都刻著同一個日期。',
+      [['hunter','那一夜，河水淹過屋頂。阿禾讓我們把人送上糧船。上岸時，她要我收好這些牌。'],['you','為甚麼？'],['hunter','因為王庭的簿子上，這些村子早就沒人了。我帶你去看那張圖。']]],
+    4:['星鏡背面','星鏡城邦的術士把兩張羊皮紙疊在一起。星光一照，河面上浮出第二條岸線。',
+      [['mage','王庭的圖每年抄一次。河卻在三年前改了道。想帶走底圖，先過我的星陣。'],['you','你每次換位，腳下都亮起一座村子。原來你在教我認路。']],
+      '司辰翻轉星鏡。鏡中一瞬映出修配廠的煙囪，隨即又是嵐川。兩岸地名逐一重合，只有七座燈站的位置從未改過。',
+      [['mage','依舊圖，四百一十二人住在河底。依新圖，他們住在王庭劃給遠征軍的糧田上。'],['you','我們開疆拓土，頭一筆就把他們的家抹掉了。'],['mage','帶我同行。我可以在王城當眾重畫一次。']]],
+    5:['打雷的人','九名巡兵守著林道的信塔。有人在塔頂敲銅盆，三長兩短。你這才知道，今夜是誰的聲音穿過了廠房那道門。',
+      [['storm','聽見了嗎？這是青魚號的回港號。底下那九個人一天砸我三回銅盆，怕你聽見。'],['you','你繼續敲。我來清路。']],
+      '鳴夏從塔頂放下一條繩，繩尾纏著阿禾的第二封信。',
+      [['sister','是我請七站一起熄燈的。水漲得太快，得讓每條船都回頭救人。如今十七艘船都進了王城內港。赫嵐肯開城救人，卻不肯放糧。我留下來陪他算這筆帳。'],['storm','北路藏著舊約，南路留著糧帳。兩樣都帶去，才有人肯開口。']]],
+    22:['蘆花下的石碑','蘆灣渡的燈座被淤泥埋了大半。老秦認出那是他祖父曾經守過的渡口。',
+      [['ferryman','昔日船夫過關，只消喊出對岸守燈人的名字。如今喊破喉嚨，也得等王印。'],['you','拿下渡口，請你帶我去燈座下面看看。']],
+      '北路第一盞燈亮了。碑上刻著七個手印，大小不同，最小的只有半個巴掌。',
+      [['ferryman','那是當年替渡船解纜的小孩。立約那天，他也分到一票。']]],
+    23:['穀袋上的補丁','金穗原的糧倉門口，空麻袋堆得比人還高。一個小糧吏拿著剪子，正逐個剪下袋角。',
+      [['clerk','他們要燒舊袋。我得留下這些補丁，才知道誰家交過糧。'],['you','到驛道旁等我。等守軍退了，我們一起數。']],
+      '你點亮金穗原的燈。燈火下，金色補丁拼成了十七條長紋。每條都對應一艘糧船。',
+      [['clerk','嵐川只付了半船錢，另半船是沿河七地寄存的種糧。明春要下地的。']]],
+    24:['等一盞燈的工夫','蒼杉林裡，守燈人正把泡透的舊約一頁頁揭開。遠處的馬蹄聲越來越近。',
+      [['warden','不能催。紙一撕開，那幾個字就永遠黏在背面了。'],['you','你慢慢揭。等援軍抵達之前，林口交給我。']],
+      '守望者捧著烘乾的舊約，指尖沾滿松脂。',
+      [['warden','看清了。七地共掌燈鑰。遇上水患，最後一盞燈要等最後一艘船靠岸才能點。'],['you','難怪阿禾要我數燈。只要有一盞沒亮，渡船就得繼續找人。']]],
+    25:['水裡的帳房','雙泉澤的糧吏坐在沒膝的水裡，頭上頂著一冊帳簿。赤騎將赫嵐領著援兵趕來。',
+      [['helm','簿子可以給你。先讓我看看，等大路沒了，你敢不敢跟士兵一起下水。'],['you','小滿，把帳舉穩。']],
+      '赫嵐勒馬退上草坡，朝小滿點了點頭。',
+      [['clerk','十七艘糧船的封條全在這裡。赫嵐怕開了第一袋，明年七地就得拿最後一袋種糧過冬。'],['you','今年要吃飯，明年也得有田種。把兩筆都記上。']]],
+    26:['半枚銅鑰','白脊關兩座石塔之間，赫嵐把半枚銅鑰掛在馬鞍上。那道斷口光滑得像一面鏡子。',
+      [['helm','你的王要我交出七地。我的王要我焚掉舊約。兩道命令，我都還沒答應。'],['you','那就讓白脊關的人看清楚，今天誰能帶走這把鑰匙。']],
+      '赫嵐解下銅鑰，連著手套一起拋了過來。',
+      [['helm','北岸保管這一半，南岸保管另一半。誰想獨自開門，都得先學會求人。']]],
+    27:['退潮以後','潮汐口最後一塊泥灘露出水面。一條青色小艇擱在上頭，船底朝天。',
+      [['sister','若你找到這條小艇，別急著把它翻過來。摸一摸龍骨底下，我們小時候藏糖的地方。'],['you','字是新刻的。她知道我會來。']],
+      '潮池裡的旗換了顏色。你從龍骨下摸出南岸的半枚銅鑰，還有一小塊薑糖。糖紙上印著河西市的便利店。',
+      [['sister','哥，小時候偷吃了你的糖。這塊還你。到了王城，記得從水門進來。']]],
+    28:['第七盞燈','南北兩軍在曜石王城外會師。兩枚銅鑰嚴絲合縫。城牆下，赫嵐最後一次牽馬擋在你面前。',
+      [['helm','我若開門，城裡的人便成了降民。你若退兵，嵐川就要挨餓。統領，這一仗打完，誰來守燈？'],['you','我會進城。我要聽聽那四百一十二個人的答案。']],
+      '赤騎退去，水門開了。阿禾把最後一名乘客扶上岸。第七盞燈亮了。石九還沒喊出那聲「娘」，懷裡就多了一摞要洗的碗。',
+      [['you','王庭要你回去受審。'],['sister','好啊，四百一十二個證人都在這兒。他們願意借出一半種糧。條件只有一個，明春得有人把糧送回來。哥，你要把燈鑰交給誰？']]]
+  };
+  const endings={
+    seal:['一印七燈','王庭讀完渡簿，撤了對阿禾的指控。你在借糧契上蓋了王印。七地納入嵐川，王庫為來年的種糧作保。赫嵐交了佩劍，留下來做第一任巡河官。',
+      '春汛來時，還糧的船準時到了。老秦卻在岸邊等了三天，等一張准他渡河看孫女的公文。你拿起筆，把第一道新令寫給了他。'],
+    pact:['七岸同盟','你把銅鑰重新分成兩半，請七地各推一人按印。嵐川取得商路，七地保留自己的燈站。王庭撤了阿禾的罪名，收回了你的將印。',
+      '開春，七艘小船各載著一份還糧，先後進港。最後一艘晚了九天。你和阿禾坐在渡口補船，抬頭一看，老秦正帶著孫女來接班。']
+  };
+  const ferry={
+    aid:['讓藥車先渡','藥送到霧松那晚，我兒子的燒退了。驛使卻耽擱了一天，關上沒收到停戰的文書。'],
+    writ:['讓驛使先渡','通行文書先到了，北灘放過了三船難民。我背著藥簍走了一夜，才趕上替兒子換藥。']
+  };
+  const lantern=`<svg class="ink-lamp" viewBox="0 0 220 310" aria-hidden="true">
+    <defs>
+      <radialGradient id="lamp-core"><stop stop-color="#fffad2"/><stop offset=".52" stop-color="#ffd584"/><stop offset="1" stop-color="#c46831"/></radialGradient>
+      <linearGradient id="lamp-rim"><stop stop-color="#5a3825"/><stop offset=".32" stop-color="#bf8d46"/><stop offset=".6" stop-color="#e1ae61"/><stop offset="1" stop-color="#553c2b"/></linearGradient>
+    </defs>
+    <g fill="none" stroke="#eac77a" stroke-width="3"><path d="M75 73Q76 18 110 18T145 73"/><path d="M110 0V30"/></g>
+    <path d="M42 100L80 70H140L178 100L168 202L133 228H87L52 202Z" fill="url(#lamp-core)" stroke="#ffdc8a" stroke-width="4"/>
+    <g fill="none" stroke="#965229" opacity=".58"><path d="M96 72Q55 100 85 222M124 72Q165 100 135 222" stroke-width="3"/>
+      <path d="M43 104Q110 82 177 104M49 195Q110 210 171 195M45 115Q110 95 175 115M50 184Q110 198 170 184"/></g>
+    <g fill="url(#lamp-rim)" stroke="#f1ca7a"><path d="M33 95L74 65H146L187 95Q110 72 33 95ZM73 56H147V66H73Z"/>
+      <path d="M51 201Q110 219 169 201L134 231H86ZM83 232H137V241H83Z"/></g>
+    <g fill="#20595a"><path d="M69 162Q82 127 129 135L153 116L146 144L160 162L129 152Q107 178 69 162Z"/>
+      <path d="M93 133L106 120L124 133M106 165L129 170L120 158"/></g>
+    <circle cx="84" cy="153" r="3" fill="#ffefbc"/>
+    <path d="M99 142Q109 146 103 154M111 140Q121 144 116 153M122 140Q130 143 126 148" stroke="#ffdf91" stroke-width="2" fill="none"/>
+    <path d="M110 241V265M101 304L110 266L119 304M110 268V302" fill="none" stroke="#ba5838" stroke-width="5"/>
+    <path d="M110 242L99 255L110 268L121 255Z" fill="#d4ae55"/>
+  </svg>`;
+  function create(game,stored,ui){
+    const cleared=id=>game.completedStages.includes(id);
+    const valid=id=>Number.isInteger(id)&&order.includes(id);
+    const state={
+      id:valid(stored?.id)?stored.id:6,
+      page:['before','after','ending'].includes(stored?.page)?stored.page:'before',
+      ferry:Object.hasOwn(ferry,stored?.ferry)?stored.ferry:null,
+      ending:Object.hasOwn(endings,stored?.ending)?stored.ending:null,
+      seen:order.filter(id=>cleared(id)&&Array.isArray(stored?.seen)&&stored.seen.includes(id))
+    };
+    const number=id=>String(order.indexOf(id)+1).padStart(2,'0');
+    const stage=id=>MarchGame.stages[id];
+    const action=(key,label,major=false)=>'<button data-story="'+key+'" class="'+(major?'ink-major':'ink-link')+'">'+label+'</button>';
+    function show(html){
+      ui.show(html,'story');
+      document.getElementById('dialog').scrollTop=0;
+    }
+    function contents(){
+      const groups=[['序章 · 雪夜來信',[6,7,8]],['第一卷 · 北境三旗',[0,1,2]],['第二卷 · 渡簿上的人',[3,4,5]],
+        ['北路 · 燈約',[22,24,26]],['南路 · 種糧',[23,25,27]],['終章 · 兩軍會師',[28]]];
+      const list=groups.map(([name,ids])=>'<section><h3>'+name+'</h3>'+ids.map(id=>{
+        const done=cleared(id),open=done||game.canEnterStage(id);
+        return '<button data-story="read-'+id+'" '+(open?'':'disabled')+'><i>'+number(id)+'</i>'+
+          (open?scenes[id][0]:stage(id).name)+'<small>'+(done?'重讀':open?'戰前':'未解鎖')+'</small></button>';
+      }).join('')+'</section>').join('');
+      show('<div class="ink-index"><small>行軍手記　／　劇情戰役</small><h2 id="dialog-title">第七盞燈</h2>'+
+        '<div class="ink-chapters">'+list+'</div><footer>'+action('resume','回到書籤',true)+
+        (state.ending&&cleared(28)?action('ending','重溫結局'):'')+'</footer></div>');
+    }
+    function nextIds(id){
+      if(id===28)return [];
+      if(id<5||id>=6&&id<=8)return [order[order.indexOf(id)+1]];
+      const routes=[[22,24,26],[23,25,27]];
+      if(id===5)return [22,23];
+      if(id<26)return [id+2];
+      const other=routes[id===26?1:0];
+      const next=other.find(i=>!state.seen.includes(i));
+      if(next!=null)return [next];
+      return game.canEnterStage(28)?[28]:[22,23].filter(i=>!cleared(i+4));
+    }
+    function scene(id,page='before'){
+      if(!valid(id))return;
+      if(!cleared(id))page='before';
+      if(page==='ending'&&(!state.ending||id!==28))page='after';
+      const after=page!=='before',last=page==='ending',s=stage(id);
+      state.id=id;state.page=page;
+      if(after&&!state.seen.includes(id))state.seen.push(id);
+      ui.save();
+      const entry=scenes[id];
+      let name=entry[0],setting=entry[after?3:1],lines=entry[after?4:2].slice();
+      if(id===1&&!after&&state.ferry)lines[0]=['warden',ferry[state.ferry][1]];
+      if(id===24&&after&&state.ferry==='aid')setting+='她身後，那個在霧松退了燒的孩子正踮起腳，替母親掌燈。';
+      if(id===27&&after&&state.ferry==='writ')setting+='替你撐船的三戶人家，正是當日靠通行文書渡過北灘的難民。';
+      if(last){
+        const ending=endings[state.ending];
+        name=ending[0];setting=ending[1];
+        lines=[['you',ending[2]],['sister','青魚燈的鱗，還差一片。筆拿來，這一回我們一起畫。']];
+      }
+      const buttons=[action('index','章節'),last?action('coda','現代後記'):action('charm','護符')];
+      const goals=[];
+      if(after&&!last&&game.stageIndex===id&&game.phase==='won'){
+        const rewards=ui.rewards();
+        if(rewards.length)goals.push('本戰收穫 · '+rewards.join('、'));
+      }
+      if(!after){
+        if(cleared(id))buttons.push(action('after','讀戰後'));
+        if(game.canEnterStage(id))buttons.push(action('deploy','出戰 · '+s.name,true));
+        else {
+          goals.push(ui.access(id));
+          if(id===7||id===8){
+            const training=game.canEnterStage(7)&&id===8?7:6;
+            buttons.push(action('read-'+training,'補訓 · '+stage(training).name,true));
+          }
+        }
+        if(game.canEnterStage(id))goals.push(ui.goal(id));
+        const weapon=game.modernWeapon(game.chosenType);
+        if(weapon)goals.push('攜帶'+weapon.name+'，普攻 +'+weapon.bonus+'。');
+      }else if(last){
+        buttons.push(action('after','重選燈鑰歸屬'),action('home','返回主畫面',true));
+      }else if(id===0||id===28){
+        const keys=id===0?['aid','writ']:['seal','pact'];
+        const labels=id===0?keys.map(k=>ferry[k][0]):['交給王庭','交給七地'];
+        for(const [i,key] of keys.entries())buttons.push(action(key,labels[i],i===0));
+        goals.push(id===0?'渡船只能再走一趟。你的決定會留在後面的故事裡。':'你的決定將寫下東境的結局。');
+      }else{
+        const ids=nextIds(id);
+        if(game.journey&&game.stageIndex===id)buttons.push(action('walk','步行前往'));
+        for(const to of ids)buttons.push(action('read-'+to,(ids.length>1?(to===22?'北路':'南路'):'下章')+' · '+stage(to).name,true));
+      }
+      const actor=lines.find(([key])=>cast[key][2])?.[0];
+      const portrait=actor?'<img src="'+MarchGame.artwork(cast[actor][2])+'" alt="'+cast[actor][0]+'">':lantern;
+      const dialogue=lines.map(([key,line])=>'<div class="ink-speech"><b>'+cast[key][0]+'<small>'+cast[key][1]+'</small></b><p>'+line+'</p></div>').join('');
+      const light=MarchGame.provinces.filter(p=>cleared(p.id)).length;
+      const lamps=Array.from({length:7},(_,i)=>'<i class="'+(i<light?'lit':'')+'"></i>').join('');
+      show('<article class="ink-scene"><aside class="ink-art ink-land-'+(id===28?2:id%3)+'">'+
+        '<small>嵐川紀事　／　第七盞燈</small>'+portrait+'<div><div class="ink-lights">'+lamps+'</div>東境燈火　'+light+' / 7</div></aside>'+
+        '<section class="ink-page"><small>卷頁 '+number(id)+' ／ '+s.name+'　·　'+(last?'尾聲':after?'戰後':'戰前')+'</small>'+
+        '<h2 id="dialog-title">'+name+'</h2><p class="ink-setting">'+setting+'</p>'+dialogue+
+        (goals.length?'<p class="ink-goal">'+goals.join(' ')+'</p>':'')+'<footer>'+buttons.join('')+'</footer></section></article>');
+    }
+    function click(key){
+      if(key==='index')contents();
+      else if(key==='resume')scene(state.id,state.page);
+      else if(key==='deploy')ui.launch(state.id);
+      else if(key==='home')ui.home();
+      else if(key==='walk')ui.walk();
+      else if(key==='after'||key==='ending')scene(state.id,key);
+      else if(key.startsWith('read-'))scene(Number(key.slice(5)));
+      else if(state.id===0&&cleared(0)&&Object.hasOwn(ferry,key)){
+        state.ferry=key;scene(1);
+      }else if(state.id===28&&cleared(28)&&Object.hasOwn(endings,key)){
+        state.ending=key;scene(28,'ending');
+      }
+    }
+    return {state,click,scene,resume:()=>scene(state.id,state.page),includes:valid};
+  }
+  return {create};
+})();
+
+
+</script>
+<script>
+// The pendant opens between battles. Keep its page separate from the
+// campaign bookmark so a trip home never advances either eastern route.
+const Crossing=(()=>{
+  const pages=[
+    ['現代　／　修配廠　凌晨 02:17','工牌背面',
+      '白班的人叫你「夜班那個」。換了三次領班，還沒人記住你的名字。今夜，打卡機吞了你的工牌，吐出來時，背面多了一道濕漉漉的魚尾。',
+      '你從領口摸出外公留下的青魚護符。隔著機器的轟鳴，你聽見有人敲船舷。三長，兩短。',
+      '第一次聽見這聲音，你才十三歲。','握住護符'],
+    ['嵐川　／　十二年前的渡口','多添一雙筷子',
+      '那年，你在外公的遺物裡找到護符。兩枚銅魚一合，樓梯間的門便通往一條陌生的河。你跌進水裡，是個七歲的小姑娘把竹竿遞給你。',
+      '「娘，今晚多添一雙筷子。」她叫阿禾。後來這雙筷子在她家擱了十二年，她也喊了你十二年的哥。',
+      '她畫第一盞青魚燈時，照著護符描，唯獨漏了一片鱗。','翻過銅魚'],
+    ['兩界　／　今夜','兩個地方的鑰匙',
+      '銅魚相合便過河，分開便回家。這些年，你在嵐川跟老兵學劍，從替村民押船到領軍守渡。回到現代，還是得趕末班車去上夜班。',
+      '你試過把嵐川的碎銀帶回來，也曾把廠裡做的鋼刀帶過去。兩邊都能留下的，還有掌心磨出的繭。',
+      '這回，門縫底下滲進了冰水。你推開門，嵐川下起了第一場雪。','踏入嵐川']
+  ];
+  // A pair of copper fish in a jade ring, suspended above the two shorelines.
+  const pendant=`<svg class="rift-pendant" viewBox="0 0 240 340" aria-hidden="true">
+    <defs>
+      <linearGradient id="rift-brass" x2=".8" y2="1"><stop stop-color="#fff5bb"/><stop offset=".24" stop-color="#c4934b"/><stop offset=".55" stop-color="#ffe8a0"/><stop offset="1" stop-color="#936439"/></linearGradient>
+      <radialGradient id="rift-jade" cx=".35" cy=".28" r=".75"><stop stop-color="#6ed4b4"/><stop offset=".44" stop-color="#157873"/><stop offset=".88" stop-color="#073b43"/><stop offset="1" stop-color="#42b5a3"/></radialGradient>
+      <g id="rift-fish">
+        <path d="M66 183 Q67 121 130 126 Q160 129 165 152 Q184 150 189 132 Q194 158 179 167 Q187 177 184 197 Q174 178 158 174 Q138 190 116 171 Q94 156 66 183Z" fill="url(#rift-brass)" stroke="#643e24" stroke-width="2"/>
+        <path d="M100 133Q89 152 108 163 M120 135q11 8 0 15 M133 138q10 8 0 15 M144 144q9 7 0 14" stroke="#996331" fill="none" stroke-width="2"/>
+        <circle cx="87" cy="153" r="4" fill="#103837"/>
+      </g>
+    </defs>
+    <path d="M82 -20L120 87L162 -20 M120 235V302" fill="none" stroke="#682d22" stroke-width="8"/>
+    <path d="M82 -20L120 87L162 -20 M120 235V302" fill="none" stroke="#eb8554" stroke-width="4" stroke-dasharray="3 3"/>
+    <path d="M120 262L136 280L120 298L104 280Z" fill="url(#rift-brass)"/>
+    <path d="M120 293L106 337L120 329L134 337Z" fill="#b14b32"/>
+    <circle cx="120" cy="89" r="14" fill="none" stroke="url(#rift-brass)" stroke-width="7"/>
+    <circle cx="120" cy="180" r="83" fill="url(#rift-jade)" stroke="url(#rift-brass)" stroke-width="8"/>
+    <circle cx="120" cy="180" r="75" fill="none" stroke="#c4ffde" stroke-dasharray="1 5" stroke-width="3"/>
+    <use href="#rift-fish"/><use href="#rift-fish" transform="rotate(180 120 180)"/>
+  </svg>`;
+  function skyline(){
+    const towers=[88,132,81,186,148,65,112,159,92,139,74,128];
+    return '<svg class="rift-city" viewBox="0 0 360 245" preserveAspectRatio="none" aria-hidden="true">'+
+      '<circle cx="275" cy="47" r="23" fill="#fae7bc"/>'+
+      towers.map((h,i)=>{
+        let lights='';
+        for(let j=0;j<h/11-1;j++)for(let k=0;k<3;k++){
+          const n=(j*31+k*11+i*23+j*i)%17;
+          if(n<10)lights+='<rect x="'+(i*30+6+k*8)+'" y="'+(229-h+j*10)+'" width="4" height="5" fill="'+(n<3?'#ffc68e':'#64bace')+'"/>';
+        }
+        return '<path d="M'+i*30+' 224v-'+h+'h31v'+h+'Z" fill="'+(i%2?'#122435':'#193248')+'"/>'+lights;
+      }).join('')+'<path d="M0 224h360v21H0Z" fill="#0c1e2a"/><path d="M0 226h360" stroke="#ebbd86" stroke-width="2"/></svg>';
+  }
+  const city=skyline();
+  function create(game,story,ui){
+    const gear=MarchGame.relics,state=game.crossing;
+    let fromStory=false,modern=false,selected=game.chosenType,reading=-1,replay=false;
+    const button=(key,label,major=false,disabled=false)=>'<button data-cross="'+key+'" class="'+(major?'rift-major':'rift-link')+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+    function show(body,night){
+      ui.show('<div class="rift '+(night?'rift-night':'rift-day')+'"><aside>'+(night?city:'')+pendant+
+        '<b>'+(night?'現代　·　河西市':'異界　·　嵐川')+'</b></aside><section>'+body+'</section></div>','crossing');
+      document.getElementById('dialog').scrollTop=0;
+    }
+    function page(){
+      const [place,title,a,b,c,next]=pages[reading];
+      show('<small>穿越序章　0'+(reading+1)+' / 03　 ·　'+place+'</small><h2 id="dialog-title">'+title+'</h2>'+
+        '<div class="rift-prose"><p>'+a+'</p><p>'+b+'</p><p>'+c+'</p></div><footer>'+
+        button('skip',replay?'返回護符':'略過序章')+(reading?button('prev','上一頁'):'')+
+        button('next',replay&&reading===2?'返回護符':next,true)+'</footer>',reading!==1);
+    }
+    function epilogue(){
+      modern=true;
+      show('<small>現代後記　／　河西修配廠　清晨 06:12</small><h2 id="dialog-title">今天誰接班</h2>'+
+        '<div class="rift-prose"><p>'+letter()+'</p>'+
+        '<p>交班前，你看見新來的臨時工蹲在門邊，一身雨水。領班喊他「喂」。你走過去，問他叫甚麼名字。</p>'+
+        '<p>「阿榮。」他把工牌翻過來，背面是一條他女兒畫的小魚。「那你呢？」</p>'+
+        '<p>你在這間廠做了六年。這是頭一回，有人等你把自己的名字說完。</p></div>'+
+        '<footer>'+button('workshop','進入工坊')+button('back','返回嵐川',true)+'</footer>',true);
+    }
+    function letter(){
+      const s=story.state;
+      if(s.ending==='pact')return '你把空了的將印匣改成飯盒。工友問起盒蓋上的七個手印，你說，那是合夥人的簽名。';
+      if(s.ending==='seal')return '你把老秦等了三天的公文攤在影印機上。一張新渡票從機器裡滑出來，背面是阿禾補完的那片魚鱗。';
+      if(s.seen.includes(27))return '薑糖在夜班的口袋裡化了。你去便利店買了兩包，一包自己吃，一包留給阿禾。';
+      if(s.seen.includes(4))return '廠裡的舊城圖也畫錯了河道。這一回，你在拆遷線旁用紅筆圈出了每一戶人家。';
+      if(s.seen.includes(2))return '你在工單背面試著寫了十遍「歸」。沒有一個魚尾，能像阿禾寫的那樣翹起來。';
+      if(s.ferry==='aid')return '你把廠裡的急救箱掛到門邊。往後不管誰趕船，都能伸手就拿到。';
+      if(s.ferry==='writ')return '門衛替你留了通行證。你想起北灘那三船人，原來一張紙真能放人回家。';
+      return '換班鐘響了。你把沾著河泥的工牌翻過來，刻下了自己的第一把劍的名字。';
+    }
+    function hub(note=''){
+      reading=-1;
+      const t=selected,item=gear[t],equipped=game.modernWeapon(t),owned=state.owned.includes(t);
+      const unlocked=game.unlockedTypes.includes(t),current=game.chosenType===t;
+      const silver=game.silver.length;
+      const tabs=Object.entries(gear).map(([k,v])=>'<button data-cross="pick-'+k+'" aria-pressed="'+(k===t)+'">'+v.style+
+        '<small>'+(game.unlockedTypes.includes(k)?game.modernWeapon(k)?'已裝備':k===game.chosenType?'出戰中':'已習得':'待拜師')+'</small></button>').join('');
+      const price=owned?(equipped?'換回古兵':'裝備現代兵器'):'委製並裝備 · '+item.cost+' 點';
+      const action=!unlocked?ui.unlock(t):modern?
+        (owned||game.credit>=item.cost?button('forge',price):'尚差 '+(item.cost-game.credit)+' 點'):
+        current?(game.trainingComplete(t)?'已出師 · 出戰中':button('train','入營習武')):button('learn','改用此武藝');
+      const detail=modern?item.name+' · 普攻 +'+item.bonus: item.teacher+'傳授 · '+MarchGame.types[t].skill;
+      const sub=modern?(owned?equipped?'已裝備':'已收藏':'工坊報價　'+item.cost+' 點'):
+        'Lv.'+game.level(t)+'　'+(equipped?equipped.name:'嵐川兵器')+' · 普攻 '+game.basicDamage(t);
+      const info=modern?letter():'七門武藝共用一枚護符。結識師父後可改用其招式，回營完成三場訓練，分別累積各門功夫。';
+      const tip=modern?'每 1 兩銀可換 3 點。委製後自動裝備，返程時帶回嵐川。':'主線每關首次勝利得 1 兩銀。回現代可兌成工坊額度，初始有 3 點。';
+      show('<small>青魚護符　／　'+(modern?'現代 · 夜班工坊':'嵐川 · 武藝傳承')+'</small>'+
+        '<h2 id="dialog-title">'+(modern?'河西修配廠':'渡口行營')+'</h2>'+
+        '<p class="rift-note">'+info+'</p><div class="rift-ledger"><b>碎銀　'+silver+' 兩</b><b>工坊　'+game.credit+' 點</b>'+
+        (modern?button('exchange','兌換全部',false,!silver):button('replay','重讀序章'))+'</div>'+
+        '<div class="rift-tabs">'+tabs+'</div><div class="rift-item"><div><strong>'+detail+'</strong><small>'+sub+'</small></div><div>'+action+'</div></div>'+
+        '<p class="rift-tip" role="status">'+(note||tip)+'</p><footer>'+
+        (modern?(story.state.ending?button('coda','現代後記'):''):button('back',fromStory?'繼續劇情':'返回主畫面'))+
+        button('travel',modern?'攜兵返回嵐川　›':silver?'攜銀回現代　›':'前往現代　›',true)+'</footer>',modern);
+    }
+    function open(inStory,coda=false){
+      fromStory=inStory;modern=false;selected=game.chosenType;reading=-1;
+      if(coda&&story.state.ending)return epilogue();
+      hub();
+    }
+    function start(){
+      if(state.intro===3)return story.resume();
+      fromStory=true;reading=state.intro;replay=false;
+      page();
+    }
+    function click(key){
+      if(reading>=0){
+        if(key==='next')reading++;
+        else if(key==='skip')reading=3;
+        else if(key==='prev'&&reading)reading--;
+        else return;
+        if(!replay){state.intro=reading;ui.save();}
+        if(reading<3)return page();
+        reading=-1;
+        return replay?hub():story.resume();
+      }
+      if(key==='back')return fromStory?story.resume():ui.close();
+      if(key==='coda'&&story.state.ending)return epilogue();
+      if(key==='workshop')return hub();
+      if(key==='train'&&!modern&&!game.trainingComplete(game.chosenType))return ui.train();
+      if(key==='replay'){replay=true;reading=0;return page();}
+      if(key.startsWith('pick-')&&Object.hasOwn(gear,key.slice(5))){
+        selected=key.slice(5);return hub();
+      }
+      if(key==='travel'){
+        modern=!modern;
+        return hub(modern?'已抵達現代。每 1 兩銀可兌換 3 點，委製後自動裝備。':
+          '已返回嵐川。出戰武藝為'+gear[game.chosenType].style+'，攜帶'+(game.modernWeapon(game.chosenType)?.name||'嵐川兵器')+'。');
+      }
+      let note;
+      if(modern&&key==='exchange'){
+        const points=game.exchangeSilver();
+        note='兌換 '+points/3+' 兩碎銀，工坊額度增加 '+points+' 點。';
+      }else if(modern&&key==='forge'&&game.changeWeapon(selected)){
+        note=game.modernWeapon(selected)?'已裝備'+gear[selected].name+'。返回嵐川後使用'+gear[selected].style+'即可帶上戰場。':'已換回嵐川兵器。工坊會為你保管這件兵器。';
+      }else if(!modern&&key==='learn'&&game.unlockedTypes.includes(selected)){
+        ui.choose(selected);
+        note='已改用'+gear[selected].style+'。'+(game.trainingComplete(selected)?'此門武藝已完成訓練。':'按「入營習武」開始訓練，保留主線書籤。');
+      }else return;
+      ui.save();hub(note);
+    }
+    return {start,open,click};
+  }
+  return {create};
 })();
 
 </script>
@@ -5437,6 +6696,34 @@ const MarchLessons=(()=>{
   const completed=[...new Set([...MarchGame.normalizeProgress(progress),...legacy])].filter(i=>i<MarchGame.stages.length);
   const practiceXP=MarchGame.normalizePractice(progress.practiceXP);
   const game = new MarchGame(MarchGame.recommendedStage(completed),{...progress,completed,practiceXP});
+  let storyStage=null;
+  const story=MarchStory.create(game,progress.story,{
+    show:showDialog,home:showHome,walk:closeDialog,access:accessHint,
+    save(){updateStoryBookmark();saveProgress();},
+    rewards:battleRewards,
+    goal:id=>stages[id].province?Kingdom.goal(stages[id]):lessonHint(routeGoals[id]),
+    launch(id){
+      if(!game.canEnterStage(id))return;
+      storyStage=id;homeStage=id;
+      enterFromHome(true);
+    }
+  });
+  const crossing=Crossing.create(game,story,{
+    show:showDialog,close:closeDialog,unlock:unlockText,
+    train(){
+      storyStage=null;
+      homeStage=game.recommendedFor();
+      enterFromHome();
+    },
+    choose(type){
+      if(!homeVisible)showHome();
+      selectHero(type);
+    },
+    save(){
+      saveProgress();
+      if(homeVisible)renderHome(false);
+    }
+  });
   let homeVisible=true,homeStage=game.recommendedFor();
   const pilot=new FirstPerson(game);
   const dialog = $("dialog");
@@ -5458,7 +6745,7 @@ const MarchLessons=(()=>{
     }
   }
   function saveProgress(){
-    try{localStorage.setItem('marchward-progress',JSON.stringify({version:7,ranks:game.ranks,waveBest:game.waveBest,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
+    try{localStorage.setItem('marchward-progress',JSON.stringify({version:7,story:story.state,crossing:game.crossing,ranks:game.ranks,waveBest:game.waveBest,selectedType:game.chosenType,completed:game.completedStages,practiceXP:game.practiceXP,primaryUnlockedTypes:game.primaryUnlockedTypes,mobilityUnlockedTypes:game.mobilityUnlockedTypes,trainedTypes:game.trainedTypes}));return true;}catch{return false;}
   }
   function unlockText(type){return game.unlockedTypes.includes(type)?'已解鎖':'通關'+MarchGame.stages[MarchGame.unlocks[type]].name+'解鎖';}
   let lastPhase = game.phase;
@@ -5530,6 +6817,8 @@ const MarchLessons=(()=>{
       layer('noise',stone?610:metal?3400:1800,stone?180:510,.13,.19);
       layer('sine',stone?121:170,stone?42:63,.15,.13);
       if(metal||magic)layer('triangle',magic?950:1410,magic?1420:820,.19,.056);
+    }else if(e.kind==='parry'){
+      layer('noise',2700,730,.095,.16);layer('triangle',1640,1150,.27,.065);
     }else if(e.kind==='volley' && e.amount>0){
       if(now-lastHurtSound<.065)return;lastHurtSound=now;layer('sine',128,43,.22,.16);layer('noise',740,260,.14,.13);
     }else if(e.kind==='prepare'){
@@ -5578,11 +6867,16 @@ const MarchLessons=(()=>{
   function buildRoster() {
     $("roster").innerHTML = game.units.map(unit => {
       const type = MarchGame.types[unit.type];
-      return '<article class="fighter" data-unit="'+unit.id+'"><button class="unit-select" data-select="'+unit.id+'" aria-label="選中'+type.name+'"><img src="'+MarchGame.artwork(unit.type)+'" alt=""><span class="fighter-info"><strong>'+type.name+'</strong><span class="fighter-stats"><span class="life"></span><span>攻擊 '+type.damage+'</span></span><span class="life-track"><i></i></span></span></button><button class="fighter-config" data-config="'+unit.id+'" aria-label="配置'+type.name+'" title="配置兵種與技能">'+icon("settings")+'</button></article>';
+      return '<article class="fighter" data-unit="'+unit.id+'"><button class="unit-select" data-select="'+unit.id+'" aria-label="選中'+type.name+'"><img src="'+MarchGame.artwork(unit.type)+'" alt=""><span class="fighter-info"><strong>'+type.name+'</strong><span class="fighter-stats"><span class="life"></span><span>攻擊 '+game.basicDamage(unit.type)+'</span></span><span class="life-track"><i></i></span></span></button><button class="fighter-config" data-config="'+unit.id+'" aria-label="配置'+type.name+'" title="配置兵種與技能">'+icon("settings")+'</button></article>';
     }).join("");
 
   }
 
+  function battleRewards(){
+    const rewards=game.newUnlocks.map(t=>MarchGame.types[t].name).concat(game.learnedThisBattle.map(s=>s.name));
+    if(game.earnedSilver)rewards.push('碎銀 1 兩');
+    return rewards;
+  }
   function updateHUD() {
     const phase = game.phase;
     const touch=!pilot.requiresLock;
@@ -5613,6 +6907,14 @@ const MarchLessons=(()=>{
         text('enemy-detail',!boss.hp?'首領已擊退 · 休整中':(boss.cast?'正在施放':'絕技')+'「'+ability.name+'」 · '+ability.hint);
       }else if(game.wave%10===9 && game.waveRest!=null)text('enemy-detail','下一波將迎戰英雄首領');
     }
+    if(game.trial){
+      text('objective-kind','孤鋒試煉 · '+stage.name);
+      text('target-name',stage.name);
+      text('hp-label',stage.objective);
+      text('health-numbers',game.trial.score+' / '+stage.goal);
+      $('hp-fill').style.width=100*game.trial.score/stage.goal+'%';
+      text('enemy-detail',game.trialHint());
+    }
     const time = formatTime(game.elapsed);
     const limit = game.stage.endless?'無時限':formatTime(game.stage.limit);
     keyed("time-value",time+limit,"<b>"+time+"</b> / "+limit);
@@ -5623,8 +6925,8 @@ const MarchLessons=(()=>{
     $('battle-screen').dataset.journey=String(!!game.journey);
     $('wayfarer').hidden=!game.journey;
     if(game.journey){
-      const earned=game.newUnlocks.map(t=>MarchGame.types[t].name).concat(game.learnedThisBattle.map(s=>s.name));
-      text('journey-title',game.stage.name+' · 勝利'+(earned.length?'　解鎖 '+earned.join('、'):''));
+      const earned=battleRewards();
+      text('journey-title',game.stage.name+' · 勝利'+(earned.length?'　獲得 '+earned.join('、'):''));
       text('journey-hint',(touch?'推動搖桿':'WASD 移動 · ← → 轉向')+'，走進路門前往下一站');
       text('journey-report',touch?'戰報':'戰報 · B');
     }
@@ -5711,7 +7013,7 @@ const MarchLessons=(()=>{
       card.classList.toggle("selected",selected);
       card.querySelector(".unit-select").setAttribute("aria-pressed",String(selected));
       card.querySelector(".life").textContent="生命 "+unit.hp+"/"+unit.maxHp;
-      if(game.stage.endless)card.querySelector('.fighter-stats span:last-child').textContent='攻擊 '+Math.round(MarchGame.types[unit.type].damage*(1+.12*game.runRanks.power));
+      if(game.stage.endless)card.querySelector('.fighter-stats span:last-child').textContent='攻擊 '+Math.round(game.basicDamage(unit.type)*(1+.12*game.runRanks.power));
       card.querySelector(".life-track i").style.width=(unit.hp/unit.maxHp*100)+"%";
       card.querySelector(".fighter-info strong").textContent=(unit.id===game.captain?"★ ":"")+unit.name;
       card.title=unit.status+" · "+MarchGame.types[unit.type].skill;
@@ -5757,7 +7059,7 @@ const MarchLessons=(()=>{
   function guide() {
     const rows=[
       ['squad','會戰軍令','按 M 暫停，選擇盾衛、遊弓或疾行槍隊，點戰旗即可按對應渡口前進。也可以點地面指定陣地，或用 F 讓選中隊伍持續跟隨英雄，再按一次即可駐守。英雄在附近時，友軍每次攻擊增加四點傷害。'],
-      ['spark','戰役學習技能','初始只有 WASD 移動與左鍵普攻。通關營地初試開放右鍵研習；通關技能演練開放 Shift 研習；位移演練需實際使用 Shift，完成後可研習位移並解鎖槍兵。每名角色獨立訓練。'],
+      ['spark','戰役學習技能','初始可用 WASD 移動、左鍵普攻。通關營地初試開放右鍵研習；通關技能演練開放 Shift 研習；位移演練需實際使用 Shift，完成後可研習位移並解鎖槍兵。每名角色獨立訓練。'],
       ['swords','戰鬥操作','圖示右下角的 LMB 表示滑鼠左鍵普攻，RMB 表示滑鼠右鍵技能（學會後），J / E 也可觸發。完成技能演練並達到 70 經驗後可點亮 R，完成位移演練並達到 120 經驗後可點亮 T。重玩訓練時只開放該課允許的操作。滑鼠控制視角，Esc 釋放滑鼠並暫停。'],
       ['compass','角色專屬位移','Shift 學會後：劍士滑鏟、遊俠翻滾、法師傳送、騎士策馬疾行、槍兵撤步。WASD 指定位移方向，注意消耗與冷卻，所有位移都受牆體和河流阻擋。'],
       ['flag','戰旗與士氣','旗圈內至少要有三人。人數佔優的一方推動奪旗進度。控制的戰旗越多，對方士氣下降越快。敵軍援兵會從預告的戰線加入；敵軍士氣耗盡或全軍撤退即可獲勝。'],
@@ -5771,6 +7073,7 @@ const MarchLessons=(()=>{
         ['spark','學習招式','完成三堂訓練後，到主畫面開啟「技能研習」，花費能力點解鎖和強化招式。']);
       rows.at(-1)[2]='點「選單」可查看關卡或返回主畫面。中途返回會結束本場戰鬥。';
     }
+    rows.splice(2,0,['swords','首領技能格擋','只有首領、主將與決鬥英雄的傷害技能可以接招。小兵攻擊和首領普攻都要閃避。'+(pilot.requiresLock?'出現提示時按一次空白鍵，等外圈轉金，沿箭頭移動滑鼠。':'點「接招」，等外圈轉金，再沿箭頭滑動手指。')+'連擊要逐次接招。出招和收勢時無法格擋。']);
     showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
   }
   const inlineSkill=(type,slot)=>'<i class="skill-inline">'+skillIcon(type,slot)+'</i>';
@@ -5781,20 +7084,25 @@ const MarchLessons=(()=>{
   function codex(type=game.units[game.selected].type) {
     const t=MarchGame.types[type];
     const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解鎖')+'</button>').join("");
-    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+controlLabel(s.key)+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已點亮':game.learned(type,s.slot)?'可在技能研習點亮':s.slot==='primary'?'通關營地初試解鎖':(s.slot==='secondary'?'完成技能演練':'完成位移演練')+'並累計 '+s.xp+' 經驗解鎖')+' · 冷卻 '+s.cooldown+' 秒</p>').join('');
-    showDialog(title("FIELD BESTIARY","兵種圖鑒")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 練習經驗 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+controlLabel('Shift')+' · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已點亮。':game.mobilityLearned(type)?'可在技能研習點亮。':'通關該角色的主動技能演練解鎖。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷卻 '+t.mobility.cooldown+' 秒。</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+    const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+controlLabel(s.key)+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已點亮':game.learned(type,s.slot)?'可在技能研習點亮':s.slot==='primary'?'通關營地初試解鎖':(s.slot==='secondary'?'完成技能演練':'完成位移演練')+'並累計 '+s.xp+' 經驗解鎖')+' · 冷卻 '+s.cooldown+' 秒<br>'+timingText(s)+'</p>').join('');
+    showDialog(title("FIELD BESTIARY","兵種圖鑒")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+'</h3><p class="unlock-note">'+unlockText(type)+' · 練習經驗 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+controlLabel('Shift')+' · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已點亮。':game.mobilityLearned(type)?'可在技能研習點亮。':'通關該角色的主動技能演練解鎖。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷卻 '+t.mobility.cooldown+' 秒。<br>'+timingText(t.mobility)+'</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+  }
+  function timingText(s){
+    return (s.windup?'前搖 '+s.windup.toFixed(2)+' 秒':'即時起動')+' · 收勢 '+s.recovery.toFixed(2)+' 秒';
   }
   function talents(){
     const t=game.chosenType,hero=MarchGame.types[t],points=game.points(t);
     const list=[...MarchGame.skillbook[t],{slot:'mobility',key:'Shift',...hero.mobility}];
-    const cards=list.map(({slot,key,name,description,cooldown})=>{
+    const cards=list.map(skill=>{
+      const {slot,key,name,description,cooldown}=skill;
       const r=game.ranks[t][slot],ready=game.eligible(t,slot);
       const need={primary:'完成營地初試',mobility:'完成技能演練',secondary:'完成技能演練並積累 70 經驗',ultimate:'完成位移演練並積累 120 經驗'}[slot];
-      return '<article class="talent-card"><header>'+inlineSkill(t,slot)+'<strong>'+name+'</strong><kbd>'+controlLabel(key)+'</kbd></header><p>'+description+'</p><small>'+(!ready?need:r?'已點亮 '+r+' / 3 階':'可點亮')+' · 冷卻 '+(cooldown*game.cdFactor(t,slot)).toFixed(1)+' 秒</small><button class="paper-button" data-invest="'+slot+'" '+(!ready||!points||r===3?'disabled':'')+'>'+(r===3?'已滿階':!ready?'尚未開放':!points?'需要 1 能力點':r?'強化 · 1 點':'點亮 · 1 點')+'</button></article>';
+      return '<article class="talent-card"><header>'+inlineSkill(t,slot)+'<strong>'+name+'</strong><kbd>'+controlLabel(key)+'</kbd></header><p>'+description+'</p><small>'+(!ready?need:r?'已點亮 '+r+' / 3 階':'可點亮')+' · 冷卻 '+(cooldown*game.cdFactor(t,slot)).toFixed(1)+' 秒<br>'+timingText(skill)+'</small><button class="paper-button" data-invest="'+slot+'" '+(!ready||!points||r===3?'disabled':'')+'>'+(r===3?'已滿階':!ready?'尚未開放':!points?'需要 1 能力點':r?'強化 · 1 點':'點亮 · 1 點')+'</button></article>';
     }).join('');
     showDialog(title('SKILL BOOK',hero.name+' · 技能研習')+'<p class="dialog-desc">等級 '+game.level(t)+'　可用能力點 '+points+'。每 30 經驗升一級，獲得 1 點。無盡首次通過每組三波再得 1 點。訓練課提供試用招式，實戰技能在這裡點亮。二階、三階分別縮短基礎冷卻 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
   }
   const modeGroups=[
+    ['孤鋒試煉 · 單人迎戰首領',MarchGame.trials.map(t=>t.id)],
     ['王國版圖 · 東境遠征',MarchGame.provinces.map(p=>p.id)],
     ['新手訓練',[6,7,8]],['北境軍團會戰',[0,1,2]],['英雄試煉與遭遇戰',[3,4,5]],['無盡挑戰',[9]],['長風平原 · 遭遇戰',MarchGame.stages.map((s,i)=>s.plain&&!s.province?i:null).filter(i=>i!==null)]
   ];
@@ -5812,21 +7120,33 @@ const MarchLessons=(()=>{
       '<button class="stage-choice" data-brief="'+i+'"><strong>'+MarchGame.stages[i].name+'</strong><span>'+(!game.canEnterStage(i)?'未解鎖 · 看教學':game.completedStages.includes(i)?'已通關':'可進入')+' ›</span></button>').join('')+'</div>').join('');
     showDialog(title('CAMPAIGN ATLAS',duelsOnly?'英雄決鬥':'關卡總覽')+sections,'stages');
   }
+  function trialPicker(){
+    const rows=MarchGame.trials.map((t,i)=>{
+      const done=game.completedStages.includes(t.id);
+      const faces=t.bosses.map(k=>'<img alt="'+MarchGame.types[k].name+'" src="'+MarchGame.artwork(k)+'">').join('');
+      return '<button class="trial-row" data-brief="'+t.id+'"><b>0'+(i+1)+'</b><span><strong>'+t.name+'</strong><small>'+
+        t.objective+' · '+t.limit+' 秒'+(done?' · 已通關':'')+'</small></span><i>'+faces+'</i><em>›</em></button>';
+    }).join('');
+    showDialog(title('SOLO TRIALS','孤鋒試煉')+'<p class="dialog-desc">'+MarchGame.types[game.chosenType].name+
+      '獨自出戰。任選一關，首次通關獲得 30 經驗。</p><div class="trial-list">'+rows+'</div>','trials');
+  }
   function briefing(i){
     const here=!homeVisible&&i===game.stageIndex,allowed=game.canEnterStage(i);
     const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+lessonHint(hint)+'</p></li>').join('');
-    const action=here?dialogButton('close','返回戰場',true):allowed?
+    const action=here&&!['won','lost'].includes(game.phase)?dialogButton('close','返回戰場',true):allowed?
       '<button class="primary-button" data-deploy="'+i+'">開始'+(i>=6&&i<=8?'練習':'挑戰')+'</button>':'<p>'+accessHint(i)+'</p>';
     const generalTip=(i<3||stages[i].plain||stages[i].province)?'<p class="dialog-desc"><strong>★ 赤騎將・赫嵐</strong>　'+
       (stages[i].objective==='主將'?'他會隨援軍登場，擊退他即可獲勝。':'他會率領中路部隊進場。')+
-      '看到紅色路線時往側面移動。他在突進後會喘息 1.6 秒，這時部隊可打出完整傷害。生命降至一半後，他會更頻繁地突進。</p>':'';
+      '赤騎突進時可側移離開紅色路線，或'+(pilot.requiresLock?'按空白鍵':'點「接招」')+'，等外圈轉金後向上滑動。格擋只保護英雄。他在突進後會喘息 1.6 秒，這時部隊可打出完整傷害。生命降至一半後，他會更頻繁地突進。</p>':'';
     const commands=generalTip?'<p class="dialog-desc">暫停時先選隊伍，再點戰旗或地面。點「全軍集結」再指定一處，三隊就會一起前往。勝利後走進路門前往下一站。'+(pilot.requiresLock?'按 1、2、3 選隊，G 集結，Z 撤銷，B 看戰報。':'')+'</p>':'';
-    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+commands+generalTip+'<ol class="brief-steps">'+steps+'</ol>'+
-      '<div class="dialog-actions">'+(homeVisible&&stages[i].province?dialogButton('realm','王國版圖'):homeVisible&&stages[i].plain?dialogButton('plains','返回平原地圖'):dialogButton('atlas','關卡總覽'))+action+'</div>','brief');
+    const trial=stages[i].trial?'<p class="dialog-desc">單人出戰 · 限時 '+stages[i].limit+' 秒</p><div class="trial-foes">'+
+      stages[i].bosses.map(k=>'<span><img src="'+MarchGame.artwork(k)+'" alt=""><b>'+MarchGame.types[k].name+'</b><small>'+MarchGame.bossSkills[k].name+'</small></span>').join('')+'</div>':'';
+    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+commands+generalTip+trial+'<ol class="brief-steps">'+steps+'</ol>'+
+      '<div class="dialog-actions">'+(stages[i].trial?dialogButton('trials','孤鋒試煉'):homeVisible&&stages[i].province?dialogButton('realm','王國版圖'):homeVisible&&stages[i].plain?dialogButton('plains','返回平原地圖'):dialogButton('atlas','關卡總覽'))+action+'</div>','brief');
   }
   function lessonHint(hint){
     if(pilot.requiresLock)return hint;
-    return hint.replace('按 W、A、S、D 移動，滑鼠轉向。按 V 或點視角按鈕','拖曳左下搖桿移動，在戰場空白處滑動轉向。點視角按鈕')
+    return hint.replace('按空白鍵或點「接招」','點「接招」').replace('按 W、A、S、D 移動，滑鼠轉向。按 V 或點視角按鈕','拖曳左下搖桿移動，在戰場空白處滑動轉向。點視角按鈕')
       .replace('用 WASD 移動、滑鼠轉向','用搖桿移動、滑動轉向')
       .replace('按 M 或點「指揮」','點「指揮」').replace('按 M 返回英雄身邊，F 可讓選中的部隊跟隨你','點「跟隨英雄」後再點「返回英雄」，所選部隊就會跟著你')
       .replace('按 M 可切換指揮與英雄視角','點「指揮」或「返回英雄」切換視角').replace('按 M','點「指揮」')
@@ -5847,6 +7167,7 @@ const MarchLessons=(()=>{
     text('lesson-heading',heading);text('lesson-hint',lessonHint(hint));
   }
   function resetStage(i,walking=false) {
+    if(storyStage!==i)storyStage=null;
     if(walking)pilot.clear();else pilot.release();
     if(dialog.open)dialog.close();
     clearTimeout(noticeTimer); $("map-notice").classList.remove("show");
@@ -5868,6 +7189,15 @@ const MarchLessons=(()=>{
   function result() {
     const won=game.phase==="won";
     if(game.record)lastReview=game.record;
+    if(game.trial){
+      const s=game.stage;
+      const action=game.journey?dialogButton('close','繼續行軍',true):dialogButton('restart-'+game.stageIndex,'再次挑戰',true);
+      showDialog(title('SOLO TRIALS',s.name+' · '+(won?'試煉完成':game.events.at(-1).text))+
+        '<p class="dialog-desc">'+s.objective+' '+game.trial.score+' / '+s.goal+'　用時 '+formatTime(game.elapsed)+'</p>'+
+        '<p class="dialog-desc">'+(won?'已通過 '+MarchGame.trials.filter(t=>game.completedStages.includes(t.id)).length+' / 5 場孤鋒試煉。':s.hint)+'</p>'+
+        '<div class="dialog-actions">'+dialogButton('home','返回主畫面')+dialogButton('trials','選擇試煉')+action+'</div>','result');
+      return;
+    }
     if(game.stage.endless){showDialog(title('ENDLESS WATCH','無盡挑戰結束')+'<p class="dialog-desc">抵達第 '+game.wave+' 波，累計擊退 '+game.defeated+' 名敵人。經驗與波次獎勵已保留，目前可分配 '+game.points(game.chosenType)+' 點。</p><div class="dialog-actions">'+dialogButton('home','返回主畫面',true,'camp')+'</div>','result');return;}
     const next=game.stage.plain?(stages[game.stageIndex+1]?.mapX?game.stageIndex+1:null):MarchGame.campaign[MarchGame.campaign.indexOf(game.stageIndex)+1]??null;
     const alive=game.units.filter(u=>u.hp>0).length;
@@ -5909,7 +7239,11 @@ const MarchLessons=(()=>{
     '用一次專屬位移，再擊退所有巡兵。通關後招募邊境槍兵。'
   ];
   let routePage;
+  function updateStoryBookmark(){
+    text('story-bookmark',game.crossing.intro<3?(game.crossing.intro?'續讀穿越序章　›':'穿越序章　›'):story.state.page==='ending'?'重溫結局　›':story.state.id===6&&story.state.page==='before'?'展開卷首　›':'續讀 · '+stages[story.state.id].name+'　›');
+  }
   function renderHome(resetRoute=true){
+    updateStoryBookmark();
     $('last-review').hidden=!lastReview;
     if(lastReview)text('last-review','▷ 上場回放 · '+lastReview.stage.name+'　'+formatTime(lastReview.frames.at(-1).time));
     text('realm-count',Kingdom.count(game)+' / '+MarchGame.provinces.length);
@@ -5919,8 +7253,11 @@ const MarchLessons=(()=>{
     text('expedition-enter',expedition<3?'率軍出征 →':'前往會盟 →');
     text('expedition-name',MarchGame.stages[expedition].name);
     text('expedition-brief',routeGoals[expedition]);
+    text('trial-count',MarchGame.trials.filter(t=>game.completedStages.includes(t.id)).length+' / 5');
     text('endless-record','最高通過 '+game.waveBest[type]+' 波 · 每三波選強化 · 每十波戰首領');
     $('home-portrait').src=MarchGame.artwork(type);$('home-portrait').alt=t.name;
+    text('home-charm','青魚護符'+(game.silver.length?' · '+game.silver.length+' 兩':''));
+    text('home-weapon','穿越者 · '+(game.modernWeapon(type)?.name||'嵐川'+MarchGame.relics[type].style)+' · 普攻 '+game.basicDamage(type));
     text('home-hero-name',t.name);text('home-hero-line',classes[type].line);text('home-xp','Lv.'+game.level(type)+' · '+game.practiceXP[type]+' 經驗');
     text('home-collection','已解鎖 '+game.unlockedTypes.length+' / '+Object.keys(classes).length);
     $('home-heroes').innerHTML=Object.keys(classes).map(k=>'<button data-hero="'+k+'" aria-pressed="'+(type===k)+'" '+(game.unlockedTypes.includes(k)?'':'disabled')+' title="'+unlockText(k)+'"><img src="'+MarchGame.artwork(k)+'" alt=""><strong>'+MarchGame.types[k].name+'</strong><small>'+(game.unlockedTypes.includes(k)?(type===k?'已選擇':'可出戰'):unlockText(k))+'</small></button>').join('');
@@ -5948,6 +7285,7 @@ const MarchLessons=(()=>{
 
   }
   function showHome(){
+    storyStage=null;
     pilot.release();if(dialog.open)dialog.close();saveProgress();
     game.reset(game.stageIndex);homeVisible=true;homeStage=game.recommendedFor();
     $('battle-screen').hidden=true;$('home-screen').hidden=false;
@@ -5959,7 +7297,13 @@ const MarchLessons=(()=>{
     if((startInCommand===true || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
     else onMainAction();
   }
-  $('home-heroes').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(!b||b.disabled)return;if(game.setType(0,b.dataset.hero)){homeStage=game.recommendedFor();saveProgress();renderHome();}});
+  function selectHero(type){
+    if(game.setType(0,type)){homeStage=game.recommendedFor();saveProgress();renderHome();}
+  }
+  $('home-heroes').addEventListener('click',e=>{
+    const b=e.target.closest('[data-hero]');
+    if(b&&!b.disabled)selectHero(b.dataset.hero);
+  });
   $('home-stages').addEventListener('click',e=>{const b=e.target.closest('[data-home-stage]');if(!b||b.disabled)return;homeStage=Number(b.dataset.homeStage);renderHome();});
   for(const [id,delta] of [['route-prev',-1],['route-next',1]])$(id).onclick=()=>{routePage=Math.max(0,Math.min(2,routePage+delta));renderHome(false);};
   $('route-back').onclick=()=>{homeStage=game.recommendedFor();renderHome();};
@@ -5983,6 +7327,9 @@ const MarchLessons=(()=>{
   function nextExpedition(){return [0,1,2,3,4,5].find(i=>!game.completedStages.includes(i))??0;}
   $('expedition-enter').onclick=()=>{homeStage=nextExpedition();enterFromHome(true);};
   $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
+  $('home-trials').onclick=trialPicker;
+  $('home-story').onclick=crossing.start;
+  $('home-charm').onclick=()=>crossing.open(false);
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
   $('plain-map').onclick=()=>openPlainMap(game,showDialog,title);
   $('kingdom-map').onclick=()=>Kingdom.open(game,showDialog);
@@ -6040,6 +7387,11 @@ const MarchLessons=(()=>{
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.cross){crossing.click(b.dataset.cross);return;}
+    if(b.dataset.story==='charm'||b.dataset.story==='coda'){
+      crossing.open(true,b.dataset.story==='coda');return;
+    }
+    if(b.dataset.story){story.click(b.dataset.story);return;}
     if(b.dataset.tool){
       const id=b.dataset.tool;
       if(id==='wide'){
@@ -6062,9 +7414,12 @@ const MarchLessons=(()=>{
     }
     if(b.dataset.brief!==undefined){briefing(Number(b.dataset.brief));return;}
     if(b.dataset.action==='atlas'){stagePicker();return;}
+    if(b.dataset.action==='trials'){trialPicker();return;}
     if(b.dataset.deploy!==undefined){
       const i=Number(b.dataset.deploy);if(!game.canEnterStage(i))return;
-      if(homeVisible){homeStage=i;enterFromHome(i<3);}else confirmReset(i);
+      if(homeVisible){homeStage=i;enterFromHome(i<3);}
+      else if(stages[i].trial&&['won','lost','ready'].includes(game.phase)){resetStage(i);onMainAction();}
+      else confirmReset(i);
       return;
     }
     if(b.dataset.runUpgrade){
@@ -6080,6 +7435,7 @@ const MarchLessons=(()=>{
     else if(b.dataset.action==="gate"){closeDialog();aim(game.target.x,game.target.y);}
     else if(b.dataset.action?.startsWith("restart-")){
       resetStage(Number(b.dataset.action.slice(8)));
+      if(game.trial){onMainAction();return;}
       if((game.stage.plain||game.stage.province) && game.start()){game.openOrders();updateHUD();}
     }
   });
@@ -6114,8 +7470,19 @@ const MarchLessons=(()=>{
     if(!dialog.open&&!pilot.suspended){
       if(game.journey){
         const destination=game.walkJourney(step);
-        if(destination!==null)resetStage(destination,true);
-      }else game.tick(step*(game.phase==="command"?1:speed));
+        if(destination!==null){
+          if(storyStage!==null&&story.includes(destination)){
+            storyStage=destination;
+            resetStage(destination);
+            story.scene(destination);
+          }else resetStage(destination,true);
+        }
+      }else{
+        const p=game.parry;
+        const focused=p&&!p.ready&&!game.watchArmy&&game.phase==='running';
+        const rate=focused?(game.parryTime(p.foe)>p.window ? .7 : .35):speed;
+        game.tick(step*(game.phase==="command"?1:rate));
+      }
     }
     if(!homeVisible && game.upgradePending && !dialog.open)runUpgrade();
     if(game.practiceRevision!==lastPracticeRevision){
@@ -6139,17 +7506,21 @@ const MarchLessons=(()=>{
         buildRoster();
         chime([392,494,587,784]);
       }else chime([392,330,262]);
-      if(game.phase==='won'&&game.beginJourney()){
+      const journey=game.phase==='won'&&game.beginJourney();
+      if(journey){
         if(game.record)lastReview=game.record;
         pilot.clear();lastCombatSound=game.eventId;
         $('map-notice').classList.remove('show');
         updateHUD();
-      }else result();
+      }
+      if(game.phase==='won'&&storyStage===game.stageIndex)story.scene(game.stageIndex,'after');
+      else if(!journey)result();
     }
     if(!homeVisible && !document.hidden && !dialog.open){
       for(const event of game.events)if(event.id>lastCombatSound){
         if(event.kind==='reinforcements'||event.kind==='standard'||event.kind==='maneuver'||event.kind==='generalDown'){notify(event.text,1800);chime([392,494],.025);}
         if(event.kind==='rushWarning')chime([294,196],.04);
+        if(event.kind==='trial'){notify(event.text,1100);chime([440,660],.04);}
         combatSound(event);lastCombatSound=event.id;
       }
       if(!pilot.draw())field.draw(game,now/1000);

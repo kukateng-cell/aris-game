@@ -136,6 +136,29 @@
       plain:p.objective!=='奪旗',hp:1,requires:p.via.map(v=>v+REGION_START)});
     STAGES.push(p);
   });
+  // Keep the existing campaign and province save IDs stable.
+  const TRIALS=[
+    {trial:'twins',name:'雙生誓約',theme:3,limit:100,bosses:['guard','ranger'],goal:2,objective:'同時擊退',
+      description:'先削弱兩人，再於 12 秒內接連擊退兩位首領。',
+      hint:'第一人倒下就開始倒數。超時後他會恢復四成生命。'},
+    {trial:'seals',name:'借雷破印',theme:4,limit:80,bosses:['storm','knight'],goal:3,objective:'破除雷印',
+      description:'站上青色雷印，讓鳴雷使的十字雷陣瞄準你。用落雷擊碎三枚雷印。',
+      hint:'等腳下出現紅圈再離開或接招。避開騎士的衝鋒，別讓鳴雷使離你太遠。'},
+    {trial:'relay',name:'烽火夜奔',theme:2,limit:32,bosses:['knight','spearman','ranger'],goal:5,objective:'傳遞烽火',
+      description:'三位首領追擊中，依次穿過四座金色烽臺，再把火種帶回起點。',
+      hint:'烽臺會回復 12 點生命，也會召來首領攔截。跟隨箭頭衝過光圈，不必擊退追兵。'},
+    {trial:'mirror',name:'映刃之陣',theme:5,limit:75,bosses:['mage','ranger','spearman'],goal:8,objective:'接招蓄能',
+      description:'格擋首領技能，累積 8 點能量。按空白鍵或點「接招」，等外圈轉金後沿箭頭滑動。',
+      hint:'接招得 1 點，完美接招得 2 點。普攻仍須閃避。靠近首領才會引出技能。'},
+    {trial:'crown',name:'流轉王冠',theme:1,limit:120,bosses:['guard','mage','knight'],goal:3,objective:'擊退冠主',
+      description:'只有金冠持有者會受傷。王冠每 9 秒換人，追著金色標記擊退三位首領。',
+      hint:'冠主倒下，王冠立即轉移。每擊退一位冠主回復 30 點生命。'}
+  ];
+  for(const t of TRIALS){
+    Object.assign(t,{id:STAGES.length,chapter:'孤鋒試煉',region:'試煉場',fort:t.objective,art:'arena.webp',
+      swarm:true,hp:t.bosses.length,waveSizes:[t.bosses.length]});
+    STAGES.push(t);
+  }
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -147,13 +170,13 @@
   TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣電穿行',short:'雷馳',cost:36,cooldown:4.8,duration:.32,description:'沿選定方向極速突進，近身掠過敵人時造成一次 24 點電擊。'};
   const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
   const BOSS_SKILLS={
-    guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外',range:5,radius:4.6,windup:1.35},
-    ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，持續走位',range:19,radius:1.8,windup:.85},
-    mage:{name:'雙重星隕',hint:'同一片落點會被擊中兩次',range:20,radius:3.8,windup:1.4},
-    knight:{name:'鐵騎奔襲',hint:'向側面移動，讓開衝鋒路線',range:14,radius:2.1,windup:1.45},
-    spearman:{name:'貫陣長槍',hint:'向側面走，避開直線槍陣',range:8,radius:1.35,windup:.95},
+    guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外或接招',range:5,radius:4.6,windup:1.35,parry:['left']},
+    ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，可逐擊接招',range:19,radius:1.8,windup:.85,parry:['left','right','up']},
+    mage:{name:'雙重星隕',hint:'同一片落點會被擊中兩次',range:20,radius:3.8,windup:1.4,parry:['up','up']},
+    knight:{name:'鐵騎奔襲',hint:'向側面移動，讓開衝鋒路線',range:14,radius:2.1,windup:1.45,parry:['up']},
+    spearman:{name:'貫陣長槍',hint:'向側面走，避開直線槍陣',range:8,radius:1.35,windup:.95,parry:['right']},
     warden:{name:'林息復甦',hint:'命中正在施法的守望者可打斷回血',range:22,windup:2.2},
-    storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5}
+    storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5,parry:['up']}
   };
   const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
@@ -175,6 +198,21 @@
     {slot:'secondary',key:'R',name:'橫掃槍陣',xp:70,cooldown:12,description:'橫掃較大範圍內的敵人。'},
     {slot:'ultimate',key:'T',name:'列陣護佑',xp:120,cooldown:18,description:'獲得 40 點護盾，持續 7 秒。'}];
   for(const k of ['warden','storm'])SKILLS[k]=SKILLS.mage.map(s=>s.slot==='primary'?{...s,name:TYPES[k].skill,cooldown:TYPES[k].cooldown,description:TYPES[k].skillDescription}:{...s});
+  // Windup and recovery in seconds, in skill-book order. A channel or
+  // charge finishes before its recovery starts. Cooldowns stay independent.
+  const skillTimes={
+    guard:   [[.34,.48],[.42,.56],[.23,.30]],
+    ranger:  [[.42,.46],[.48,.49],[.25,.28]],
+    mage:    [[.55,.48],[.38,.42],[.23,.30]],
+    knight:  [[.46,.58],[.44,.54],[.26,.34]],
+    spearman:[[.34,.56],[.43,.53],[.24,.32]],
+    warden:  [[.38,.36],[.38,.42],[.23,.30]],
+    storm:   [[.40,.44],[.38,.42],[.23,.30]]
+  };
+  for(const [type,skills] of Object.entries(SKILLS)){
+    skills.forEach((s,i)=>{[s.windup,s.recovery]=skillTimes[type][i];});
+    TYPES[type].mobility.recovery=type==='knight'?.22:.16;
+  }
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const distanceSquared=(a,b)=>{const dx=a.x-b.x,dy=(a.y-b.y)/ASPECT;return dx*dx+dy*dy;};
   const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / ASPECT);
@@ -208,7 +246,8 @@
       hp: entry.hp, maxHp: entry.hp, action: "ready", status: "待命",
       nextSkill: type === "guard" ? 5 : 0,
       skillDelay: 0, castWait: null, nextAttack: 0, chargeLeft: 0,
-      stamina:100, evade:null, evadeCooldown:0, staminaWait:0,auxCooldowns:{secondary:0,ultimate:0}
+      stamina:100, evade:null, evadeCooldown:0, staminaWait:0,auxCooldowns:{secondary:0,ultimate:0},
+      recovery:null,queuedAction:null,attackAnimation:null
     };
   }
 
@@ -247,9 +286,23 @@
     log(time,label){this.moments.push({time,label});this.changed=true;}
   }
 
+  // The crossing ledger uses unique victories and purchases. Replaying a chapter
+  // or reloading a save cannot pay the same piece of silver twice.
+  const JOURNAL=[...CAMPAIGN,...PROVINCES.map(p=>p.id)];
+  const RELICS={
+    guard:   {style:'劍盾',teacher:'渡口老兵',name:'夜班鋼劍',cost:3,bonus:4},
+    spearman:{style:'長槍',teacher:'石九',name:'折光合金槍',cost:6,bonus:5},
+    warden:  {style:'春潮',teacher:'青苔',name:'葉脈光纖杖',cost:6,bonus:3},
+    knight:  {style:'騎槍',teacher:'洛川',name:'逐風騎槍',cost:6,bonus:6},
+    ranger:  {style:'弓術',teacher:'晚弦',name:'雨燕碳弓',cost:6,bonus:4},
+    mage:    {style:'星鏡',teacher:'司辰',name:'稜鏡晶杖',cost:6,bonus:3},
+    storm:   {style:'鳴雷',teacher:'鳴夏',name:'極光雷杖',cost:6,bonus:3}
+  };
   class MarchGame {
+    static relics=RELICS;
     static types = TYPES;
     static stages = STAGES;
+    static trials=TRIALS;
     static provinces=PROVINCES;
     static ground=GROUND;
     static aspect = ASPECT;
@@ -280,6 +333,19 @@
     constructor(stageIndex,progress={}) {
       this.eventId = 0;
       this.completedStages=MarchGame.normalizeProgress(progress);
+      const old=progress.crossing;
+      const has=(field,key)=>Array.isArray(old?.[field])&&old[field].includes(key);
+      this.crossing={
+        intro:Number.isInteger(old?.intro)&&old.intro>=0&&old.intro<=3?old.intro:0,
+        traded:JOURNAL.filter(i=>this.completedStages.includes(i)&&has('traded',i)),
+        owned:[],equipped:[]
+      };
+      for(const type of Object.keys(RELICS)){
+        if(has('owned',type)&&this.unlockedTypes.includes(type)&&this.credit>=RELICS[type].cost){
+          this.crossing.owned.push(type);
+          if(has('equipped',type))this.crossing.equipped.push(type);
+        }
+      }
       this.practiceXP=MarchGame.normalizePractice(progress.practiceXP);this.practiceRevision=0;
       const record=(key)=>Array.isArray(progress[key])?progress[key]:[];
       const cleared=i=>this.completedStages.includes(i);
@@ -303,6 +369,28 @@
     }
 
     get unlockedTypes(){return CLASS_ORDER.filter(type=>UNLOCKS[type]===null || this.completedStages.includes(UNLOCKS[type]));}
+    get silver(){return JOURNAL.filter(i=>this.completedStages.includes(i)&&!this.crossing.traded.includes(i));}
+    get credit(){return 3+this.crossing.traded.length*3-this.crossing.owned.reduce((n,t)=>n+RELICS[t].cost,0);}
+    exchangeSilver(){
+      if(this.phase!=='ready'&&this.phase!=='won')return 0;
+      const silver=this.silver;
+      this.crossing.traded.push(...silver);
+      return silver.length*3;
+    }
+    changeWeapon(type){
+      if(!['ready','won'].includes(this.phase)||!this.unlockedTypes.includes(type))return false;
+      const {owned,equipped}=this.crossing;
+      if(!owned.includes(type)){
+        if(this.credit<RELICS[type].cost)return false;
+        owned.push(type);
+      }
+      const i=equipped.indexOf(type);
+      if(i<0)equipped.push(type);
+      else equipped.splice(i,1);
+      return true;
+    }
+    modernWeapon(type){return this.crossing.equipped.includes(type)?RELICS[type]:null;}
+    basicDamage(type){return TYPES[type].damage+(this.modernWeapon(type)?.bonus||0);}
     get waveCount(){return this.stage.endless?Infinity:this.stage.waveSizes?.length||3;}
     get swarmTotal(){return this.stage.endless?Infinity:this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
     learned(type,slot='primary'){return slot==='primary'?this.primaryUnlockedTypes.includes(type):(slot==='secondary'?this.mobilityLearned(type):this.trainingComplete(type)) && this.practiceXP[type]>=(SKILLS[type].find(s=>s.slot===slot)?.xp??Infinity);}
@@ -325,6 +413,7 @@
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
     canEnterStage(index){
       const stage=STAGES[index],type=this.units[this.captain].type;
+      if(stage?.trial)return true;
       if(stage?.province)return stage.requires.every(i=>this.completedStages.includes(i));
       return !!stage?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));
     }
@@ -332,6 +421,7 @@
     // the kingdom map has already opened for the current save.
     destinations(){
       if(this.phase!=='won'||this.stage.endless)return [];
+      if(this.stage.trial)return STAGES[this.stageIndex+1]?.trial?[this.stageIndex+1]:[];
       const next=CAMPAIGN[CAMPAIGN.indexOf(this.stageIndex)+1];
       const plains=STAGES.findIndex(s=>s.mapX!=null);
       if(this.stage.mapX!=null&&STAGES[this.stageIndex+1]?.mapX!=null)return [this.stageIndex+1];
@@ -416,9 +506,10 @@
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
       this.stage = STAGES[this.stageIndex];
       this.phase = "ready";
-      this.journey=null;this.gathering=false;
+      this.journey=null;this.gathering=false;this.trial=null;
       this.paused = false;
       this.elapsed = 0;
+      this.parry=null;this.parryResult=null;
       this.runRanks={vitality:0,power:0,recovery:0};
       this.upgradePending=false;
       this.commandIn = Infinity;
@@ -426,7 +517,7 @@
       this.commandCount = 0;
       this.selected = 0;
       this.events = [];
-      this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
+      this.earnedSilver=false;this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
       this.castle = {
         x: 79, y: 43, hp: this.stage.hp, maxHp: this.stage.hp,
         volleyIn: this.stage.volleyInterval
@@ -458,9 +549,89 @@
       return this;
     }
 
+    startTrial(){
+      const {trial,bosses}=this.stage;
+      const route=trial==='relay'?[[38,57],[52,30],[68,61],[44,85],[23,57]]:
+        trial==='seals'?[[30,57],[41,41],[43,73]]:[];
+      this.trial={score:0,marks:route.map(([x,y])=>({x,y,radius:2.5})),crown:0,swapAt:9};
+      this.mobs=bosses.map((type,i)=>{
+        const bow=['ranger','mage','storm'].includes(type);
+        const hp=trial==='twins'?150:trial==='crown'?104:100;
+        const x=trial==='relay'?[32,46,57][i]:[34,37,35][i];
+        const y=bosses.length===2?[51,64][i]:[57,42,72][i];
+        return {id:i,bossType:type,name:TYPES[type].name,x,y,hp,maxHp:hp,bow,
+          speed:trial==='relay'?4:bow?2.45:3.25,damage:trial==='crown'?8:10,
+          heading:Math.PI,specialIn:1.6+i*1.65,cooldown:1+i*.7,windupTime:.8,
+          action:'march',state:'首領迎戰',dodgeLeft:0,dodgeIn:5+i,flank:bow?.9:.55};
+      });
+      this.target=this.mobs[0];
+    }
+
+    trialGoal(){
+      const t=this.trial;
+      if(this.stage.trial==='crown')return this.mobs[t.crown];
+      if(this.stage.trial==='relay')return t.marks[t.score];
+      if(this.stage.trial==='seals'){
+        const hero=this.units[0];
+        return t.marks.filter(m=>!m.broken).sort((a,b)=>distance(hero,a)-distance(hero,b))[0];
+      }
+      if(this.stage.trial==='twins'&&t.score===1)return this.mobs.find(m=>m.hp);
+    }
+
+    trialHint(){
+      const t=this.trial,mode=this.stage.trial;
+      if(mode==='twins'){
+        const down=this.mobs.find(m=>!m.hp);
+        return down?'復甦倒數 '+Math.max(0,Math.ceil(down.returnAt-this.elapsed))+' 秒':'先削弱兩人，再於 12 秒內擊退雙首領';
+      }
+      if(mode==='relay')return t.score===4?'火種齊備 · 返回起點':'穿過金色烽臺 · 回復 12 生命';
+      if(mode==='seals')return this.mobs[0].cast?'落雷已鎖定 · 快離開紅圈':'站進青色雷印，等鳴雷使瞄準';
+      if(mode==='mirror')return '格擋首領技能 · 完美接招 ＋2';
+      return this.mobs[t.crown].name+' · '+Math.max(0,Math.ceil(t.swapAt-this.elapsed))+' 秒後換冠';
+    }
+
+    advanceTrial(){
+      const t=this.trial,hero=this.units[0],mode=this.stage.trial;
+      if(!hero.hp){this.finish('lost','英雄已撤退');return;}
+      if(mode==='relay'){
+        const mark=t.marks[t.score];
+        if(mark&&distance(hero,mark)<=mark.radius){
+          t.score++;hero.hp=Math.min(hero.maxHp,hero.hp+12);
+          const next=t.marks[t.score];
+          if(next){
+            const ambusher=this.mobs[(t.score-1)%this.mobs.length];
+            if(ambusher.hp){
+              if(ambusher.cast)this.endBossCast(ambusher);
+              Object.assign(ambusher,{x:next.x,y:next.y,cooldown:1.2,specialIn:.8,
+                dodgeLeft:0,windup:null,aimSpot:null,action:'ready'});
+              this.emit('trial',ambusher.name+'在前方攔截',hero,next);
+            }else this.emit('trial','烽火已點燃',hero,mark);
+          }
+        }
+      }
+      if(mode==='twins'||mode==='crown')t.score=this.mobs.filter(m=>!m.hp).length;
+      if(t.score>=this.stage.goal){this.finish('won',this.stage.name+'試煉完成');return;}
+      if(this.elapsed+1e-8>=this.stage.limit){this.finish('lost','試煉時間已到');return;}
+      if(mode==='crown'){
+        const last=this.mobs[t.crown];
+        if(!last.hp||this.elapsed>=t.swapAt){
+          if(!last.hp)hero.hp=Math.min(hero.maxHp,hero.hp+30);
+          do{t.crown=(t.crown+1)%this.mobs.length;}while(!this.mobs[t.crown].hp);
+          t.swapAt=this.elapsed+9;
+        }
+      }else for(const boss of this.mobs){
+        if(boss.hp||this.elapsed<boss.returnAt)continue;
+        Object.assign(boss,{hp:Math.ceil(boss.maxHp*(mode==='twins'?.4:1)),returnAt:null,
+          cooldown:1,specialIn:2,windup:null,aimSpot:null,dodgeLeft:0,action:'march'});
+        if(mode==='twins')t.score=0;
+        this.emit('trial',boss.name+'重新入陣',boss,boss);
+      }
+    }
+
     spawnWave() {
       this.wave++;
       this.waveRest=null;
+      if(this.stage.trial){this.startTrial();return;}
       this.priority=null;
       const hero=this.units[this.captain],training=this.stage.training;
       const bossWave=this.stage.endless&&this.wave%10===0;
@@ -563,7 +734,7 @@
       const end={x:m.x+dx*reach,y:m.y+dy*reach};
       return {x:m.x,y:m.y,dx,dy,end,reach,radius,travel:0,hit:new Set(),
         corners:[[m.x+sx,m.y+sy],[end.x+sx,end.y+sy],[end.x-sx,end.y-sy],[m.x-sx,m.y-sy]],
-        launch:this.elapsed+1.35};
+        launch:this.elapsed+1.35,speed:21};
     }
 
     inRushPath(r,u,start=r.travel,end=r.reach){
@@ -584,7 +755,7 @@
         m.nextRush=this.elapsed+.25;
         if(plan){
           m.rush=plan;m.heading=Math.atan2(plan.dy/ASPECT,plan.dx);
-          this.emit('rushWarning','赫嵐蓄力 · 離開紅色路線',m,plan.end);
+          this.emit('rushWarning','赫嵐蓄力 · 接招或離開紅色路線',m,plan.end);
         }
       }
       const r=m.rush;
@@ -596,12 +767,12 @@
       if(this.elapsed<r.launch){m.action='windup';m.state='蓄力';return;}
       m.action='charge';m.state='突進';
       const start=r.travel;
-      r.travel=Math.min(r.reach,start+dt*21);
+      r.travel=Math.min(r.reach,start+dt*r.speed);
       this.moveUnit(m,r.x+r.dx*r.travel,r.y+r.dy*r.travel);
       for(const u of allies){
         if(!u.hp||r.hit.has(u.id)||!this.inRushPath(r,u,start,r.travel))continue;
         r.hit.add(u.id);
-        this.hurtUnit(u,m.rushDamage,m,'赤騎突進','melee');
+        this.hurtUnit(u,m.rushDamage,m,'赤騎突進','melee',r);
       }
       if(r.travel>=r.reach){
         m.rush=null;m.action='ready';m.state='喘息';m.recoverUntil=this.elapsed+1.6;
@@ -645,7 +816,7 @@
         }
         if(mob.cooldown<.1 && gap<=range && this.lineOfSight(mob,victim)) {
           const windup=mob.windupTime??(mob.bow?.85:.65);
-          mob.aimSpot={x:victim.x,y:victim.y};mob.windup={left:windup,total:windup};
+          this.beginIncoming(mob,victim,windup);
           mob.action='windup';mob.state=mob.bow?'拉弓瞄準':'舉劍蓄力';continue;
         }
         const recovery=this.elapsed-(mob.swing??-10)<.3;
@@ -685,31 +856,44 @@
         if(type==='storm')for(const [sx,sy] of [[1,0],[-1,0],[0,1],[0,-1]])
           spots.push(mark(hero.x+sx*4,hero.y+sy*4*ASPECT));
         if(type==='warden')spots=[];
-        this.warnings=spots;
-        boss.cast={left:skill.windup,hitsLeft:type==='ranger'?3:type==='mage'?2:1};
+        boss.cast={left:skill.windup,hitsLeft:skill.parry?.length??1,spots};
+        this.refreshWarnings();
         boss.action='windup';boss.state=skill.name;
         return true;
       }
       boss.cast.left-=dt;
       if(boss.cast.left>0)return true;
+      const spots=boss.cast.spots;
       if(type==='warden'){boss.hp=Math.min(boss.maxHp,boss.hp+Math.round(boss.maxHp*.12));this.emit('bossHeal',skill.name,boss,boss);}
       else{
         if(type==='knight'){
-          const end=this.warnings[this.warnings.length-1];this.moveUnit(boss,end.x,end.y);
+          const end=spots[spots.length-1];this.moveUnit(boss,end.x,end.y);
         }
-        if(this.warnings.some(s=>distance(s,hero)<=s.radius))
-          this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area');
-        for(const s of this.warnings)Object.assign(this.emit('bossImpact',skill.name,boss,s),{radius:s.radius,bossType:type});
+        if(this.stage.trial==='seals'&&type==='storm'){
+          for(const mark of this.trial.marks){
+            if(mark.broken||!spots.some(s=>distance(mark,s)<=mark.radius))continue;
+            mark.broken=true;this.trial.score++;
+            this.emit('trial','雷印破除',hero,mark);
+          }
+        }
+        if(spots.some(s=>distance(s,hero)<=s.radius))
+          this.hurtUnit(hero,Math.round(boss.damage*(type==='ranger'?.85:1.45)),boss,skill.name,type==='ranger'?'arrow':'area',boss.cast);
+        for(const s of spots)Object.assign(this.emit('bossImpact',skill.name,boss,s),{radius:s.radius,bossType:type});
       }
-      if(--boss.cast.hitsLeft){
-        boss.cast.left=type==='mage'?.9:.7;
-        if(type==='ranger')this.warnings=[{x:hero.x,y:hero.y,radius:skill.radius}];
+      if(boss.cast.hitsLeft>1){
+        boss.cast={left:type==='mage'?.9:.7,hitsLeft:boss.cast.hitsLeft-1,
+          spots:type==='ranger'?[{x:hero.x,y:hero.y,radius:skill.radius}]:spots};
+        this.refreshWarnings();
       }else this.endBossCast(boss);
       return true;
     }
 
+    refreshWarnings(){
+      this.warnings=this.mobs.flatMap(m=>m.cast?.spots||[]);
+    }
+
     endBossCast(boss){
-      boss.cast=null;this.warnings=[];boss.specialIn=5.5;boss.cooldown=1.1;
+      boss.cast=null;this.refreshWarnings();boss.specialIn=this.stage.trial==='seals'?4:5.5;boss.cooldown=1.1;
       boss.swing=this.elapsed;boss.action='recover';boss.state='收勢中';
     }
 
@@ -725,6 +909,7 @@
       if(this.stage.province&&!this.canEnterStage(this.stageIndex)){this.blockedStart='先佔領相連的領地。';return false;}
       if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
       this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
+      if(this.trial)this.yaw=0;
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
       if(this.battle){this.record=new BattleRecord(this);this.record.capture(this);}
@@ -850,6 +1035,8 @@
           if(this.phase!=='running')return;
           this.record?.capture(this);
         }else if(this.duel && this.target.hp>0)this.rivalAttack(step);
+        if(this.parry&&!this.parryLive(this.parry))this.parry=null;
+        if(this.trial){this.advanceTrial();continue;}
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
           if (next) this.target=next;
@@ -883,58 +1070,155 @@
 
     controlHero(u,dt) {
       const k=this.input, t=TYPES[u.type];
-      this.yaw+=(k.turn||0)*2.3*dt;
+      if(!this.parry)this.yaw+=(k.turn||0)*2.3*dt;
       u.heading=this.yaw;
       let f=k.forward||0, side=k.side||0;
       if(this.tapEvade){this.beginEvade(this.tapEvade);this.tapEvade=null;}
       u.evadeCooldown=Math.max(0,u.evadeCooldown-dt);
       u.staminaWait=Math.max(0,u.staminaWait-dt);
       if(!u.evade && !u.staminaWait)u.stamina=Math.min(100,u.stamina+22*dt);
-      u.chargeLeft=Math.max(0,u.chargeLeft-dt);
+      if(u.recovery){
+        u.recovery.left-=dt;
+        if(u.recovery.left<1e-8)u.recovery=null;
+      }
+      if(u.chargeLeft>0){
+        u.chargeLeft=Math.max(0,u.chargeLeft-dt);
+        if(!u.chargeLeft)this.startRecovery(u,'primary',SKILLS[u.type][0].recovery);
+      }
       if(u.chargeLeft>0)f=Math.max(1,f);
-      const stride=(u.type==='knight'?6.3:4.5)*(u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):this.marchSpeed(u))*dt/Math.max(1,Math.hypot(f,side));
+      const pace=u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):
+        this.marchSpeed(u)*this.actionSpeed(u);
+      const stride=(u.type==='knight'?6.3:4.5)*pace*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
         const e=u.evade,progress=e.age/e.total,speed=e.kind==='rootstep'?6:e.kind==='surge'?21:e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
         if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
         if(e.kind==='surge')for(const foe of this.enemies())if(foe.hp&&distance(u,foe)<2.8&&!e.struck.has(foe)&&this.lineOfSight(u,foe)){e.struck.add(foe);this.skillHit(u,foe,24);}
-        e.age+=dt;e.left=Math.max(0,e.left-dt);if(e.left<1e-8)u.evade=null;
+        e.age+=dt;e.left=Math.max(0,e.left-dt);
+        if(e.left<1e-8){u.evade=null;this.startRecovery(u,'mobility',t.mobility.recovery);}
       }else this.moveUnit(u,u.x+stride*(f*Math.cos(this.yaw)-side*Math.sin(this.yaw)),
         u.y+ASPECT*stride*(f*Math.sin(this.yaw)+side*Math.cos(this.yaw)));
       u.nextAttack=Math.max(0,u.nextAttack-dt);
       u.nextSkill=Math.max(0,u.nextSkill-dt);
       for(const slot of ['secondary','ultimate'])u.auxCooldowns[slot]=Math.max(0,u.auxCooldowns[slot]-dt);
       if(u.shieldUntil<=this.elapsed)u.shield=0;
-      unitAction(u,"commanding","統領中");
-      const skill=(k.skill || this.tapSkill) && !u.nextSkill;
-      const attack=k.attack || this.tapAttack;this.tapAttack=false;this.tapSkill=false;
-      const rolling=u.evade?.kind==='roll';
-      // Keep a short follow-through before a buffered bow or polearm action.
-      const handsBusy=()=>u.attackAnimation&&u.attackAnimation.age<u.attackAnimation.hitAt+.1;
-      const handSkill=u.type==='ranger'||u.type==='spearman';
-      if(!rolling&&skill&&this.learned(u.type)){
-        if(handSkill&&handsBusy())u.queuedStrike='primary';
-        else this.heroSkill(u);
-      }
-      if(this.tapAux&&!rolling){
-        if(u.type==='ranger'&&this.tapAux==='secondary'&&handsBusy())u.queuedStrike='secondary';
-        else this.heroAux(u,this.tapAux);
-      }
-      this.tapAux=null;
-      this.advanceHeroSkills(u,dt);
-      if(!handsBusy()&&!rolling&&u.queuedStrike){
-        const slot=u.queuedStrike;u.queuedStrike=null;
-        if(slot==='primary'&&!u.nextSkill)this.heroSkill(u);
-        if(slot==='secondary')this.heroAux(u,slot);
-      }
-      if((attack||u.queuedBasic)&&!u.nextAttack&&!rolling){
-        u.queuedBasic=!!handsBusy();
-        if(!u.queuedBasic){
+      const primary=k.skill||this.tapSkill,attack=k.attack||this.tapAttack;
+      const slot=this.tapAux||(primary?'primary':null);
+      this.tapAttack=false;this.tapSkill=false;this.tapAux=null;
+      // Keep one deliberate next action, never a whole chain of stale taps.
+      if(!this.parry&&slot&&this.skillReady(u,slot))u.queuedAction=slot;
+      if(!this.parry&&attack&&!u.nextAttack&&!u.queuedAction&&!u.evade)u.queuedAction='basic';
+      if(u.queuedAction&&!this.committed(u)){
+        const next=u.queuedAction;u.queuedAction=null;
+        if(next==='basic'){
           u.nextAttack=t.interval;
-          this.prepareStrike(u,'basic',...ATTACK_TIMING[u.type]);
-        }
+          this.prepareStrike(u,next,...ATTACK_TIMING[u.type]);
+        }else this.startSkill(u,next);
       }
       this.advanceHeroAttack(u,dt);
+      this.advanceHeroSkills(u);
+      unitAction(u,'commanding',u.evade?'位移中':u.chargeLeft?'衝鋒中':u.recovery?'收勢中':u.attackAnimation?'準備出手':'統領中');
     }
+
+    beginIncoming(foe,victim,delay){
+      const index=foe.swingIndex??((Number(foe.id)||0)+(this.swarm?this.wave-1:0));
+      foe.swingIndex=(index+1)%3;
+      foe.windup={left:delay,total:delay,victim,direction:foe.bow?'up':['left','right','up'][index%3]};
+      foe.aimSpot={x:victim.x,y:victim.y};
+    }
+
+    // Only named boss skills have an impact token. A normal windup never qualifies.
+    parryMark(foe){
+      if(foe.general)return foe.rush;
+      if(foe.bossType&&BOSS_SKILLS[foe.bossType].parry)return foe.cast;
+      if(this.duel&&foe===this.target&&this.stage.skill)return foe.aimSpot;
+      return null;
+    }
+    parryTime(foe){
+      if(foe.rush){
+        const r=foe.rush,hero=this.units[this.captain];
+        const along=(hero.x-r.x)*r.dx+(hero.y-r.y)*r.dy/(ASPECT*ASPECT);
+        return Math.max(0,r.launch-this.elapsed)+(along-r.travel)/r.speed;
+      }
+      return foe.cast?.left??foe.volleyIn;
+    }
+    parryLive({foe,mark}){
+      return foe.hp>0&&this.parryMark(foe)===mark&&this.units[this.captain].hp>0;
+    }
+    incoming(){
+      const hero=this.units[this.captain];
+      if(this.phase!=='running'||this.paused||this.watchArmy||this.upgradePending||!hero.hp||
+         hero.chargeLeft>0||this.committed(hero))return null;
+      if(this.trial){
+        let next=null;
+        for(const boss of this.mobs){
+          const hit=this.incomingSkill(boss,hero);
+          if(hit&&(!next||hit.left<next.left))next=hit;
+        }
+        return next;
+      }
+      return this.incomingSkill(this.world?this.battle.general:this.target,hero);
+    }
+    incomingSkill(foe,hero){
+      if(!foe?.hp)return null;
+      const mark=this.parryMark(foe);
+      if(!mark||mark.attempted)return null;
+      const left=this.parryTime(foe);
+      if(!(left>0))return null;
+      if(foe.general){
+        if(mark.hit.has(hero.id)||!this.inRushPath(mark,hero))return null;
+        return {foe,mark,left,name:'赤騎突進',direction:'up'};
+      }
+      if(this.duel){
+        if(distance(hero,mark)>3.4)return null;
+        return {foe,mark,left,name:this.stage.skill,direction:'up'};
+      }
+      if(!mark.spots.some(s=>distance(s,hero)<=s.radius))return null;
+      const skill=BOSS_SKILLS[foe.bossType];
+      return {foe,mark,left,name:skill.name,direction:skill.parry[skill.parry.length-mark.hitsLeft]};
+    }
+    beginParry(){
+      const p=this.incoming();
+      if(!p)return false;
+      p.mark.attempted=true;
+      this.parry={...p,window:.38,dx:0,dy:0};
+      this.units[this.captain].queuedAction=null;
+      this.parryResult=null;
+      return true;
+    }
+    swipeParry(dx,dy){
+      const p=this.parry;
+      if(!p||p.ready||this.paused||this.phase!=='running'||!this.parryLive(p))return;
+      p.dx+=dx;p.dy+=dy;
+      if(Math.hypot(p.dx,p.dy)<26)return;
+      const direction=Math.abs(p.dx)>Math.abs(p.dy)?(p.dx<0?'left':'right'):(p.dy<0?'up':'down');
+      const left=this.parryTime(p.foe);
+      if(direction!==p.direction||left>p.window){
+        this.parryResult={text:direction!==p.direction?'方向錯誤':'接招太早',until:this.elapsed+.75};
+        this.parry=null;
+      }else{
+        p.ready=true;p.perfect=left<=.14;
+      }
+    }
+
+    committed(u){
+      return !!(this.parry&&u===this.units[this.captain]||u.evade||u.recovery||u.attackAnimation&&!u.attackAnimation.struck);
+    }
+
+    actionSpeed(u){
+      if(this.parry&&u===this.units[this.captain])return .15;
+      if(u.recovery){
+        // Plant the feet on contact, then ease smoothly back to full speed.
+        const p=clamp((1-u.recovery.left/u.recovery.total-.32)/.68,0,1);
+        return p*p*(3-2*p);
+      }
+      if(u.attackAnimation&&!u.attackAnimation.struck)return u.type==='ranger'?.65:.48;
+      return 1;
+    }
+
+    startRecovery(u,slot,seconds){
+      if(!u.recovery||u.recovery.left<seconds)u.recovery={slot,total:seconds,left:seconds};
+    }
+
 
     prepareStrike(u,slot,hitAt,duration){
       u.attackAnimation={age:0,type:u.type,slot,hitAt,duration,struck:false};
@@ -945,38 +1229,38 @@
       const a=u.attackAnimation;if(!a)return;
       a.age+=dt;
       if(!a.struck && a.age+1e-8>=a.hitAt) {
-        a.struck=true;u.shotAt=u.swing=this.elapsed;
-        this.emit('swing',u.name+'出手',u,u);
-        const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
+        a.struck=true;
+        if(a.slot==='basic'||u.type==='ranger'&&a.slot!=='ultimate'||u.type==='spearman'&&a.slot==='primary'){
+          u.shotAt=u.swing=this.elapsed;
+          this.emit('swing',u.name+'出手',u,u);
+        }
         if(a.slot==='basic'){
+          const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
           const enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
-          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(t.damage*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
+          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(this.basicDamage(a.type)*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
           if(a.type==='ranger')this.emit('arrowFlight','普攻',u,enemy||this.skillAim(u)).burstArrow=true;
           else if(!enemy&&['mage','warden','storm'].includes(a.type))this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
         }else{
           this.recordSkillMotion(u,a.slot);
-          if(a.slot==='primary')this.lessonUsed.primary=true;
-          if(a.type==='spearman'){
-            for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
-            u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
-          }else if(a.slot==='secondary'){
-            for(const enemy of this.frontEnemies(u,t.range+2,.65))this.skillHit(u,enemy,32);
-          }else{
-            const enemy=this.frontEnemies(u,t.range+4,.94)[0];
-            if(enemy)this.skillHit(u,enemy,t.power/3);
-            this.emit('arrowFlight',t.skill,u,enemy||this.skillAim(u)).burstArrow=true;
-            if(--u.burstShots>0){
-              a.age-=a.hitAt;a.hitAt=.24;a.duration=.7;a.struck=false;a.repeat=true;
-            }
-          }
+          u.skillSwing=this.elapsed;
+          if(a.slot==='primary'){
+            this.lessonUsed.primary=true;
+            this.releasePrimary(u,a);
+          }else this.releaseAux(u,a.slot);
         }
+        // The first two shots re-arm the same action. Charging has its own
+        // active movement and enters recovery when the charge actually ends.
+        if(a.struck&&u.attackAnimation===a)this.startRecovery(u,a.slot,a.duration-a.hitAt);
       }
-      if(a.age>=a.duration)u.attackAnimation=null;
+      if(a.age+1e-8>=a.duration)u.attackAnimation=null;
     }
+
 
     beginEvade(kind='ability') {
       const u=this.units[this.captain],ability=TYPES[u.type].mobility,cost=ability.cost;
       if(kind==='ability')kind=ability.kind;
+      const canCancel=kind==='roll'&&u.attackAnimation&&!u.attackAnimation.struck&&u.attackAnimation.slot!=='ultimate';
+      if(u.recovery||u.chargeLeft>0||this.upgradePending||this.committed(u)&&!canCancel)return false;
       if(!this.canUse(u.type,'mobility') || kind!==ability.kind || this.phase!=='running' || this.paused || !u.hp || u.evade || u.evadeCooldown>0 || u.stamina<cost)return false;
       const f=this.input.forward||0,side=this.input.side||0;
       const angle=this.yaw+(f||side?Math.atan2(side,f):kind==='backstep'?Math.PI:0),total=ability.duration;
@@ -995,11 +1279,26 @@
       u.evade={kind,struck:new Set(),total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
       this.lessonUsed.mobility=true;
       u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown*this.cdFactor(u.type,'mobility');u.chargeLeft=0;
-      if(kind==='roll'){u.attackAnimation=null;u.burstShots=0;u.queuedBasic=false;u.queuedStrike=null;}
+      u.queuedAction=null;
+      if(kind==='roll'){u.attackAnimation=null;u.burstShots=0;}
       this.emit('evade',ability.name,u,u);return true;
     }
 
-    hurtUnit(u,amount,source,text,kind='area') {
+    hurtUnit(u,amount,source,text,kind='area',impact=null) {
+      const p=this.parry;
+      if(p&&impact===p.mark&&u===this.units[this.captain]&&source===p.foe&&this.parryLive(p)){
+        this.parry=null;
+        const label=p.ready?(p.perfect?'完美接招':'格擋成功'):'錯過時機';
+        this.parryResult={text:label,success:p.ready,direction:p.direction,until:this.elapsed+.75};
+        if(p.ready){
+          if(this.stage.trial==='mirror'){
+            this.trial.score=Math.min(this.stage.goal,this.trial.score+(p.perfect?2:1));
+            this.emit('trial',p.perfect?'蓄能 ＋2':'蓄能 ＋1',u,source);
+          }
+          this.emit('parry',label,source,u);
+          return 0;
+        }
+      }
       const e=u.evade;
       const avoided=e && (e.kind==='roll' && e.age<.28 || e.kind==='backstep' && e.age<.15 || e.kind==='blink' && e.age<.12 || e.kind==='slide' && e.age<.5 && kind==='arrow');
       const absorbed=!avoided && u.shieldUntil>this.elapsed?Math.min(u.shield||0,amount):0;
@@ -1030,7 +1329,8 @@
     }
 
     frontEnemies(u,reach,cosine=.94) {
-      return this.enemies().filter(m=>m.hp>0 && distance(u,m)<=reach &&
+      const candidates=this.stage.trial==='crown'?[this.mobs[this.trial.crown]]:this.enemies();
+      return candidates.filter(m=>m.hp>0 && distance(u,m)<=reach &&
         Math.cos(Math.atan2((m.y-u.y)/ASPECT,m.x-u.x)-this.yaw)>cosine && this.lineOfSight(u,m)).sort((a,b)=>distance(u,a)-distance(u,b));
     }
 
@@ -1056,18 +1356,45 @@
       (u.skillMotions??={})[slot]=u.skillMotion;
     }
 
-    heroSkill(u) {
-      if(!this.canUse(u.type,'primary'))return false;
-      const t=TYPES[u.type];u.nextSkill=t.cooldown*this.cdFactor(u.type,'primary');u.skillSwing=this.elapsed;
-      if(u.type==='ranger'||u.type==='spearman'){
-        if(u.type==='ranger')u.burstShots=3;
-        this.prepareStrike(u,'primary',u.type==='ranger'?.42:.34,.9);
-        return true;
+    skillReady(u,slot){
+      if(u.chargeLeft>0||!this.canUse(u.type,slot))return false;
+      return slot==='primary'?!u.nextSkill:u.auxCooldowns[slot]===0;
+    }
+
+    heroSkill(u){return this.startSkill(u,'primary');}
+    heroAux(u,slot){return slot!=='primary'&&this.startSkill(u,slot);}
+
+    startSkill(u,slot){
+      const skill=SKILLS[u.type].find(s=>s.slot===slot);
+      if(!skill||!u.hp||this.phase!=='running'||this.paused||this.upgradePending||
+         this.committed(u)||!this.skillReady(u,slot))return false;
+      const cooldown=skill.cooldown*this.cdFactor(u.type,slot);
+      if(slot==='primary')u.nextSkill=cooldown;
+      else u.auxCooldowns[slot]=cooldown;
+      this.prepareStrike(u,slot,skill.windup,skill.windup+skill.recovery);
+      if(slot==='primary'&&u.type==='ranger')u.burstShots=3;
+      if(slot==='primary'&&u.type==='mage'){
+        // The reticle and falling-star effect keep the original target.
+        u.meteor=this.skillAim(u);
+        this.emit('cast',skill.name,u,u.meteor);
       }
-      this.lessonUsed.primary=true;
-      this.recordSkillMotion(u,'primary');
-      if(u.type==='warden'){
-        for(const a of [u,...this.troops])if(a.hp&&distance(a,u)<14)a.hp=Math.min(a.maxHp,a.hp+42);
+      return true;
+    }
+
+    releasePrimary(u,a){
+      const t=TYPES[u.type];
+      if(u.type==='ranger'){
+        const enemy=this.frontEnemies(u,t.range+4,.94)[0];
+        if(enemy)this.skillHit(u,enemy,t.power/3);
+        this.emit('arrowFlight',t.skill,u,enemy||this.skillAim(u)).burstArrow=true;
+        if(--u.burstShots>0){
+          a.age-=a.hitAt;a.hitAt=.24;a.duration=.24+SKILLS.ranger[0].recovery;a.struck=false;a.repeat=true;
+        }
+      }else if(u.type==='spearman'){
+        for(const enemy of this.frontEnemies(u,t.range+3,.96))this.skillHit(u,enemy,t.power);
+        u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
+      }else if(u.type==='warden'){
+        for(const ally of [u,...this.troops])if(ally.hp&&distance(ally,u)<14)ally.hp=Math.min(ally.maxHp,ally.hp+42);
         u.shield=Math.max(u.shield||0,18);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);u.auxAt=this.elapsed;this.emit('technique',t.skill,u,u);
       }else if(u.type==='storm'){
         const first=this.frontEnemies(u,18,.85)[0];
@@ -1075,36 +1402,34 @@
         chain.forEach((e,i)=>this.skillHit(u,e,54-i*12));
         const cast=this.emit('cast',t.skill,u,first||this.skillAim(u));
         cast.chain=chain.map(e=>({x:e.x,y:e.y}));
-      }else if(u.type==='guard'||u.type==='knight') {
-        u.chargeLeft=2;u.chargeHits=new Set();
+      }else if(u.type==='guard'||u.type==='knight'){
+        u.attackAnimation=null;u.chargeLeft=2;u.chargeHits=new Set();
         this.emit('skill',t.skill,u,u);
-      }else {
-        u.meteor={...this.skillAim(u),left:.55};
-        this.emit('cast',t.skill,u,u.meteor);
+      }else{
+        const spot=u.meteor;u.meteor=null;
+        this.emit('meteor',t.skill,u,spot);
+        for(const enemy of this.enemies())
+          if(enemy.hp&&distance(enemy,spot)<=3.5&&this.lineOfSight(u,enemy))this.skillHit(u,enemy,t.power);
       }
-      return true;
     }
 
-    heroAux(u,slot){
-      const skill=SKILLS[u.type].find(s=>s.slot===slot);
-      if(!skill || slot==='primary' || !this.canUse(u.type,slot) || u.auxCooldowns[slot]>0)return false;
-      u.auxCooldowns[slot]=skill.cooldown*this.cdFactor(u.type,slot);u.skillSwing=this.elapsed;u.auxAt=this.elapsed;u.auxSlot=slot;
-      if(u.type==='ranger'&&slot==='secondary'){
-        this.prepareStrike(u,slot,.48,.97);return true;
-      }
-      this.recordSkillMotion(u,slot);
+    releaseAux(u,slot){
+      u.auxAt=this.elapsed;u.auxSlot=slot;
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
-      }else {
+      }else if(u.type==='ranger'){
+        for(const enemy of this.frontEnemies(u,TYPES[u.type].range+2,.65))this.skillHit(u,enemy,32);
+      }else{
         const targets=this.enemies().filter(e=>e.hp && distance(u,e)<(u.type==='guard'?4.6:u.type==='spearman'?7:6) && this.lineOfSight(u,e));
         for(const enemy of targets){
           if(['mage','warden','storm'].includes(u.type))enemy.slowUntil=this.elapsed+4;
           this.skillHit(u,enemy,u.type==='guard'?44:u.type==='knight'?38:u.type==='spearman'?36:24);
         }
       }
-      this.emit('technique',skill.name,u,u);return true;
+      this.emit('technique',SKILLS[u.type].find(s=>s.slot===slot).name,u,u);
     }
+
 
     awardPractice(amount){
       const type=this.units[this.captain].type,before=this.practiceXP[type];
@@ -1114,21 +1439,12 @@
       this.emit('experience','練習經驗 +'+amount,this.units[this.captain]);
     }
 
-    advanceHeroSkills(u,dt) {
+    advanceHeroSkills(u) {
       const t=TYPES[u.type];
       if(u.chargeLeft>0)for(const enemy of this.frontEnemies(u,t.range+1,.72)) {
         if(u.chargeHits?.has(enemy))continue;
         u.chargeHits?.add(enemy);this.skillHit(u,enemy,t.power);
         if(u.type==='knight'&&enemy.hp&&!enemy.rush&&this.mobs.includes(enemy))this.moveUnit(enemy,enemy.x+2*Math.cos(this.yaw),enemy.y+2*ASPECT*Math.sin(this.yaw));
-      }
-      if(u.meteor) {
-        u.meteor.left-=dt;
-        if(u.meteor.left<=0) {
-          const spot=u.meteor;u.meteor=null;
-          this.emit('meteor',t.skill,u,spot);
-          for(const enemy of this.enemies())
-            if(enemy.hp && distance(enemy,spot)<=3.5 && this.lineOfSight(u,enemy))this.skillHit(u,enemy,t.power);
-        }
       }
     }
 
@@ -1220,6 +1536,7 @@
 
     hitTarget(kind, unit, amount, text, target=this.target) {
       if(this.world && target===this.castle)return;
+      if(this.stage.trial==='crown'&&target!==this.mobs[this.trial.crown])return;
       if(target.general && unit.company && this.elapsed>=target.recoverUntil)amount=Math.round(amount*.65);
       if(this.stage.endless && unit===this.units[this.captain] && this.runRanks.power){
         amount=Math.round(amount*(1+this.runRanks.power*(kind==='skill'?.25:.12)));
@@ -1244,7 +1561,11 @@
       if(dealt)target.hurtAt=this.elapsed;
       if(dealt && unit.id===this.captain)unit.lastHit=this.elapsed;
       if(this.swarm && dealt && !target.hp)this.defeated++;
-      if(dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
+      if(this.trial&&dealt&&!target.hp){
+        target.returnAt=this.elapsed+(this.stage.trial==='twins'?12:5);
+        target.aimSpot=target.windup=null;
+      }
+      if(!this.trial && dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
         target.practiceAwarded=true;this.awardPractice(target===this.target && this.duel?30:10);
       }
       const event=this.emit(kind,text,unit,target,dealt);
@@ -1288,7 +1609,7 @@
       if (foe.volleyIn>0) return;
       let hit=false;
       for(const u of this.units)if(u.hp && distance(u,foe.aimSpot)<=3.4) {
-        this.hurtUnit(u,this.stage.volleyDamage,null,this.stage.skill+'命中',this.stage.portrait==='hunter'?'arrow':'area');hit=true;
+        this.hurtUnit(u,this.stage.volleyDamage,foe,this.stage.skill+'命中',this.stage.portrait==='hunter'?'arrow':'area',foe.aimSpot);hit=true;
       }
       if(!hit)this.emit("volley","成功閃避",null,foe.aimSpot);
       foe.aimSpot=null;
@@ -1471,7 +1792,7 @@
             this.hitTarget('attack',u,stats.damage+(rally?4:0),u.name+'攻擊',victim);
           }else{
             const delay=u.bow?.6:.4;
-            u.windup={left:delay,total:delay,victim};u.aimSpot={x:victim.x,y:victim.y};
+            this.beginIncoming(u,victim,delay);
             u.action='windup';
           }
         }
@@ -1609,8 +1930,10 @@
     }
 
     finish(phase, text) {
+      this.parry=null;
       if(phase==='won'){
         const type=this.units[this.captain].type;
+        if(this.trial&&!this.completedStages.includes(this.stageIndex))this.awardPractice(30);
         const pending=SKILLS[type].slice(1).filter(s=>!this.learned(type,s.slot));
         if(this.stageIndex===6 && this.practiceXP[type]>=30 && !this.primaryUnlockedTypes.includes(type)){
           this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右鍵',name:TYPES[type].skill});
@@ -1618,6 +1941,7 @@
         if(this.stageIndex===7 && !this.mobilityUnlockedTypes.includes(type)){this.mobilityUnlockedTypes.push(type);this.learnedThisBattle.push({key:'Shift',name:TYPES[type].mobility.name});}
         if(this.stageIndex===8 && !this.trainedTypes.includes(type))this.trainedTypes.push(type);
         this.learnedThisBattle.push(...pending.filter(s=>this.learned(type,s.slot)));
+        this.earnedSilver=JOURNAL.includes(this.stageIndex)&&!this.completedStages.includes(this.stageIndex);
         const before=this.unlockedTypes;
         if(!this.completedStages.includes(this.stageIndex))this.completedStages.push(this.stageIndex);
         this.completedStages.sort((a,b)=>a-b);

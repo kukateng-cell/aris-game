@@ -66,6 +66,8 @@ for(const type of ['guard','ranger','mage']) {
   assert.equal(g.mobs[0].hp,1000-t.damage,'basic attack works while skill cools down');
   assert.ok(Math.abs(u.nextSkill-(5-g.elapsed))<1e-6,'basic attack must not reset skill cooldown');
   u.nextSkill=0;u.nextAttack=0;g.input={};g.tapSkill=true;control(g,.14);
+  assert.equal(u.nextSkill,0,'skill waits for the attack recovery');
+  control(g,.4);
   assert.equal(u.nextAttack,0,'skill must not consume basic attack timer');
   assert.ok(u.nextSkill>0);
 }
@@ -83,10 +85,15 @@ assert.equal(meteor.mobs[0].hp,1000,'meteor has a visible windup');
 meteor.yaw=Math.PI;control(meteor,.6);
 assert.deepEqual(meteor.mobs.map(m=>m.hp),[921,921,1000],'meteor stays at the selected spot and hits a group');
 const charge=heroArena('guard');charge.tapSkill=true;control(charge,1.5);
-assert.ok(charge.units[0].x>20,'charge advances without holding W');
+assert.ok(charge.units[0].x>19,'charge advances after winding up without holding W');
 assert.equal(charge.mobs[0].hp,944,'charge only damages each enemy once');
-const simultaneous=heroArena('guard');simultaneous.input={attack:true};simultaneous.tapSkill=true;control(simultaneous,.4);
-assert.equal(simultaneous.mobs[0].hp,918,'basic attack and skill can resolve independently together');
+const simultaneous=heroArena('guard');
+// Keep the fixture in front through both windups as the charge moves forward.
+simultaneous.mobs[0].x=14;simultaneous.mobs[1].x=16;
+simultaneous.input={attack:true};simultaneous.tapSkill=true;control(simultaneous,.4);
+assert.equal(simultaneous.mobs[0].hp,944,'charge resolves first');
+control(simultaneous,.4);
+assert.equal(simultaneous.mobs[0].hp,918,'a separate basic attack can resolve during a charge');
 // Dodge direction locks when pressed, with a shared recovery and stamina budget.
 const slide=heroArena('guard');slide.input={side:-1};assert.ok(slide.beginEvade('slide'));
 assert.equal(slide.units[0].stamina,72);slide.yaw=Math.PI;control(slide,.7);

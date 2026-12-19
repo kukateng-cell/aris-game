@@ -30,15 +30,20 @@ function arena(type){
   g.mobs=[13,14,27].map((x,id)=>({id,x,y:50,hp:1000,maxHp:1000,bow:false,cooldown:99,dodgeIn:99}));g.target=g.mobs[0];return g;
 }
 const whirl=arena('guard');assert.ok(whirl.heroAux(whirl.units[0],'secondary'));
+control(whirl,.32);assert.deepEqual(whirl.mobs.map(m=>m.hp),[1000,1000,1000]);
+control(whirl,.14);
 assert.deepEqual(whirl.mobs.map(m=>m.hp),[956,956,1000]);assert.equal(whirl.heroAux(whirl.units[0],'secondary'),false);
-assert.ok(whirl.heroAux(whirl.units[0],'ultimate'));assert.equal(whirl.hurtUnit(whirl.units[0],20,null,'test'),0);
+assert.equal(whirl.heroAux(whirl.units[0],'ultimate'),false);control(whirl,.6);
+assert.ok(whirl.heroAux(whirl.units[0],'ultimate'));control(whirl,.25);assert.equal(whirl.hurtUnit(whirl.units[0],20,null,'test'),0);
 assert.equal(whirl.hurtUnit(whirl.units[0],30,null,'test'),5);assert.equal(whirl.units[0].shield,0);
 const arrows=arena('ranger');arrows.heroAux(arrows.units[0],'secondary');
 control(arrows,.35);assert.deepEqual(arrows.mobs.map(m=>m.hp),[1000,1000,1000]);
 control(arrows,.15);assert.deepEqual(arrows.mobs.map(m=>m.hp),[968,968,1000]);
-arrows.heroAux(arrows.units[0],'ultimate');arrows.input={attack:true};control(arrows,.7);assert.equal(arrows.mobs[0].hp,943);
-const frost=arena('mage');frost.heroAux(frost.units[0],'secondary');assert.deepEqual(frost.mobs.map(m=>m.hp),[976,976,1000]);
-assert.ok(frost.mobs[0].slowUntil>frost.elapsed);frost.heroAux(frost.units[0],'ultimate');assert.equal(frost.hurtUnit(frost.units[0],50,null,'test'),12);
+control(arrows,.55);assert.ok(arrows.heroAux(arrows.units[0],'ultimate'));
+control(arrows,.6);arrows.input={attack:true};control(arrows,.7);assert.equal(arrows.mobs[0].hp,943);
+const frost=arena('mage');frost.heroAux(frost.units[0],'secondary');control(frost,.4);assert.deepEqual(frost.mobs.map(m=>m.hp),[976,976,1000]);
+assert.ok(frost.mobs[0].slowUntil>frost.elapsed);control(frost,.5);
+assert.ok(frost.heroAux(frost.units[0],'ultimate'));control(frost,.25);assert.equal(frost.hurtUnit(frost.units[0],50,null,'test'),12);
 const shared=new MarchGame(6,{completed:[3]});shared.setType(0,'ranger');shared.start();
 const defeated=shared.mobs[0];shared.hitTarget('attack',shared.units[0],1000,'test',defeated);
 assert.equal(shared.practiceXP.ranger,10);assert.equal(shared.practiceXP.guard,0);
@@ -50,7 +55,7 @@ for(let wave=0;wave<lesson.waveCount;wave++){
   lesson.tick(3);
 }
 assert.equal(lesson.phase,'running','kills alone cannot skip a skill-use lesson');
-lesson.input={skill:true};lesson.tick(1/30);assert.equal(lesson.phase,'won');assert.ok(lesson.mobilityLearned('guard'));
+lesson.input={skill:true};lesson.tick(1/30);assert.equal(lesson.phase,'running');lesson.tick(.4);assert.equal(lesson.phase,'won');assert.ok(lesson.mobilityLearned('guard'));
 for(const type of ['knight','spearman']){
   const g=new MarchGame(5,{completed:[0,1,2,6,7,8],primaryUnlockedTypes:[type],practiceXP:{knight:120,spearman:120},mobilityUnlockedTypes:[type],trainedTypes:[type]});
   assert.ok(g.setType(0,type));g.start();assert.ok(g.beginEvade());
@@ -59,7 +64,8 @@ for(const type of ['knight','spearman']){
   g.mobs=[{id:0,x:55,y:50,hp:200,maxHp:200,bow:false,cooldown:99}];g.target=g.mobs[0];g.input={attack:true};control(g,.3);
   assert.equal(g.mobs[0].hp,200,'polearms must draw back before contact');
   control(g,.2);assert.ok(g.mobs[0].hp<200,'new polearm classes have usable basic attacks');
-  assert.ok(g.heroAux(g.units[0],'secondary'));assert.ok(g.heroAux(g.units[0],'ultimate'));
+  g.input={};control(g,.55);
+  assert.ok(g.heroAux(g.units[0],'secondary'));control(g,1.1);assert.ok(g.heroAux(g.units[0],'ultimate'));
   assert.equal(g.units.length,1,'training always fields only the chosen character');assert.equal(g.units[0].type,type);
 }
 console.log('PASS: mandatory skill-use lessons, siege gating, per-role graduation, single-character deployment and both new polearm classes');
@@ -68,6 +74,13 @@ const incomplete=new MarchGame(6,{practiceXP:{guard:60},primaryUnlockedTypes:[],
 
 for(const type of ['guard','knight']){
   const progress={completed:[0,1,2,6,7,8],practiceXP:{[type]:200},primaryUnlockedTypes:[type],mobilityUnlockedTypes:[type],trainedTypes:[type],selectedType:type};
-  for(const i of [6,7,8]){const g=new MarchGame(i,progress);g.start();const u=g.units[0];assert.equal(!!g.heroSkill(u),i!==6);assert.equal(!!g.beginEvade(),i===8);assert.equal(!!g.heroAux(u,'secondary'),i===8);assert.equal(g.heroAux(u,'ultimate'),false);}
+  for(const i of [6,7,8]){
+    const g=new MarchGame(i,progress);
+    for(const slot of ['primary','mobility','secondary','ultimate']){
+      g.reset(i);g.start();const u=g.units[0];
+      const accepted=slot==='primary'?g.heroSkill(u):slot==='mobility'?g.beginEvade():g.heroAux(u,slot);
+      assert.equal(accepted,slot==='primary'?i!==6:slot!=='ultimate'&&i===8);
+    }
+  }
   const old=new MarchGame(6,{...progress,completed:[0,1,2]});assert.ok(['primary','secondary','ultimate'].every(slot=>!old.learned(type,slot)));assert.equal(old.mobilityLearned(type),false);assert.equal(old.practiceXP[type],200);
 }

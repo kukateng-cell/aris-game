@@ -21,6 +21,13 @@ async function main(){
     const filename=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';await p.goto(pathToFileURL(path.join(__dirname,filename)).href);
     assert(await p.locator('#home-screen').isVisible());assert(await p.locator('#battle-screen').isHidden());
     assert.equal(await p.locator('html').getAttribute('lang'),'zh-Hant');
+    await p.locator('#home-trials').click();
+    assert.equal(await p.locator('.trial-row').count(),5);
+    await p.locator('.trial-row').last().click();
+    assert.equal(await p.locator('.trial-foes img').count(),3);
+    await p.locator('[data-deploy="33"]').click();await locked();
+    assert(await p.evaluate(()=>testGame.stage.trial==='crown'&&testGame.mobs.length===3&&!testGame.troops.length));
+    await p.keyboard.press('Escape');await p.locator('#battle-home').click();
     await p.locator('#plain-map').click();
     assert.equal(await p.locator('.map-battle').count(),12);
     await p.locator('.map-battle').first().click();
@@ -33,11 +40,11 @@ async function main(){
     await p.keyboard.press('m');await locked();
     await p.keyboard.press('v');await p.waitForTimeout(150);
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();
-    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),29);
-    for(let i=0;i<29;i++){
+    await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),34);
+    for(let i=0;i<34;i++){
       await p.locator('[data-brief="'+i+'"]').click();
-      assert.equal(await p.locator('.brief-steps li').count(),3);
-      assert.equal(await p.locator('[data-deploy]').count(),(i>=10&&i<=23)||[0,6,9].includes(i)?1:0);
+      assert.equal(await p.locator('.brief-steps li').count(),i>=29?2:3);
+      assert.equal(await p.locator('[data-deploy]').count(),(i>=10&&i<=23)||i>=29||[0,6,9].includes(i)?1:0);
       await p.locator('#close-dialog').click();await p.locator('#home-atlas').click();
     }
     await p.locator('[data-brief="9"]').click();await p.locator('[data-deploy="9"]').click();

@@ -45,10 +45,10 @@ async function main(){
           if(slot==='primary')g.tapSkill=true;
           else if(slot==='mobility')g.tapEvade='ability';
           else g.tapAux=slot;
-          if((slot==='primary'&&['ranger','spearman'].includes(type))||(slot==='secondary'&&type==='ranger')){
+          if(slot!=='mobility'){
             g.tick(.1);
             if(!hero.attackAnimation||hero.skillMotion)fail.push(type+' '+slot+' missing windup');
-            g.tick(hero.attackAnimation.hitAt-.1);
+            g.tick(MarchGame.skillbook[type].find(s=>s.slot===slot).windup-.1);
           }
           const samples=[[],[]];
           for(const dt of [.08,.08]){

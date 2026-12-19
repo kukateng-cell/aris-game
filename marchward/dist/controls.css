@@ -2,6 +2,56 @@
 #battle-screen{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #battle-screen button{touch-action:manipulation}
 #field-menu,#touch-lesson,#pilot-pad{display:none}
+#parry-action{
+  position:absolute;z-index:6;left:50%;top:67%;transform:translate(-50%,-50%);
+  padding:0 19px;min-height:46px;min-width:118px;touch-action:none;user-select:none;
+  background:linear-gradient(#264a42f7,#0e2926f7);color:#ffe4a0;border:1px solid #f5c977;
+  border-radius:24px;box-shadow:inset 0 0 0 3px #142d29,0 3px 12px #10201db3;
+  font:700 16px var(--sans);letter-spacing:.06em;white-space:nowrap;
+}
+#parry-action[hidden]{display:none}
+#home-screen #home-trials{
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;
+  background:linear-gradient(105deg,#542c2c,#733834 55%,#472827);color:#ffebbe;
+  border:1px solid #d2a35f;border-radius:5px;font:700 17px var(--serif);
+}
+#home-trials:hover,.trial-row:hover{filter:brightness(1.13)}
+#home-trials b{font:600 12px var(--sans);color:#ffdc91}
+.trial-row em{font:22px var(--serif);color:#ecc57a}
+.trial-list{display:grid;gap:7px;margin-top:14px}
+.trial-row{display:flex;align-items:center;gap:16px;text-align:left;padding:10px 16px;
+  background:linear-gradient(110deg,#16342f,#2e4a3c);color:#fff2cd;border:1px solid #aa9565;border-radius:6px}
+.trial-row>b{color:#dcb879;font:italic 24px Georgia,serif}
+.trial-row strong{font:700 18px var(--serif);letter-spacing:.08em}
+.trial-row small{display:block;color:#dbddc6;font-size:12px;margin-top:4px}
+.trial-row i{display:flex;margin-left:auto}
+.trial-row img,.trial-foes img{width:44px;height:44px;object-fit:cover;object-position:top;border-radius:50%;
+  background:#354439;border:2px solid #d5ba7b}
+.trial-row img+img{margin-left:-9px}
+.trial-foes{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.trial-foes span{display:grid;justify-items:center;gap:4px;flex:1;background:#274237;border-radius:5px;color:#ffefc9;padding:10px 4px;font-size:14px}
+.trial-foes small{color:#e4c788;font-size:12px}
+@media(max-height:500px),(max-width:660px){
+  #home-screen #home-trials{padding:6px 4px;font-size:14px;gap:6px}
+  #dialog[data-view=trials],#dialog:has(.trial-foes){max-height:96dvh}
+  #dialog[data-view=trials] .dialog-body,#dialog:has(.trial-foes) .dialog-body{padding:12px 20px}
+  #dialog[data-view=trials] .dialog-label,#dialog:has(.trial-foes) .dialog-label{display:none}
+  #dialog[data-view=trials] h2,#dialog:has(.trial-foes) h2{font-size:20px;margin:0}
+  #dialog[data-view=trials] .dialog-desc,#dialog:has(.trial-foes) .dialog-desc{margin:4px 0;font-size:12px}
+  #dialog:has(.trial-foes) .brief-steps{font-size:13px;margin:5px 0}
+  #dialog:has(.trial-foes) .brief-steps li{padding:4px}
+  #dialog:has(.trial-foes) .dialog-actions{margin-top:7px}
+  .trial-foes{margin:6px 0}
+  .trial-foes span{padding:5px;grid-template-columns:37px 1fr;gap:0 2px;font-size:12px}
+  .trial-foes img{grid-row:span 2}
+  .trial-list{margin-top:6px;gap:4px}
+  .trial-row{padding:4px 12px;gap:9px}
+  .trial-row img,.trial-foes img{width:36px;height:36px}
+  .trial-row strong{font-size:16px}
+  .trial-row small{margin-top:1px}
+}
+@media(max-width:740px){#home-trials b{display:none}}
+[data-input=mouse] #parry-action{pointer-events:none}
 .field-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
 .field-tools button{min-height:44px}
 .home-screen{overscroll-behavior:contain;padding-top:max(18px,4vw,env(safe-area-inset-top));padding-left:max(18px,4vw,env(safe-area-inset-left));padding-right:max(18px,4vw,env(safe-area-inset-right));padding-bottom:max(18px,env(safe-area-inset-bottom))}
