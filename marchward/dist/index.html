@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#233e35">
+  <meta name="theme-color" content="#07151e">
   <title>行軍手記 · Marchward</title>
   <link rel="icon" href="assets/crest.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="kingdom.css">
   <link rel="stylesheet" href="command.css">
   <link rel="stylesheet" href="story.css">
-  <link rel="stylesheet" href="crossing.css">
+  <link rel="stylesheet" href="hall.css">
   <script defer src="icons.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="plains.js"></script>
@@ -28,24 +28,98 @@
   <script defer src="firstperson.js"></script>
   <script defer src="lessons.js"></script>
   <script defer src="story.js"></script>
-  <script defer src="crossing.js"></script>
+  <script defer src="hall-walk.js"></script>
+  <script defer src="hall.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <section id="home-screen" class="home-screen" aria-label="遊戲主畫面">
-    <header class="home-header"><div class="home-brand"><img src="assets/crest.svg" alt=""><div><small>MARCHWARD · 單人戰役</small><h1>行軍手記</h1></div></div><div class="home-links"><button id="home-charm">青魚護符</button><button id="home-sound">音效</button><button id="home-guide">玩法指南</button><button id="home-codex">角色圖鑒</button></div></header>
-    <div class="home-intro"><button id="home-story"><span>劇情戰役</span><strong>第七盞燈</strong><small id="story-bookmark">展開卷首　›</small></button><small>嵐川王國 · 東境遠征</small><h2>從嵐川出發，開拓東境。</h2><p>北越蘆灣渡，南行金穗原。從王國版圖選一條商路率軍出征，攻下白脊關與潮汐口後，兩軍便可會師曜石王城。</p><div class="mode-links"><button id="kingdom-map" class="primary-button">王國版圖<small id="realm-count"></small></button><button id="plain-map" class="paper-button">長風平原 · 12 戰</button><button id="home-trials"><span>孤鋒試煉</span><b id="trial-count"></b></button><button id="home-atlas" class="paper-button">關卡總覽</button><button id="home-tutorial" class="paper-button">新手教學</button></div></div>
-    <div class="home-layout">
-      <section class="home-character"><div class="home-section-label">01 / 出戰武藝 <span id="home-collection"></span></div><div class="home-hero-preview"><img id="home-portrait" alt=""><div><small id="home-weapon">穿越者 · 單人出戰</small><h2 id="home-hero-name"></h2><p id="home-hero-line"></p><b id="home-xp"></b></div></div><div id="home-heroes" class="home-heroes"></div><button id="home-talents" class="paper-button">技能研習 · 分配能力點</button><div id="home-skills" class="home-skills"></div><p class="home-save" id="home-save">進度自動儲存在目前瀏覽器</p></section>
-      <section class="home-campaign"><div class="home-section-label">戰役手記 <span id="route-progress"></span></div>
-        <button id="last-review" class="paper-button" hidden></button>
-        <div class="home-launch"><div><small>北境遠征</small><strong id="expedition-name"></strong><p id="expedition-brief"></p></div><button id="expedition-enter" class="primary-button">率軍出征 →</button></div>
-        <div class="home-launch"><div><small id="route-caption"></small><strong id="home-stage-name"></strong><p id="home-stage-detail"></p></div><button id="home-enter" class="primary-button">開始旅程 →</button></div>
-
-        <div class="endless-entry"><div><strong>無盡哨站</strong><small id="endless-record"></small></div><button id="home-endless" class="paper-button">挑戰無盡 →</button></div><div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
-        <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
-        <div class="route-legend"><span>✓ 已完成　 ◆ 下一站　 · 尚未抵達</span><button id="route-back">回到推薦關卡</button></div></section>
+  <section id="modern-screen" class="scene" aria-label="現代 · 河西修配廠">
+    <header class="scene-top">
+      <div class="place"><i data-icon="clock"></i><time id="shift-time">02:17</time><span>河西市　/　修配廠</span></div>
+      <button id="modern-sound" class="scene-link"></button>
+    </header>
+    <div class="shift-copy">
+      <h1>行軍手記</h1>
+      <div class="engraving" lang="en">MARCHWARD</div>
+      <p id="shift-line">夜班過半，修好的舊終端投出一尾青魚。<br>「英雄殿已連線，請上傳意識。」</p>
+      <button id="upload" aria-keyshortcuts="F"><kbd>F</kbd><span>上傳意識</span><i data-icon="arrow"></i></button>
     </div>
+    <footer class="night-tools">
+      <button class="scene-link" id="night-log"><i data-icon="book"></i>值班手記</button>
+      <button class="scene-link" id="night-radio"><i data-icon="music"></i>收音機</button>
+      <button class="scene-link" id="night-ending" hidden><i data-icon="feather"></i>現代後記</button>
+    </footer>
+    <div id="transfer" hidden role="status"><i data-icon="spark"></i>意識上傳中<span>正在連接英雄殿</span></div>
+  </section>
+
+  <section id="home-screen" class="scene" aria-label="英雄殿" hidden>
+    <div id="hall-view">
+      <header class="scene-top">
+        <div class="hall-title"><i data-icon="compass"></i><h1>英雄殿</h1><small id="home-collection"></small></div>
+        <nav>
+          <button class="scene-link" id="home-guide"><i data-icon="guide"></i>玩法指南</button>
+          <button class="scene-link" id="home-codex"><i data-icon="book"></i>英雄圖鑑</button>
+          <button class="scene-link" id="home-sound"></button>
+          <button class="scene-link" id="disconnect" aria-keyshortcuts="Escape"><i data-icon="reset"></i>返回現代</button>
+        </nav>
+      </header>
+      <div id="hall-walk" aria-label="在殿中走動">
+        <div class="vault"></div>
+        <canvas id="hall-floor" aria-label="點地面移動"></canvas>
+        <div id="home-heroes" role="group" aria-label="走近英雄"></div>
+        <canvas id="visitor" aria-label="你的意識投影"></canvas>
+        <div id="hall-stick" role="group" aria-label="殿內移動搖桿"><i></i></div>
+        <footer class="walk-controls">
+          <span id="walk-hint"></span>
+          <button id="sync-hero" aria-keyshortcuts="E" hidden></button>
+        </footer>
+        <button id="hall-entrance" class="scene-link" aria-keyshortcuts="R" hidden><i data-icon="reset"></i>回到入口</button>
+      </div>
+      <div id="hall-deploy" hidden>
+      <div class="pedestal"><img id="home-portrait" alt=""></div>
+      <section class="hero-info" aria-label="同步中的英雄">
+        <div class="sync-label"><i></i>意識已同步</div>
+        <h2 id="home-hero-name" aria-live="polite"></h2>
+        <p id="home-hero-line"></p>
+        <div class="hero-stats"><b id="home-xp"></b><span><i data-icon="heart"></i><span id="home-hp"></span></span><span><i data-icon="swords"></i><span id="home-attack"></span></span></div>
+        <div id="home-skills"></div>
+        <div class="hero-actions">
+          <button id="home-talents"><i data-icon="feather"></i>技能研習 <b id="talent-count"></b></button>
+          <button id="home-memory"><i data-icon="spark"></i>記憶共鳴 <b id="memory-count"></b></button>
+        </div>
+      </section>
+      <section class="depart" aria-label="選擇戰場">
+        <button id="home-story">
+          <small><i data-icon="book"></i>劇情戰役</small>
+          <strong>第七盞燈</strong><span id="story-bookmark"></span>
+        </button>
+        <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><i data-icon="arrow"></i></button>
+        <button id="kingdom-map"><i data-icon="map"></i>王國版圖<small id="realm-count"></small></button>
+        <button id="home-trials"><i data-icon="swords"></i>孤鋒試煉<small id="trial-count"></small></button>
+        <button id="other-modes"><i data-icon="flag"></i>更多戰場<i data-icon="chevronRight"></i></button>
+      </section>
+      <button id="resume-walk" class="scene-link"><i data-icon="compass"></i>回殿中走動</button>
+      </div>
+    </div>
+    <section id="missions" aria-label="更多戰場" hidden>
+      <header><h2>更多戰場</h2><button id="back-hall" class="scene-link"><i data-icon="reset"></i>返回英雄殿</button></header>
+      <div class="mission-grid">
+        <div class="mission-list">
+          <button id="expedition-enter"><small>率軍出征　·　北境遠征</small><strong id="expedition-name"></strong><span id="expedition-brief"></span></button>
+          <button id="home-endless"><strong>無盡哨站</strong><span id="endless-record"></span></button>
+          <button id="plain-map"><strong>長風平原</strong><span>十二場遭遇戰</span></button>
+          <div><button id="home-atlas">關卡總覽</button><button id="home-tutorial">新手教學</button></div>
+          <button id="last-review" hidden></button>
+        </div>
+        <section class="route-book">
+          <div class="route-nav" aria-label="瀏覽章節"><button id="route-prev" aria-label="上一章">‹</button><div><small id="route-chapter"></small><h3 id="route-name"></h3></div><button id="route-next" aria-label="下一章">›</button></div>
+          <div id="home-stages" class="route-map" aria-label="戰役路線圖"></div>
+          <div class="route-legend"><span id="route-progress"></span><button id="route-back">回到推薦關卡</button></div>
+          <div class="selected-stage"><small id="route-caption"></small><h3 id="home-stage-name"></h3><p id="home-stage-detail"></p><button id="route-enter" class="primary-button"></button></div>
+        </section>
+      </div>
+      <p id="home-save">進度自動儲存在目前瀏覽器</p>
+    </section>
   </section>
   <main id="battle-screen" class="war-table" hidden>
     <div id="map-scene" aria-label="戰場地圖，選擇部隊後可點選地圖指定方向"></div>
@@ -74,10 +148,10 @@
     <header class="hud-top">
       <div class="mission-seal panel"><img src="assets/crest.svg" alt="行軍手記"><div><small><span id="chapter"></span> · <span id="region"></span></small><h1 id="stage-title"></h1></div></div>
       <nav class="hud-nav panel" aria-label="戰役工具">
-        <button id="battle-home" title="返回主畫面" aria-label="返回主畫面"><i data-icon="camp"></i><span>主畫面</span></button>
+        <button id="battle-home" title="返回英雄殿" aria-label="返回英雄殿"><i data-icon="camp"></i><span>英雄殿</span></button>
         <button id="stages" aria-label="關卡總覽" title="關卡總覽"><i data-icon="map"></i><span>戰役</span></button>
         <button id="duels" title="角色決鬥" aria-label="角色決鬥"><i data-icon="swords"></i></button>
-        <button id="nav-codex" title="兵種圖鑒" aria-label="兵種圖鑒"><i data-icon="book"></i></button>
+        <button id="nav-codex" title="英雄圖鑑" aria-label="英雄圖鑑"><i data-icon="book"></i></button>
         <button id="help" title="本關教學" aria-label="本關教學"><i data-icon="guide"></i></button>
         <button id="sound"></button>
         <button id="fullscreen" title="進入全螢幕" aria-label="進入全螢幕"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>

@@ -10,13 +10,7 @@
   font:700 16px var(--sans);letter-spacing:.06em;white-space:nowrap;
 }
 #parry-action[hidden]{display:none}
-#home-screen #home-trials{
-  display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;
-  background:linear-gradient(105deg,#542c2c,#733834 55%,#472827);color:#ffebbe;
-  border:1px solid #d2a35f;border-radius:5px;font:700 17px var(--serif);
-}
-#home-trials:hover,.trial-row:hover{filter:brightness(1.13)}
-#home-trials b{font:600 12px var(--sans);color:#ffdc91}
+.trial-row:hover{filter:brightness(1.13)}
 .trial-row em{font:22px var(--serif);color:#ecc57a}
 .trial-list{display:grid;gap:7px;margin-top:14px}
 .trial-row{display:flex;align-items:center;gap:16px;text-align:left;padding:10px 16px;
@@ -32,7 +26,6 @@
 .trial-foes span{display:grid;justify-items:center;gap:4px;flex:1;background:#274237;border-radius:5px;color:#ffefc9;padding:10px 4px;font-size:14px}
 .trial-foes small{color:#e4c788;font-size:12px}
 @media(max-height:500px),(max-width:660px){
-  #home-screen #home-trials{padding:6px 4px;font-size:14px;gap:6px}
   #dialog[data-view=trials],#dialog:has(.trial-foes){max-height:96dvh}
   #dialog[data-view=trials] .dialog-body,#dialog:has(.trial-foes) .dialog-body{padding:12px 20px}
   #dialog[data-view=trials] .dialog-label,#dialog:has(.trial-foes) .dialog-label{display:none}
@@ -50,41 +43,18 @@
   .trial-row strong{font-size:16px}
   .trial-row small{margin-top:1px}
 }
-@media(max-width:740px){#home-trials b{display:none}}
 [data-input=mouse] #parry-action{pointer-events:none}
 .field-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
 .field-tools button{min-height:44px}
-.home-screen{overscroll-behavior:contain;padding-top:max(18px,4vw,env(safe-area-inset-top));padding-left:max(18px,4vw,env(safe-area-inset-left));padding-right:max(18px,4vw,env(safe-area-inset-right));padding-bottom:max(18px,env(safe-area-inset-bottom))}
 dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 @media(pointer:coarse){
-  .home-screen button,dialog button{touch-action:manipulation;min-height:42px}
-  .home-launch .primary-button,.endless-entry .paper-button{flex:none;width:auto;max-width:44%;font-size:14px;line-height:1.4;padding:9px 12px}
-  .home-launch p{line-height:1.55;font-size:13px}
-  .home-links{flex-wrap:wrap;justify-content:flex-end}
-  .home-links button,.home-heroes small{font-size:12px}
-  .home-heroes{grid-template-columns:repeat(auto-fit,minmax(66px,1fr))}
-  .home-heroes strong{font-size:12px}
+  dialog button{touch-action:manipulation;min-height:42px}
   #dialog .dialog-body{padding:19px 16px}
   #dialog .dialog-actions{flex-wrap:wrap}
   #dialog .dialog-actions button{flex:1 1 115px}
   .close-dialog{position:sticky;top:0;float:right;background:#f9f5e9}
 }
 @media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
-  .home-screen{padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-  .home-intro{margin:14px auto}
-  .home-intro h2{font-size:24px;margin:4px 0}
-  .home-intro p{font-size:12px;line-height:1.6}
-  .mode-links{display:grid;grid-template-columns:1.25fr .8fr 1.35fr;gap:6px;margin:10px 0}
-  #home-screen .mode-links button{font-size:clamp(12px,1.9vw,16px);letter-spacing:0;line-height:1.35;padding:6px 4px;width:100%}
-  .home-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
-  .home-campaign{order:-1}
-  .home-launch small{display:block}
-  .home-character,.home-campaign .home-launch,.home-campaign .endless-entry{padding:12px}
-  .home-campaign>.home-section-label{padding:12px 12px 0}
-  .home-hero-preview>img{height:120px}
-  .home-hero-preview h2{font-size:22px}
-  .home-heroes{grid-template-columns:repeat(4,1fr)}
-  .home-heroes small{font-size:10px}
   #dialog[data-view=field-tools] .dialog-body{padding:10px 14px}
   #dialog[data-view=field-tools] .dialog-label{display:none}
   #dialog[data-view=field-tools] h2{font-size:19px;margin:0}
@@ -102,10 +72,6 @@ dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-i
   .map-battle b{width:25px;height:25px;line-height:21px;font-size:13px}
   .map-battle span,.map-battle small{font-size:11px;line-height:14px;padding:1px 4px}
   .map-battle small{font-size:10px}
-}
-@media(pointer:coarse) and (max-width:740px){
-  .home-layout{grid-template-columns:minmax(0,1fr)}
-  .home-campaign{order:-1}
 }
 #rotate-device{
   width:min(92vw,380px);text-align:center;padding:36px 12px;border:1px solid #b6a06e;outline:0;

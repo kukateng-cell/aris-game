@@ -250,7 +250,7 @@ class FirstPerson {
     const help=document.getElementById('pilot-help');
     const hint=active?
       (!this.requiresLock?'拖動戰場轉向 · 搖桿移動 · 點按技能圖示':(document.pointerLockElement===c?'滑鼠已鎖定 · 左鍵普攻 · Esc 暫停':'點選繼續戰鬥以鎖定滑鼠')+(g.world?' · M 指揮 · F '+(g.orders[g.company].escort?'駐守':'跟隨')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移動'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能隨訓練解鎖')+(g.units.length>1?' · F '+(g.follow?'恢復軍令':'集合'):'')):
-      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'軍團出征 · 按 M 查看戰線':'單人出戰'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盤觀察中 · 點選暫停改令':'時間已暫停 · 選部隊，再點地面下令'):'戰鬥已暫停 · 可返回主畫面';
+      g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'軍團出征 · 按 M 查看戰線':'單人出戰'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盤觀察中 · 點選暫停改令':'時間已暫停 · 選部隊，再點地面下令'):'戰鬥已暫停 · 可返回英雄殿';
     if(help.textContent!==hint)help.textContent=hint;
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,this.requiresLock?1.5:1.25);

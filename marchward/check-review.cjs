@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 // Run with --browser to also check the report UI in Chromium.
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -68,7 +69,7 @@ async function browserTest(){
     });
     const file=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';
     await p.goto(pathToFileURL(path.join(__dirname,file)).href);
-    await p.click('#expedition-enter');await p.keyboard.press('2');
+    await p.keyboard.press('f');await walkToHero(p);await p.click('#other-modes');await p.click('#expedition-enter');await p.keyboard.press('2');
     await p.click('[data-flag="1"]');
     assert.equal(await p.evaluate(()=>g.company),'archers');
     await p.keyboard.press('z');assert.ok(await p.isHidden('#undo-order'));
@@ -90,7 +91,7 @@ async function browserTest(){
     assert.equal(await p.inputValue('#review-time'),'0');
     assert.equal(await p.textContent('[data-headcount="infantry"]'),'16');
     await p.click('#review-back');assert.equal(await progress(),before);
-    await p.click('[data-action="home"]');await p.click('#last-review');
+    await p.click('[data-action="home"]');await p.click('#other-modes');await p.click('#last-review');
     await p.waitForSelector('#review-time');
     await p.reload();assert.ok(await p.isHidden('#last-review'));
     assert.deepEqual(errors,[]);

@@ -151,10 +151,12 @@ const original={...escort.orders.scouts.goal};escort.input={forward:1};escort.ti
 assert(escort.orders.scouts.escort);assert(escort.orders.scouts.goal.x>original.x+2);
 escort.openOrders();escort.selectCompany('scouts');escort.orderCompany(escort.battle.flags[2]);
 assert(!escort.orders.scouts.escort,'a destination replaces a follow order');
-// A fresh run has one swordsman; earned recruits join only on the next deployment.
+// A fresh run starts on the swordsman. Archers and mages are available immediately.
 const recruit=new MarchGame(0);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);
 assert(recruit.canEnterStage(0),'the first expedition is available immediately');
-assert.equal(recruit.setType(0,'ranger'),false);assert.equal(recruit.setType(0,'mage'),false);assert.equal(recruit.select(1),false);
+assert.deepEqual(recruit.unlockedTypes,['guard','ranger','mage']);
+for(const t of ['ranger','mage','guard'])assert.ok(recruit.setType(0,t));
+assert.equal(recruit.setType(0,'warden'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
 function commandBattle(g,index,active=true){
   g.reset(index);assert(g.start());assert(g.openOrders());
@@ -172,11 +174,11 @@ function commandBattle(g,index,active=true){
 for(const index of [0,1,2])commandBattle(fullGame(index),index,false);
 commandBattle(recruit,0);
 assert.equal(recruit.phase,'won');assert.deepEqual(recruit.newUnlocks,[]);assert.equal(recruit.units.length,1);
-recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('ranger'));assert.equal(recruit.setType(0,'mage'),false);
+recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert.ok(!recruit.unlockedTypes.includes('warden'));assert.equal(recruit.setType(0,'knight'),false);
 commandBattle(recruit,1);
-assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('mage'));
+assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('knight'));
 const restored=new MarchGame(0,JSON.parse(JSON.stringify({completed:recruit.completedStages})));
-assert.deepEqual(restored.unlockedTypes,['guard','warden']);
+assert.deepEqual(restored.unlockedTypes,['guard','ranger','mage','warden']);
 assert(!restored.trainingComplete('guard'),'siege records cannot certify lessons');
 commandBattle(restored,2);assert(restored.newUnlocks.includes('knight'));
 assert.deepEqual(new MarchGame(0,{completed:[null,-1,0,'1',1.5,88,0]}).completedStages,[0]);

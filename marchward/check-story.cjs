@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -29,8 +30,8 @@ async function campaign(browser,mobile){
     return page.locator('.ink-page').innerText();
   }
   await page.goto(pathToFileURL(path.resolve(__dirname,file)).href);
+  await click('#upload');await walkToHero(page,'guard',mobile);
   await click('#home-story');
-  await click('[data-cross="skip"]');
   await act('index');
   assert.equal(await page.locator('.ink-chapters button').count(),16);
   assert(await page.locator('[data-story="read-28"]').isDisabled());
@@ -67,11 +68,11 @@ async function campaign(browser,mobile){
   assert.match(await scene(28,'ending'),mobile?/七岸同盟/:/一印七燈/);
   assert.deepEqual((await read()).seen.slice().sort(),order.slice().sort());
   await act('coda');
-  assert.match(await page.locator('.rift-prose').innerText(),mobile?/將印匣/:/影印機/);
-  await click('[data-cross="back"]');
-  await scene(28,'ending');
-  await act('home');
+  assert.match(await page.locator('.journal').innerText(),mobile?/七個人按手印/:/渡河的公文/);
+  await click('[data-action="close"]');
+  assert(await page.locator('#modern-screen').isVisible());
   await page.reload();
+  await click('#upload');await walkToHero(page,'guard',mobile);
   await click('#home-story');
   assert.match(await scene(28,'ending'),mobile?/七岸同盟/:/一印七燈/);
   await act('after');
@@ -81,12 +82,12 @@ async function campaign(browser,mobile){
   // Simulate a pre-story save. Completed battles can be read without redeploying.
   await page.evaluate(()=>{
     const s=JSON.parse(localStorage.getItem('marchward-progress'));
-    delete s.story;delete s.crossing;
+    delete s.story;delete s.hall;
     localStorage.setItem('marchward-progress',JSON.stringify(s));
   });
   await page.reload();
+  await click('#upload');await walkToHero(page,'guard',mobile);
   await click('#home-story');
-  await click('[data-cross="skip"]');
   await act('index');
   await act('read-28');
   await act('after');

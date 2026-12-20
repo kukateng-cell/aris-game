@@ -9,7 +9,7 @@ const HeroHands=(()=>{
     const brace=bracing?(action.struck?1-ease((action.age-action.hitAt)/(action.duration-action.hitAt)):ease(action.age/action.hitAt)):0;
     const a=bracing?null:action;
     const type=hero.type,mobile=!view.requiresLock;
-    const modern=g.modernWeapon(type);
+    const resonant=g.memory(type);
     const alloy=['#142836','#4a6478','#c4e1e9','#587683','#172431'];
     const inlay='#68e1de';
     const scale=Math.min(h/720,w/1040),W=w/scale,H=h/scale;
@@ -161,7 +161,7 @@ const HeroHands=(()=>{
         shape('M0 -86 L16 -68 L0 -50 L-16 -68Z','#173739',lit,2);
         shape('M0 -82 L9 -68 L0 -59 L-11 -68Z','#4faba0',null);
         shape('M-11 -68 L0 -82 L0 -68Z','#cffff0',null);
-        if(modern){
+        if(resonant){
           shape('M0 -351 L13 -291 L18 -92 L-18 -92 L-13 -291Z',across(-16,16,alloy),'#d0f0f7');
           shape('M0 -314 L5 -287 L6 -128 L0 -107 L-6 -128 L-5 -287Z','#0e3544','#97c6d6');
           line([[0,-288],[0,-137]],inlay,2.4);
@@ -205,7 +205,7 @@ const HeroHands=(()=>{
       place(...rear,angle,1,()=>{
         const end=-len+98*(1-.36*lunge);
         ctx.beginPath();ctx.moveTo(-24,W);ctx.lineTo(-7,end);ctx.lineTo(7,end);ctx.lineTo(24,W);ctx.closePath();
-        ctx.fillStyle=across(-14,14,modern?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle=across(-14,14,resonant?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
         for(const loc of mounted?[0]:[0,-len*q]){
           for(let j=-6;j<7;j++){
             const y=loc+j*9,r=loc?11:14;
@@ -223,7 +223,7 @@ const HeroHands=(()=>{
         shape('M-11 94 L11 94 L13 132 L-13 132Z',across(-13,13,gold));
         shape('M-14 102 L14 102 L14 122 L-14 122Z',mounted?'#164563':'#913c23');
         stud(0,112);
-        if(modern){
+        if(resonant){
           shape('M0 10 L17 74 L0 96 L-17 74Z',across(-17,17,alloy),'#e1f4f6');
           shape('M0 30 L4 73 L0 87 L-4 73Z',inlay,null);
           shape('M-15 94H15V134H-15Z',across(-15,15,alloy));
@@ -257,7 +257,7 @@ const HeroHands=(()=>{
       left(false);
       // Both flexible limbs end at the same anchors used by the string.
       place(bowX,bowY,0,1,()=>{
-        const wood=across(-26,125,modern?alloy:['#482919','#d39851','#754223','#e1b66d','#63321e']);
+        const wood=across(-26,125,resonant?alloy:['#482919','#d39851','#754223','#e1b66d','#63321e']);
         for(const sign of [-1,1]){
           ctx.save();ctx.scale(1,sign);
           const end=anchorX-bowX;
@@ -268,12 +268,12 @@ const HeroHands=(()=>{
           ctx.bezierCurveTo(end+24,-span+77,5+tension*41,-166,14,-36);
           ctx.closePath();ctx.fillStyle=wood;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ink;ctx.stroke();
           ctx.beginPath();ctx.moveTo(-6,-47);ctx.bezierCurveTo(-16,-148,66+tension*48,-213,end-5,-span+38);
-          ctx.strokeStyle=modern?inlay:'#f3ce83';ctx.lineWidth=3;ctx.stroke();
+          ctx.strokeStyle=resonant?inlay:'#f3ce83';ctx.lineWidth=3;ctx.stroke();
           place(end,-span,0,1,()=>shape('M-12 -18 L2 -13 L5 11 L-7 14Z',across(-12,4,gold)));
           shape('M-17 -57 L-16 -101 L0 -133 L15 -89 L17 -57Z',across(-17,17,green),brass,2);
           shape('M-10 -81 L0 -112 L8 -81 L0 -68Z',brass,null);
           shape('M-19 -64 L19 -64 L18 -49 L-18 -49Z',across(-18,18,gold));
-          if(modern){
+          if(resonant){
             shape('M-19 -49L-22 -110L0 -146L21 -111L19 -49Z',across(-22,21,alloy));
             for(const y of [-111,-93,-75])dot(0,y,6,'#122537',inlay);
             line([[-18,-57],[18,-57]],inlay,3);
@@ -343,7 +343,7 @@ const HeroHands=(()=>{
         shape('M0 -348 L-11 -294 L0 -248 L-28 -293Z','#ffffff99',null);
         shape('M0 -348 L28 -293 L0 -248 L10 -294Z',deep,null);
         shape('M0 -181 L7 -153 L0 -115 L-7 -153Z',light,brass);
-        if(modern){
+        if(resonant){
           shape('M-12 -70L-13 -218L-44 -256L-44 -311L-33 -324L-32 -261L0 -234L32 -261L33 -324L44 -311L44 -256L13 -218L12 -70Z',across(-36,36,alloy));
           line([[-38,-303],[-38,-261],[0,-226],[38,-261],[38,-303]],light,3);
           for(const y of [-190,-179,-168,-157])line([[-8,y],[8,y]],light,4);

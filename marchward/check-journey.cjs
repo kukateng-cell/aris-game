@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -54,7 +55,7 @@ async function browserTest(){
       const file=process.argv.includes('--offline')?'../行军手记.html':'dist/index.html';
       await p.goto(pathToFileURL(path.join(__dirname,file)).href);
       const click=s=>touch?p.tap(s):p.click(s);
-      await click('#expedition-enter');
+      await click('#upload');await walkToHero(p,'guard',touch);await click('#other-modes');await click('#expedition-enter');
       if(touch)await click('#gather-order');else await p.keyboard.press('g');
       const box=await p.locator('#map-scene').boundingBox();
       const x=box.x+box.width*.4,y=box.y+box.height*.46;

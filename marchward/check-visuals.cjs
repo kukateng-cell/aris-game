@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -16,6 +17,7 @@ async function main(){
       const orig=FirstPerson.prototype.draw;
       FirstPerson.prototype.draw=function(){window.battleView=this;return orig.call(this);};
     });
+    await page.click('#upload');await walkToHero(page,'guard',mobile);await page.click('#other-modes');
     if(mobile)await page.tap('#home-endless');
     else await page.locator('#home-endless').click();
     await page.waitForFunction(()=>window.battleView?.project);

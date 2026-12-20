@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 // Chromium touch regression. Uses the same environment variables as check-browser-input.
 const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
@@ -48,6 +49,9 @@ async function main(){
     };
     await page.waitForSelector('#rotate-device');
     await orient(landscape);
+    await tap('#upload');await walkToHero(page,'guard',true);
+    await page.waitForSelector('#home-screen');
+    await checkLayout('#hall-view button');
     assert.doesNotMatch(await page.innerText('#home-skills'),/左鍵|右鍵|Shift/);
     await tap('#kingdom-map');
     for(const viewport of [{width:568,height:320},landscape]){
@@ -66,11 +70,11 @@ async function main(){
     await tap('#journey-report');
     await tap('[data-action="realm"]');
     assert.equal(await page.getAttribute('[data-region="22"]','data-status'),'own');
-    await page.reload();
+    await page.reload();await tap('#upload');await walkToHero(page,'guard',true);
     await tap('#kingdom-map');
     assert.equal(await page.getAttribute('[data-region="24"]','data-status'),'open');
     await tap('#close-dialog');
-    await tap('#plain-map');
+    await tap('#other-modes');await tap('#plain-map');
     assert.equal(await page.locator('.map-battle').count(),12);
     for(const viewport of [landscape,{width:568,height:320}]){
       await orient(viewport);
@@ -153,7 +157,7 @@ async function main(){
     await orient(portrait);
     await orient(landscape);
     await tap('[data-tool="battle-home"]');
-    await tap('#home-tutorial');
+    await tap('#other-modes');await tap('#home-tutorial');
     await tap('[data-deploy="6"]');
     await tap('#touch-lesson');
     assert.match(await page.innerText('.brief-steps'),/搖桿/);

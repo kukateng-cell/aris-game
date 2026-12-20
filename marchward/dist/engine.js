@@ -42,11 +42,11 @@
       mobility:{kind:'blink',name:'奧術傳送',short:'傳送',cost:40,cooldown:5.5,duration:.22,resource:'法力',description:'向移動方向瞬間傳送一小段距離，受障礙物阻擋，冷卻較長。'},
       hp: 115, speed: 2.12, range: 17, damage: 26, interval: 2.2, cooldown: 10, power: 79
     },
-    knight:{name:'遊騎騎士',role:'騎兵',art:'knight.svg',skill:'騎槍衝鋒',color:'#718795',
+    knight:{name:'遊騎騎士',role:'騎兵',skill:'騎槍衝鋒',color:'#718795',
       description:'騎馬作戰，以騎槍刺擊，行軍速度更快。',skillDescription:'策馬先蓄速再衝鋒，以騎槍撞退沿途小兵。建築不會被推動。',
       mobility:{kind:'gallop',name:'策馬疾行',short:'疾行',cost:34,cooldown:3,duration:.8,resource:'體力',description:'短暫策馬加速，不提供翻滾式的閃避保護。'},
       hp:230,speed:2.7,range:5.2,damage:30,interval:1.9,cooldown:11,power:72},
-    spearman:{name:'邊境槍兵',role:'長兵器',art:'spearman.svg',skill:'疾風突刺',color:'#a58d58',
+    spearman:{name:'邊境槍兵',role:'長兵器',skill:'疾風突刺',color:'#a58d58',
       description:'持長槍保持距離，普攻比劍士更遠，但出手更慢。',skillDescription:'向瞄準方向突刺，貫穿一條直線上的近敵。',
       mobility:{kind:'backstep',name:'槍兵撤步',short:'撤步',cost:26,cooldown:1.4,duration:.38,resource:'體力',description:'快速撤步。無方向輸入時向後退，有方向輸入時按該方向移動。'},
       hp:165,speed:2.2,range:6.2,damage:24,interval:1.7,cooldown:9,power:62}
@@ -164,8 +164,8 @@
     {x: 26, y: 54, heading: 0.14},
     {x: 27, y: 62, heading: -0.17},{x:20,y:70,heading:-.1},{x:25,y:77,heading:-.2}
   ];
-  TYPES.warden={...TYPES.mage,name:'苔林守望者',art:'warden.svg',role:'支援',skill:'春潮',skillDescription:'為自己與附近的步卒恢復 42 生命，並獲得短時護盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
-  TYPES.storm={...TYPES.mage,name:'鳴雷使',art:'storm.svg',role:'雷術',skill:'連鎖雷鳴',skillDescription:'擊中前方目標，電弧再跳向附近兩個敵人。',damage:22,range:15,cooldown:9,color:'#689fab'};
+  TYPES.warden={...TYPES.mage,name:'苔林守望者',role:'支援',skill:'春潮',skillDescription:'為自己與附近的步卒恢復 42 生命，並獲得短時護盾。',damage:18,hp:150,cooldown:12,color:'#659268'};
+  TYPES.storm={...TYPES.mage,name:'鳴雷使',role:'雷術',skill:'連鎖雷鳴',skillDescription:'擊中前方目標，電弧再跳向附近兩個敵人。',damage:22,range:15,cooldown:9,color:'#689fab'};
   TYPES.warden.mobility={...TYPES.mage.mobility,kind:'rootstep',name:'藤甲踏步',short:'藤步',cost:32,cooldown:4,duration:.68,description:'以藤甲護身前移，獲得 20 點護盾，持續 3 秒。適合頂住一次反擊。'};
   TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣電穿行',short:'雷馳',cost:36,cooldown:4.8,duration:.32,description:'沿選定方向極速突進，近身掠過敵人時造成一次 24 點電擊。'};
   const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
@@ -178,7 +178,7 @@
     warden:{name:'林息復甦',hint:'命中正在施法的守望者可打斷回血',range:22,windup:2.2},
     storm:{name:'十字雷陣',hint:'離開中心，斜向穿過雷圈間隙',range:20,radius:2.1,windup:1.5,parry:['up']}
   };
-  const UNLOCKS={guard:null,ranger:3,mage:4,knight:2,spearman:8,warden:1,storm:5};
+  const UNLOCKS={guard:null,ranger:null,mage:null,knight:2,spearman:8,warden:1,storm:5};
   const CAMPAIGN=[6,7,8,0,1,2,3,4,5];
   const SKILLS={
     guard:[{slot:'primary',key:'右鍵',name:'破陣衝鋒',xp:30,cooldown:9,description:TYPES.guard.skillDescription},
@@ -286,20 +286,26 @@
     log(time,label){this.moments.push({time,label});this.changed=true;}
   }
 
-  // The crossing ledger uses unique victories and purchases. Replaying a chapter
-  // or reloading a save cannot pay the same piece of silver twice.
+  // A memory belongs to the hall. Its cost and effect stay with one hero.
   const JOURNAL=[...CAMPAIGN,...PROVINCES.map(p=>p.id)];
-  const RELICS={
-    guard:   {style:'劍盾',teacher:'渡口老兵',name:'夜班鋼劍',cost:3,bonus:4},
-    spearman:{style:'長槍',teacher:'石九',name:'折光合金槍',cost:6,bonus:5},
-    warden:  {style:'春潮',teacher:'青苔',name:'葉脈光纖杖',cost:6,bonus:3},
-    knight:  {style:'騎槍',teacher:'洛川',name:'逐風騎槍',cost:6,bonus:6},
-    ranger:  {style:'弓術',teacher:'晚弦',name:'雨燕碳弓',cost:6,bonus:4},
-    mage:    {style:'星鏡',teacher:'司辰',name:'稜鏡晶杖',cost:6,bonus:3},
-    storm:   {style:'鳴雷',teacher:'鳴夏',name:'極光雷杖',cost:6,bonus:3}
+  const MEMORIES={
+    guard:   {hero:'江溯',name:'守渡誓言',cost:1,bonus:4,
+      voice:'阿禾七歲那年，拿竹竿在泥地裡畫了條河。她守左岸，我守右岸。河水漲了，我們就把河挖寬一點。'},
+    spearman:{hero:'石九',name:'岸邊蘆影',cost:2,bonus:5,
+      voice:'娘教我使槍，頭一課是撐船。她說手要穩，船頭一晃，後頭的人都得掉進河裡。'},
+    warden:  {hero:'青苔',name:'林間春雨',cost:2,bonus:3,
+      voice:'阿禾牽著我兒子去添燈油，在每盞燈下都種了一株草藥。她說，夜裡找藥的人最需要燈。'},
+    knight:  {hero:'洛川',name:'踏雪歸途',cost:2,bonus:6,
+      voice:'渡簿上每個名字我都念過一遍。那天騎馬巡岸，念到第三十個，雪地裡忽然有人應了一聲。'},
+    ranger:  {hero:'晚弦',name:'無聲之箭',cost:2,bonus:4,
+      voice:'我把箭頭拆了，綁上引路的麻線。水太急，第一箭斷了。第二箭，對岸有雙手接住了。'},
+    mage:    {hero:'司辰',name:'星河倒影',cost:2,bonus:3,
+      voice:'我用星鏡替王庭畫了半輩子地圖。有一天，一個孩子問我，為甚麼圖上的河流過了他家的灶臺。'},
+    storm:   {hero:'鳴夏',name:'回港雷鳴',cost:2,bonus:3,
+      voice:'青魚號進港那晚，我敲到銅盆都凹了。等了很久，霧裡終於傳來回音。三長，兩短。'}
   };
   class MarchGame {
-    static relics=RELICS;
+    static memories=MEMORIES;
     static types = TYPES;
     static stages = STAGES;
     static trials=TRIALS;
@@ -333,17 +339,15 @@
     constructor(stageIndex,progress={}) {
       this.eventId = 0;
       this.completedStages=MarchGame.normalizeProgress(progress);
-      const old=progress.crossing;
-      const has=(field,key)=>Array.isArray(old?.[field])&&old[field].includes(key);
-      this.crossing={
-        intro:Number.isInteger(old?.intro)&&old.intro>=0&&old.intro<=3?old.intro:0,
-        traded:JOURNAL.filter(i=>this.completedStages.includes(i)&&has('traded',i)),
-        owned:[],equipped:[]
-      };
-      for(const type of Object.keys(RELICS)){
-        if(has('owned',type)&&this.unlockedTypes.includes(type)&&this.credit>=RELICS[type].cost){
-          this.crossing.owned.push(type);
-          if(has('equipped',type))this.crossing.equipped.push(type);
+      // v7 earned three credits per chapter. Each chapter now counts once,
+      // including victories that had not yet been redeemed in that save.
+      const stored=progress.hall ?? progress.crossing;
+      const has=(field,key)=>Array.isArray(stored?.[field])&&stored[field].includes(key);
+      this.hall={awakened:[],active:[]};
+      for(const type of Object.keys(MEMORIES)){
+        if(has(progress.hall?'awakened':'owned',type)&&this.unlockedTypes.includes(type)&&this.memoryPoints>=MEMORIES[type].cost){
+          this.hall.awakened.push(type);
+          if(has(progress.hall?'active':'equipped',type))this.hall.active.push(type);
         }
       }
       this.practiceXP=MarchGame.normalizePractice(progress.practiceXP);this.practiceRevision=0;
@@ -369,28 +373,24 @@
     }
 
     get unlockedTypes(){return CLASS_ORDER.filter(type=>UNLOCKS[type]===null || this.completedStages.includes(UNLOCKS[type]));}
-    get silver(){return JOURNAL.filter(i=>this.completedStages.includes(i)&&!this.crossing.traded.includes(i));}
-    get credit(){return 3+this.crossing.traded.length*3-this.crossing.owned.reduce((n,t)=>n+RELICS[t].cost,0);}
-    exchangeSilver(){
-      if(this.phase!=='ready'&&this.phase!=='won')return 0;
-      const silver=this.silver;
-      this.crossing.traded.push(...silver);
-      return silver.length*3;
+    get memoryPoints(){
+      return 1+JOURNAL.filter(i=>this.completedStages.includes(i)).length-
+        this.hall.awakened.reduce((sum,t)=>sum+MEMORIES[t].cost,0);
     }
-    changeWeapon(type){
-      if(!['ready','won'].includes(this.phase)||!this.unlockedTypes.includes(type))return false;
-      const {owned,equipped}=this.crossing;
-      if(!owned.includes(type)){
-        if(this.credit<RELICS[type].cost)return false;
-        owned.push(type);
+    toggleMemory(type){
+      if(this.phase!=='ready'||!this.unlockedTypes.includes(type))return false;
+      const {awakened,active}=this.hall;
+      if(!awakened.includes(type)){
+        if(this.memoryPoints<MEMORIES[type].cost)return false;
+        awakened.push(type);
       }
-      const i=equipped.indexOf(type);
-      if(i<0)equipped.push(type);
-      else equipped.splice(i,1);
+      const i=active.indexOf(type);
+      if(i<0)active.push(type);
+      else active.splice(i,1);
       return true;
     }
-    modernWeapon(type){return this.crossing.equipped.includes(type)?RELICS[type]:null;}
-    basicDamage(type){return TYPES[type].damage+(this.modernWeapon(type)?.bonus||0);}
+    memory(type){return this.hall.active.includes(type)?MEMORIES[type]:null;}
+    basicDamage(type){return TYPES[type].damage+(this.memory(type)?.bonus||0);}
     get waveCount(){return this.stage.endless?Infinity:this.stage.waveSizes?.length||3;}
     get swarmTotal(){return this.stage.endless?Infinity:this.stage.waveSizes?.reduce((sum,n)=>sum+n,0)||9;}
     learned(type,slot='primary'){return slot==='primary'?this.primaryUnlockedTypes.includes(type):(slot==='secondary'?this.mobilityLearned(type):this.trainingComplete(type)) && this.practiceXP[type]>=(SKILLS[type].find(s=>s.slot===slot)?.xp??Infinity);}
@@ -517,7 +517,7 @@
       this.commandCount = 0;
       this.selected = 0;
       this.events = [];
-      this.earnedSilver=false;this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
+      this.earnedMemory=false;this.newUnlocks=[];this.learnedThisBattle=[];this.latestLearned=[];this.lessonUsed={};this.blockedStart='';
       this.castle = {
         x: 79, y: 43, hp: this.stage.hp, maxHp: this.stage.hp,
         volleyIn: this.stage.volleyInterval
@@ -1941,7 +1941,7 @@
         if(this.stageIndex===7 && !this.mobilityUnlockedTypes.includes(type)){this.mobilityUnlockedTypes.push(type);this.learnedThisBattle.push({key:'Shift',name:TYPES[type].mobility.name});}
         if(this.stageIndex===8 && !this.trainedTypes.includes(type))this.trainedTypes.push(type);
         this.learnedThisBattle.push(...pending.filter(s=>this.learned(type,s.slot)));
-        this.earnedSilver=JOURNAL.includes(this.stageIndex)&&!this.completedStages.includes(this.stageIndex);
+        this.earnedMemory=JOURNAL.includes(this.stageIndex)&&!this.completedStages.includes(this.stageIndex);
         const before=this.unlockedTypes;
         if(!this.completedStages.includes(this.stageIndex))this.completedStages.push(this.stageIndex);
         this.completedStages.sort((a,b)=>a-b);

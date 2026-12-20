@@ -2,13 +2,13 @@
 const FieldFigures=(()=>{
   const tau=Math.PI*2,models=new Map(),paints=new Map();
   const outfits={
-    guard:['#963e34','#c49a4d','#85979d'],knight:['#375d80','#d1ae67','#98a7af'],
+    visitor:['#2d4961','#80f1e4','#dda459'],guard:['#963e34','#c49a4d','#85979d'],knight:['#375d80','#d1ae67','#98a7af'],
     spearman:['#ac773d','#e7c78b','#72898c'],ranger:['#42694d','#b4a471','#625447'],
     mage:['#67598c','#d6b479','#a9aad4'],warden:['#466e59','#ccaf72','#92bf87'],
     storm:['#315d73','#b9d4ca','#79bcce']
   };
   const iron='#4f6269', leather='#634732', wood='#79563a',skin='#bf926d';
-  function makeModel(type,general=false,modern=false){
+  function makeModel(type,general=false,resonant=false){
     const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:outfits[type],mounted=type==='knight',archer=type==='ranger';
     const armored=['guard','knight','spearman'].includes(type),caster=!armored&&!archer;
     const parts=[],bones={};
@@ -40,6 +40,50 @@ const FieldFigures=(()=>{
       face(bone,end,color);
     }
     joint('base',null,[0,0,0]);
+    // The operator keeps his work clothes, with the terminal's light on his back.
+    if(type==='visitor'){
+      const hair='#162332',pants='#213347',boot='#18212d';
+      joint('hips','base',[0,.9,0]);
+      joint('chest','hips',[0,.05,0]);
+      joint('head','chest',[0,.60,0]);
+      rings('chest',[[-.13,.235,.165],[.06,.212,.164],[.29,.25,.18],[.447,.286,.166],[.51,.14,.12]],cloth,12);
+      rings('chest',[[-.136,.236,.17],[-.096,.24,.175]],pants);
+      rings('chest',[[.46,.194,.16],[.55,.185,.165,-.018]],pants);
+      rings('chest',[[.526,.185,.17,-.018],[.54,.187,.172,-.018]],metal);
+      rod('chest',[0,-.09,.17],[0,.46,.184],.009,.009,metal);
+      for(const sign of [-1,1]){
+        rod('chest',[sign*.22,.407,-.103],[sign*.10,.38,-.172],.014,.012,metal);
+        rod('chest',[sign*.09,.264,-.196],[0,.374,-.196],.011,.011,trim);
+        rod('chest',[sign*.09,.264,-.196],[0,.152,-.196],.011,.011,trim);
+        rod('chest',[sign*.054,.264,-.196],[0,.306,-.196],.008,.008,metal);
+        rod('chest',[sign*.054,.264,-.196],[0,.222,-.196],.008,.008,metal);
+      }
+      rings('head',[[-.13,.073,.08],[-.04,.083,.105,.028],[.066,.151,.146],[.207,.146,.147],[.266,.092,.10]],'#daa37d',12);
+      rings('head',[[-.024,.107,.107,-.055],[.058,.154,.143,-.035],[.15,.177,.176,-.016],[.232,.181,.178,-.018],[.307,.126,.127,-.026],[.342,.05,.058,-.022]],hair,12);
+      for(let i=0;i<16;i++){
+        const a=i*tau/16,x=Math.sin(a),z=Math.cos(a);
+        rod('head',[x*.13,.196,z*.15-.01],[x*.137+.03*z,.054+.079*z+.025*Math.sin(i*5),z*.151-.028],.065,.008,i%3?hair:"#19293b",5);
+        if(i%2)rod('head',[x*.11,.221,z*.105],[x*.192-.016,.264+.055*Math.sin(i*3),z*.198-.02],.068,.001,'#1d3043',5);
+      }
+      for(const sign of [-1,1]){
+        rod('head',[sign*.034,.084,.15],[sign*.085,.089,.124],.009,.008,hair);
+        rod('head',[sign*.03,.112,.148],[sign*.089,.127,.126],.012,.008,hair);
+        rings('head',[[.007,.02,.021,0,sign*.14],[.083,.03,.03,0,sign*.14]],skin);
+        const arm='arm'+sign,hand='hand'+sign,leg='leg'+sign,shin='shin'+sign;
+        joint(arm,'chest',[sign*.251,.411,0]);joint(hand,arm,[0,-.273,0]);
+        rings(arm,[[-.29,.078,.08],[-.09,.10,.096],[.017,.095,.097],[.061,.05,.065]],cloth);
+        rings(arm,[[-.148,.1,.1],[-.108,.104,.104]],metal);
+        rings(hand,[[-.235,.057,.061],[-.195,.069,.07],[-.08,.087,.083],[.016,.076,.081]],cloth);
+        rings(hand,[[-.222,.064,.068],[-.193,.072,.076]],trim);
+        rings(hand,[[-.336,.043,.049],[-.30,.052,.063],[-.225,.051,.05]],skin);
+        joint(leg,'hips',[sign*.115,-.014,0]);joint(shin,leg,[0,-.407,0]);
+        rings(leg,[[-.42,.085,.09],[-.27,.098,.112],[.021,.116,.13]],pants);
+        rings(shin,[[-.38,.068,.08],[-.2,.093,.096],[.016,.088,.094]],pants);
+        rings(shin,[[-.46,.089,.161,.064],[-.40,.089,.162,.064],[-.337,.079,.091]],boot);
+        rings(shin,[[-.464,.091,.163,.064],[-.445,.092,.164,.064]],metal);
+      }
+      return mesh(parts,bones);
+    }
     if(mounted){
       rings('base',[[.76,.18,.46],[.9,.32,.76],[1.18,.38,.88],[1.4,.28,.65],[1.48,.19,.45]],'#86624b',12);
       rings('base',[[1.26,.36,.48,-.1],[1.43,.34,.48,-.1],[1.51,.25,.39,-.1]],cloth);
@@ -183,7 +227,7 @@ const FieldFigures=(()=>{
     }
     if(type==='storm')rings('arm1',[[-.095,.14,.124],[-.04,.153,.146],[.045,.108,.116],[.139,.047,.061]],metal,5);
     joint('weapon',archer?'hand-1':'hand1',[0,-.265,.035]);
-    const shaft=modern?'#354e68':wood,band=modern?'#70ede6':trim;
+    const shaft=resonant?'#354e68':wood,band=resonant?'#70ede6':trim;
     if(archer){
       for(const s of [-1,1]){
         rod('weapon',[0,0,0],[0,s*.34,.105],.035,.025,shaft);
@@ -193,8 +237,8 @@ const FieldFigures=(()=>{
     }else if(type==='guard'){
       rod('weapon',[0,-.18,0],[0,.07,0],.033,.035,leather);
       rod('weapon',[-.14,.065,0],[.14,.065,0],.024,.024,band);
-      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],modern?'#8edce9':'#c2cfd1',4);
-      if(modern)for(const s of [-1,1])rod('weapon',[0,.12,s*.022],[0,.8,s*.014],.014,.009,shaft,4);
+      rings('weapon',[[.084,.061,.019],[.18,.071,.024],[.835,.049,.014],[.97,.002,.002]],resonant?'#8edce9':'#c2cfd1',4);
+      if(resonant)for(const s of [-1,1])rod('weapon',[0,.12,s*.022],[0,.8,s*.014],.014,.009,shaft,4);
       rod('weapon',[0,-.21,0],[0,-.162,0],.044,.035,trim);
       joint('shield','hand-1',[0,-.22,.065]);
       const outline=[[-.199,.25],[-.14,.295],[.14,.295],[.199,.25],[.176,-.07],[.101,-.22],[0,-.31],[-.101,-.22],[-.176,-.07]];
@@ -210,7 +254,7 @@ const FieldFigures=(()=>{
       for(const y of [-.16,-.06,.06,.67])rod('weapon',[0,y,0],[0,y+.042,0],.034,.034,band);
       if(pole){
         rings('weapon',[[1.06,.036,.031],[1.15,.097,.034],[1.45,.004,.003]],'#c5d3d0',4);
-        if(modern)rod('weapon',[0,.93,0],[0,1.08,0],.044,.044,band);
+        if(resonant)rod('weapon',[0,.93,0],[0,1.08,0],.044,.044,band);
         else face('weapon',[[0,.99,0],[.028,.84,0],[.35,.73,-.085],[.25,.86,-.068],[.38,.925,-.084]],cloth);
       }else if(type==='storm'){
         for(const s of [-1,1]){
@@ -227,6 +271,9 @@ const FieldFigures=(()=>{
         if(type==='warden')for(const s of [-1,1])face('weapon',[[s*.05,.84,0],[s*.22,.88,0],[s*.23,.98,0],[s*.115,.96,.032]],'#89a86b');
       }
     }
+    return mesh(parts,bones);
+  }
+  function mesh(parts,bones){
     for(const node of Object.values(bones)){
       const indices=new Map();node.vertices=[];
       for(const face of node.faces){
@@ -256,9 +303,9 @@ const FieldFigures=(()=>{
     return palette[Math.max(0,Math.min(31,Math.round(light)))];
   }
   function draw(view,o,p,ctx){
-    const type=o.kind,modern=o.player&&!!view.g.modernWeapon(type);
-    const key=o.general?'general':modern?type+'-modern':type;
-    if(!models.has(key))models.set(key,makeModel(type,o.general,modern));
+    const type=o.kind,resonant=o.player&&!!view.g.memory(type);
+    const key=o.general?'general':resonant?type+'-resonant':type;
+    if(!models.has(key))models.set(key,makeModel(type,o.general,resonant));
     const {parts,bones}=models.get(key),time=view.g.elapsed+(view.g.journey?.time||0);
     const moving=o.player?!!(o.evade||o.chargeLeft||(view.g.input.forward||view.g.input.side)&&(view.g.journey||view.g.actionSpeed(o)>0)):['march','charge','strafe','retreat','dodge'].includes(o.action);
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
@@ -309,6 +356,14 @@ const FieldFigures=(()=>{
       }
     }
     rot.weapon=[bow?.8:pole?.57+thrust*2.05:staff?.55+cast*.65:.61+attack*1.65,bow?.7:0,bow?.29:staff?-.12:-.22];
+    if(type==='visitor'){
+      rot.chest=[moving?.08:0,step*.12,0];
+      rot.head=[.03,-step*.07,0];
+      for(const s of [-1,1]){
+        rot['arm'+s]=[s*step*.49,0,s*.08];
+        rot['hand'+s]=[-.19-s*step*.12,0,0];
+      }
+    }
     const heading=o.heading??view.g.yaw,angle=heading-view.yaw,C=Math.cos(angle),S=Math.sin(angle),matrices={},faces=[];
     const f=view.f,side=(p.x-view.w/2)*p.z/f,up=(p.y-view.horizon)*p.z/f;
     for(const name of parts){

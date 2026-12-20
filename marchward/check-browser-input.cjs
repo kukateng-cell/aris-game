@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 // Optional browser regression: supply MARCHWARD_PLAYWRIGHT and MARCHWARD_CHROMIUM
 // when Playwright is installed outside this project.
 const assert=require('node:assert/strict');
@@ -23,6 +24,7 @@ async function main(){
       Object.defineProperty(globalThis,'MarchGame',{configurable:true,get(){return value;},set(Original){value=class extends Original{constructor(...args){super(...args);globalThis.testGame=this;}};}});
     });
     await page.goto(pathToFileURL(path.join(__dirname,'dist/index.html')).href);
+    await page.keyboard.press('f');await walkToHero(page);
     await page.locator('#home-enter').click();
     await page.waitForFunction(()=>document.pointerLockElement===document.getElementById('eyes'));
     await page.evaluate(()=>{testGame.commandIn=3600;});

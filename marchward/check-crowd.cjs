@@ -1,3 +1,4 @@
+const walkToHero=require('./walk-to-hero.cjs');
 // Run alone for comparable frame times. Only rendering invariants are pass/fail.
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -19,6 +20,7 @@ async function exercise(browser,mobile){
       return draw.call(this);
     };
   });
+  await page.click('#upload');await walkToHero(page,'guard',mobile);
   if(mobile)await page.tap('#home-enter');
   else await page.click('#home-enter');
   await page.waitForFunction(()=>window.battleView?.project);
