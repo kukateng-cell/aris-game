@@ -193,3 +193,11 @@ dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-i
   [data-input=touch] #lane-order:not([hidden]){bottom:calc(var(--bottom) + 108px)}
   [data-input=touch][data-mode=hero] #enemy-detail{display:none}
 }
+
+[data-input=touch] #lesson-hud.training:not([hidden]){
+  display:block;inset:auto auto calc(var(--bottom) + 8px) 50%;transform:translateX(-50%);
+  width:max-content;max-width:42%;padding:6px 10px;text-align:center;
+  color:#fff7dc;background:#102d2bd9;border:1px solid #f0ce8780;border-radius:5px;
+}
+[data-input=touch] #lesson-hud.training strong{font-size:clamp(12px,1.65vw,16px)}
+[data-input=touch] #lesson-hud.training p{display:none}

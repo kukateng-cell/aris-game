@@ -381,6 +381,38 @@
   function dialogButton(action, label, primary=false, image="") {
     return '<button class="'+(primary?"primary-button":"paper-button")+'" data-action="'+action+'">'+(image?elIcon(image):"")+label+'</button>';
   }
+  function confirmProgressReset(){
+    if(!homeVisible)return;
+    showDialog(title('MARCHWARD','重置所有遊戲進度？')+
+      '<p class="dialog-desc">將清除這個瀏覽器中本遊戲的劇情與結局、通關紀錄、英雄解鎖、經驗、技能和記憶。音效與視角設定會保留。</p>'+
+      '<p class="reset-warning">清除後無法復原。只想複習操作，可以在英雄殿同步後點「玩法指南」重練。</p>'+
+      '<div class="dialog-actions">'+dialogButton('close','取消，保留進度',true)+dialogButton('erase-progress','清除並重新開始')+'</div>','reset-progress');
+    dialog.querySelector('[data-action=close]').focus({preventScroll:true});
+  }
+  function resetProgress(){
+    if(!homeVisible||!dialog.open||dialog.dataset.view!=='reset-progress')return;
+    try{
+      // The legacy records also unlock stages on startup.
+      localStorage.removeItem('marchward-records');
+      localStorage.removeItem('marchward-progress');
+    }catch{
+      showDialog(title('MARCHWARD','重置未完成')+'<p class="dialog-desc">無法清除瀏覽器中的遊戲資料。請檢查網站儲存權限後再試。</p>'+
+        '<div class="dialog-actions">'+dialogButton('close','返回',true)+'</div>','reset-error');
+      return;
+    }
+    location.reload();
+  }
+  $('reset-progress').onclick=confirmProgressReset;
+
+  function trainingGoal(i,type){
+    const mouse=pilot.requiresLock;
+    if(i===6){
+      const aim=MarchGame.types[type].range>7?'瞄準':'靠近';
+      return aim+'陪練，長按'+(mouse?'左鍵':'普攻')+'擊退 3 人';
+    }
+    if(i===7)return (mouse?'按 E':'點技能')+' 出招，擊退 4 人';
+    return (mouse?'按 Shift':'點位移')+' 閃避，擊退 5 人';
+  }
   function guide() {
     const rows=[
       ['squad','會戰軍令','按 M 暫停，選擇盾衛、遊弓或疾行槍隊，點戰旗即可按對應渡口前進。也可以點地面指定陣地，或用 F 讓選中隊伍持續跟隨英雄，再按一次即可駐守。英雄在附近時，友軍每次攻擊增加四點傷害。'],
@@ -400,7 +432,15 @@
     }
     rows.splice(2,0,['swords','首領技能格擋','只有首領、主將與決鬥英雄的傷害技能可以接招。小兵攻擊和首領普攻都要閃避。'+(pilot.requiresLock?'出現提示時按一次空白鍵，等外圈轉金，沿箭頭移動滑鼠。':'點「接招」，等外圈轉金，再沿箭頭滑動手指。')+'連擊要逐次接招。出招和收勢時無法格擋。']);
     rows.unshift(['helm','英雄殿','在工作臺按 F 或點「上傳意識」。身體留在河西修配廠，意識進入英雄殿。用 WASD、方向鍵或搖桿走近英雄，也可點地面或英雄移動。靠近後按 E 或點「同步」再選戰場。按「回殿中走動」可換人。主線首次過關獲得記憶點，可用來喚醒英雄的記憶。']);
-    showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
+    const start=hall.walking?
+      dialogButton('approach','走向'+MarchGame.types[hall.recommended()].name,true,'compass'):
+      '<button class="primary-button" data-deploy="6">'+(game.learned(game.chosenType)?'重練第一課':'開始第一課')+'</button>';
+    const help='<section class="first-steps"><h3>第一次玩，從這裡開始</h3><p>'+
+      (hall.walking?'走近一位彩色英雄，'+(pilot.requiresLock?'按 E 同步。':'點「同步」。')+'選金色的「開始訓練」，用普攻擊退 3 名陪練。':
+        '已同步'+MarchGame.types[game.chosenType].name+'。第一課要'+trainingGoal(6,game.chosenType)+'。')+
+      '接著走進路門練習技能和位移。重練會保留進度。</p>'+
+      '<div class="dialog-actions">'+start+dialogButton('confirm-reset','重置進度')+'</div></section>';
+    showDialog(title('FIELD MANUAL','玩法指南')+help+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
   }
   const inlineSkill=(type,slot)=>'<i class="skill-inline">'+skillIcon(type,slot)+'</i>';
   function controlLabel(key){
@@ -489,6 +529,20 @@
     text('touch-lesson',lessonTitle+' ›');
     if(hidden)return;
     const [heading,hint]=entries[lessonStep];
+    const training=game.stage.training;
+    $('lesson-hud').classList.toggle('training',!!training);
+    if(training){
+      text('lesson-count','步驟 '+(lessonStep+1)+' / '+entries.length+'　·　已擊退 '+game.defeated+' / '+game.swarmTotal);
+      const aim=MarchGame.types[game.chosenType].range>7?'瞄準陪練':'靠近陪練';
+      const basic=pilot.requiresLock?'長按滑鼠左鍵普攻':'長按右下角「普攻」';
+      const move=pilot.requiresLock?'按 WASD 移動，滑鼠轉向':'左手推搖桿，右手滑動轉向';
+      const action=game.stageIndex===7?(pilot.requiresLock?'按 E 施放技能':'點右側「技能」出招'):
+        (pilot.requiresLock?'按 Shift 位移':'推搖桿並點「位移」');
+      const step=lessonStep===0?(game.stageIndex===6?move:action):lessonStep===1?aim+'，'+basic:'避開紅圈，'+basic;
+      text('lesson-heading',step);
+      text('lesson-hint',lessonStep===0&&game.stageIndex===6?aim+'，'+basic+'。':lessonHint(hint));
+      return;
+    }
     text('lesson-count','本關教學　'+(lessonStep+1)+' / '+entries.length);
     text('lesson-heading',heading);text('lesson-hint',lessonHint(hint));
   }
@@ -612,8 +666,14 @@
     text('home-stage-detail',type==='ranger'&&homeStage>=6?['遊俠進化一 · 在遠處用單箭擊退陪練，開放穿雲連射研習。','遊俠進化二 · 用穿雲連射追蹤遊射陪練，通關開放翻滾研習。','遊俠進化三 · 翻滾避箭，擊退弓手完成訓練。'][homeStage-6]:routeGoals[homeStage]);
     $('home-enter').disabled=$('route-enter').disabled=!game.canEnterStage(homeStage);
     const launch=done(homeStage)?'重玩此關':current===0?'開始訓練':'進入此關';
-    text('quick-stage','快速出戰　·　'+MarchGame.stages[homeStage].name);
-    text('quick-label',launch);
+    const training=stages[homeStage].training&&!done(homeStage);
+    const quick=$('home-enter'),storyButton=$('home-story');
+    if(training&&storyButton.previousElementSibling!==quick)storyButton.before(quick);
+    if(!training&&storyButton.nextElementSibling!==quick)storyButton.after(quick);
+    text('quick-stage',training?'新手訓練 '+(homeStage-5)+'/3 · '+['營地初試','技能演練','位移演練'][homeStage-6]:'快速出戰　·　'+stages[homeStage].name);
+    text('quick-label',training?(homeStage===6?'開始訓練':homeStage===7?'練習技能':'練習位移'):launch);
+    $('quick-goal').hidden=!training;
+    if(training)text('quick-goal',trainingGoal(homeStage,type));
     text('route-enter',launch+' →');
     text('route-chapter','第 '+['一','二','三'][routePage]+' 章 · '+(routePage+1)+' / 3');text('route-name',chapters[routePage]);
     $('route-prev').disabled=routePage===0;$('route-next').disabled=routePage===2;
@@ -728,6 +788,9 @@
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.action==='confirm-reset'){confirmProgressReset();return;}
+    if(b.dataset.action==='erase-progress'){resetProgress();return;}
+    if(b.dataset.action==='approach'){closeDialog();hall.approach();return;}
     if(b.hasAttribute('data-memory')){
       if(game.toggleMemory(game.chosenType)){
         saveProgress();renderHome(false);closeDialog();chime([440,554,659]);

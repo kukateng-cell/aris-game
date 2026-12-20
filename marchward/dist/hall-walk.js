@@ -26,10 +26,18 @@ const HallWalk=(()=>{
       };
       return site;
     });
+    function recommended(){
+      return game.completedStages.length===0?'guard':game.chosenType;
+    }
+    function approach(){
+      const site=stations.find(s=>s.type===recommended());
+      walkTo(site.x,site.z);
+    }
     function refresh(){
       for(const site of stations){
         const {type,button}=site;
         site.open=game.unlockedTypes.includes(type);
+        button.classList.toggle('suggested',!game.completedStages.length&&type===recommended());
         const name=MarchGame.types[type].name;
         button.removeAttribute(site.open?'data-preview':'data-hero');
         button.setAttribute(site.open?'data-hero':'data-preview',type);
@@ -157,7 +165,11 @@ const HallWalk=(()=>{
         const name=MarchGame.memories[near.type].hero+' · '+MarchGame.types[near.type].name;
         interact.textContent=(touch.matches?'':'[ E ]　')+(near.open?'同步　'+name:ui.unlockText(near.type)+'　›');
       }else{
-        hint.textContent=goal?'正在走向目標…':touch.matches?'推動搖桿或點選英雄，走近後同步':'W A S D　移動　 ·　 點擊地面或英雄前往　 ·　 靠近後按 E 同步';
+        const first=!game.completedStages.length&&entrance.hidden;
+        const message=goal?'正在走向目標…':first?
+          (touch.matches?'推動搖桿或點劍士，走近後點「同步」':'按住 W 走向正前方的劍士，靠近後按 E 同步　·　也可點其他英雄前往'):
+          (touch.matches?'推動搖桿或點選英雄，走近後同步':'W A S D　移動　 ·　 點擊地面或英雄前往　 ·　 靠近後按 E 同步');
+        if(hint.textContent!==message)hint.textContent=message;
       }
     }
     function sync(){
@@ -252,7 +264,7 @@ const HallWalk=(()=>{
     stick.onpointermove=drag;
     stick.onlostpointercapture=stopStick;
     stopStick();
-    return {tick,stop,refresh,enter,keydown,get hidden(){return room.hidden;}};
+    return {tick,stop,refresh,enter,keydown,approach,recommended,get hidden(){return room.hidden;}};
   }
   return {create};
 })();

@@ -550,6 +550,14 @@ dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-i
   [data-input=touch][data-mode=hero] #enemy-detail{display:none}
 }
 
+[data-input=touch] #lesson-hud.training:not([hidden]){
+  display:block;inset:auto auto calc(var(--bottom) + 8px) 50%;transform:translateX(-50%);
+  width:max-content;max-width:42%;padding:6px 10px;text-align:center;
+  color:#fff7dc;background:#102d2bd9;border:1px solid #f0ce8780;border-radius:5px;
+}
+[data-input=touch] #lesson-hud.training strong{font-size:clamp(12px,1.65vw,16px)}
+[data-input=touch] #lesson-hud.training p{display:none}
+
 </style>
   <style>
 #dialog[data-view=realm]{
@@ -1193,6 +1201,36 @@ dialog{overscroll-behavior:contain;max-width:calc(100vw - 16px - env(safe-area-i
   #hall-entrance{bottom:12%}
 }
 
+/* The first trip through the hall and the three training sessions. */
+#home-heroes .suggested:not(.in-reach) strong:before{
+  content:"新手推薦";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  padding:.2em .72em;background:#f3d590;color:#302612;text-shadow:none;
+  font:600 .8em var(--sans);letter-spacing:.08em;
+}
+#quick-goal{font-size:.86em;letter-spacing:0;line-height:1.45}
+#home-enter:has(#quick-goal:not([hidden])){
+  box-shadow:0 0 24px #f8cf7161,inset 0 0 0 3px #edca87,inset 0 0 0 4px #845b2680;
+}
+#home-enter:has(#quick-goal:not([hidden])) i{top:36%}
+.first-steps{border-left:3px solid #a97732;padding:12px 16px;margin-top:14px;background:#e8e4cf}
+.first-steps p,.reset-warning{font-size:14px;line-height:1.6;margin-top:6px}
+.first-steps .dialog-actions{margin-top:10px}
+.reset-warning,#dialog [data-action=erase-progress]{color:#8a3026}
+#dialog [data-action=erase-progress]{border-color:#ac7162}
+#dialog[data-view=reset-progress]{max-width:min(92vw,500px)}
+@media(max-height:520px),(max-width:800px){
+  #quick-goal{font-size:clamp(10px,1.3vw,12px)}
+  #home-enter:has(#quick-goal:not([hidden])) small{letter-spacing:0;font-size:.85em}
+  #home-enter:has(#quick-goal:not([hidden])){padding-inline:.65em}
+  #home-heroes .suggested:not(.in-reach) strong:before{font-size:9px}
+  #dialog:is([data-view=guide],[data-view=reset-progress]) .dialog-body{padding:12px 16px}
+  #dialog:is([data-view=guide],[data-view=reset-progress]) h2{font-size:21px}
+  #dialog[data-view=reset-progress] .dialog-actions{margin-top:10px}
+  #dialog[data-view=reset-progress] button{font-size:13px}
+  .first-steps{padding:7px 10px;margin-top:8px}
+  .first-steps p,.reset-warning{font-size:13px}
+}
+
 </style>
 
 
@@ -1225,7 +1263,10 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
   <section id="modern-screen" class="scene" aria-label="現代 · 河西修配廠">
     <header class="scene-top">
       <div class="place"><i data-icon="clock"></i><time id="shift-time">02:17</time><span>河西市　/　修配廠</span></div>
-      <button id="modern-sound" class="scene-link"></button>
+      <nav>
+        <button id="modern-sound" class="scene-link"></button>
+        <button id="reset-progress" class="scene-link"><i data-icon="reset"></i>重置進度</button>
+      </nav>
     </header>
     <div class="shift-copy">
       <h1>行軍手記</h1>
@@ -1259,7 +1300,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
         <canvas id="visitor" aria-label="你的意識投影"></canvas>
         <div id="hall-stick" role="group" aria-label="殿內移動搖桿"><i></i></div>
         <footer class="walk-controls">
-          <span id="walk-hint"></span>
+          <span id="walk-hint" role="status"></span>
           <button id="sync-hero" aria-keyshortcuts="E" hidden></button>
         </footer>
         <button id="hall-entrance" class="scene-link" aria-keyshortcuts="R" hidden><i data-icon="reset"></i>回到入口</button>
@@ -1282,7 +1323,7 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
           <small><i data-icon="book"></i>劇情戰役</small>
           <strong>第七盞燈</strong><span id="story-bookmark"></span>
         </button>
-        <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><i data-icon="arrow"></i></button>
+        <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><span id="quick-goal" hidden></span><i data-icon="arrow"></i></button>
         <button id="kingdom-map"><i data-icon="map"></i>王國版圖<small id="realm-count"></small></button>
         <button id="home-trials"><i data-icon="swords"></i>孤鋒試煉<small id="trial-count"></small></button>
         <button id="other-modes"><i data-icon="flag"></i>更多戰場<i data-icon="chevronRight"></i></button>
@@ -6863,10 +6904,18 @@ const HallWalk=(()=>{
       };
       return site;
     });
+    function recommended(){
+      return game.completedStages.length===0?'guard':game.chosenType;
+    }
+    function approach(){
+      const site=stations.find(s=>s.type===recommended());
+      walkTo(site.x,site.z);
+    }
     function refresh(){
       for(const site of stations){
         const {type,button}=site;
         site.open=game.unlockedTypes.includes(type);
+        button.classList.toggle('suggested',!game.completedStages.length&&type===recommended());
         const name=MarchGame.types[type].name;
         button.removeAttribute(site.open?'data-preview':'data-hero');
         button.setAttribute(site.open?'data-hero':'data-preview',type);
@@ -6994,7 +7043,11 @@ const HallWalk=(()=>{
         const name=MarchGame.memories[near.type].hero+' · '+MarchGame.types[near.type].name;
         interact.textContent=(touch.matches?'':'[ E ]　')+(near.open?'同步　'+name:ui.unlockText(near.type)+'　›');
       }else{
-        hint.textContent=goal?'正在走向目標…':touch.matches?'推動搖桿或點選英雄，走近後同步':'W A S D　移動　 ·　 點擊地面或英雄前往　 ·　 靠近後按 E 同步';
+        const first=!game.completedStages.length&&entrance.hidden;
+        const message=goal?'正在走向目標…':first?
+          (touch.matches?'推動搖桿或點劍士，走近後點「同步」':'按住 W 走向正前方的劍士，靠近後按 E 同步　·　也可點其他英雄前往'):
+          (touch.matches?'推動搖桿或點選英雄，走近後同步':'W A S D　移動　 ·　 點擊地面或英雄前往　 ·　 靠近後按 E 同步');
+        if(hint.textContent!==message)hint.textContent=message;
       }
     }
     function sync(){
@@ -7089,7 +7142,7 @@ const HallWalk=(()=>{
     stick.onpointermove=drag;
     stick.onlostpointercapture=stopStick;
     stopStick();
-    return {tick,stop,refresh,enter,keydown,get hidden(){return room.hidden;}};
+    return {tick,stop,refresh,enter,keydown,approach,recommended,get hidden(){return room.hidden;}};
   }
   return {create};
 })();
@@ -7217,6 +7270,8 @@ const HeroHall=(()=>{
     $('other-modes').onclick=()=>more(true);
     $('back-hall').onclick=()=>more(false);
     return {arrive,keydown,returnToDesk,refresh:walk.refresh,
+      get walking(){return !walk.hidden;},
+      approach:walk.approach,recommended:walk.recommended,
       tick(step,blocked){
         if(!hall.hidden&&!gallery.hidden&&!walk.hidden)walk.tick(step,blocked);
       }
@@ -7610,6 +7665,38 @@ const HeroHall=(()=>{
   function dialogButton(action, label, primary=false, image="") {
     return '<button class="'+(primary?"primary-button":"paper-button")+'" data-action="'+action+'">'+(image?elIcon(image):"")+label+'</button>';
   }
+  function confirmProgressReset(){
+    if(!homeVisible)return;
+    showDialog(title('MARCHWARD','重置所有遊戲進度？')+
+      '<p class="dialog-desc">將清除這個瀏覽器中本遊戲的劇情與結局、通關紀錄、英雄解鎖、經驗、技能和記憶。音效與視角設定會保留。</p>'+
+      '<p class="reset-warning">清除後無法復原。只想複習操作，可以在英雄殿同步後點「玩法指南」重練。</p>'+
+      '<div class="dialog-actions">'+dialogButton('close','取消，保留進度',true)+dialogButton('erase-progress','清除並重新開始')+'</div>','reset-progress');
+    dialog.querySelector('[data-action=close]').focus({preventScroll:true});
+  }
+  function resetProgress(){
+    if(!homeVisible||!dialog.open||dialog.dataset.view!=='reset-progress')return;
+    try{
+      // The legacy records also unlock stages on startup.
+      localStorage.removeItem('marchward-records');
+      localStorage.removeItem('marchward-progress');
+    }catch{
+      showDialog(title('MARCHWARD','重置未完成')+'<p class="dialog-desc">無法清除瀏覽器中的遊戲資料。請檢查網站儲存權限後再試。</p>'+
+        '<div class="dialog-actions">'+dialogButton('close','返回',true)+'</div>','reset-error');
+      return;
+    }
+    location.reload();
+  }
+  $('reset-progress').onclick=confirmProgressReset;
+
+  function trainingGoal(i,type){
+    const mouse=pilot.requiresLock;
+    if(i===6){
+      const aim=MarchGame.types[type].range>7?'瞄準':'靠近';
+      return aim+'陪練，長按'+(mouse?'左鍵':'普攻')+'擊退 3 人';
+    }
+    if(i===7)return (mouse?'按 E':'點技能')+' 出招，擊退 4 人';
+    return (mouse?'按 Shift':'點位移')+' 閃避，擊退 5 人';
+  }
   function guide() {
     const rows=[
       ['squad','會戰軍令','按 M 暫停，選擇盾衛、遊弓或疾行槍隊，點戰旗即可按對應渡口前進。也可以點地面指定陣地，或用 F 讓選中隊伍持續跟隨英雄，再按一次即可駐守。英雄在附近時，友軍每次攻擊增加四點傷害。'],
@@ -7629,7 +7716,15 @@ const HeroHall=(()=>{
     }
     rows.splice(2,0,['swords','首領技能格擋','只有首領、主將與決鬥英雄的傷害技能可以接招。小兵攻擊和首領普攻都要閃避。'+(pilot.requiresLock?'出現提示時按一次空白鍵，等外圈轉金，沿箭頭移動滑鼠。':'點「接招」，等外圈轉金，再沿箭頭滑動手指。')+'連擊要逐次接招。出招和收勢時無法格擋。']);
     rows.unshift(['helm','英雄殿','在工作臺按 F 或點「上傳意識」。身體留在河西修配廠，意識進入英雄殿。用 WASD、方向鍵或搖桿走近英雄，也可點地面或英雄移動。靠近後按 E 或點「同步」再選戰場。按「回殿中走動」可換人。主線首次過關獲得記憶點，可用來喚醒英雄的記憶。']);
-    showDialog(title('FIELD MANUAL','玩法指南')+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
+    const start=hall.walking?
+      dialogButton('approach','走向'+MarchGame.types[hall.recommended()].name,true,'compass'):
+      '<button class="primary-button" data-deploy="6">'+(game.learned(game.chosenType)?'重練第一課':'開始第一課')+'</button>';
+    const help='<section class="first-steps"><h3>第一次玩，從這裡開始</h3><p>'+
+      (hall.walking?'走近一位彩色英雄，'+(pilot.requiresLock?'按 E 同步。':'點「同步」。')+'選金色的「開始訓練」，用普攻擊退 3 名陪練。':
+        '已同步'+MarchGame.types[game.chosenType].name+'。第一課要'+trainingGoal(6,game.chosenType)+'。')+
+      '接著走進路門練習技能和位移。重練會保留進度。</p>'+
+      '<div class="dialog-actions">'+start+dialogButton('confirm-reset','重置進度')+'</div></section>';
+    showDialog(title('FIELD MANUAL','玩法指南')+help+'<ol class="guide-list">'+rows.map(r=>'<li>'+elIcon(r[0])+'<div><strong>'+r[1]+'</strong><p>'+r[2]+'</p></div></li>').join('')+'</ol><div class="dialog-actions">'+dialogButton('close','返回',true,'map')+'</div>','guide');
   }
   const inlineSkill=(type,slot)=>'<i class="skill-inline">'+skillIcon(type,slot)+'</i>';
   function controlLabel(key){
@@ -7718,6 +7813,20 @@ const HeroHall=(()=>{
     text('touch-lesson',lessonTitle+' ›');
     if(hidden)return;
     const [heading,hint]=entries[lessonStep];
+    const training=game.stage.training;
+    $('lesson-hud').classList.toggle('training',!!training);
+    if(training){
+      text('lesson-count','步驟 '+(lessonStep+1)+' / '+entries.length+'　·　已擊退 '+game.defeated+' / '+game.swarmTotal);
+      const aim=MarchGame.types[game.chosenType].range>7?'瞄準陪練':'靠近陪練';
+      const basic=pilot.requiresLock?'長按滑鼠左鍵普攻':'長按右下角「普攻」';
+      const move=pilot.requiresLock?'按 WASD 移動，滑鼠轉向':'左手推搖桿，右手滑動轉向';
+      const action=game.stageIndex===7?(pilot.requiresLock?'按 E 施放技能':'點右側「技能」出招'):
+        (pilot.requiresLock?'按 Shift 位移':'推搖桿並點「位移」');
+      const step=lessonStep===0?(game.stageIndex===6?move:action):lessonStep===1?aim+'，'+basic:'避開紅圈，'+basic;
+      text('lesson-heading',step);
+      text('lesson-hint',lessonStep===0&&game.stageIndex===6?aim+'，'+basic+'。':lessonHint(hint));
+      return;
+    }
     text('lesson-count','本關教學　'+(lessonStep+1)+' / '+entries.length);
     text('lesson-heading',heading);text('lesson-hint',lessonHint(hint));
   }
@@ -7841,8 +7950,14 @@ const HeroHall=(()=>{
     text('home-stage-detail',type==='ranger'&&homeStage>=6?['遊俠進化一 · 在遠處用單箭擊退陪練，開放穿雲連射研習。','遊俠進化二 · 用穿雲連射追蹤遊射陪練，通關開放翻滾研習。','遊俠進化三 · 翻滾避箭，擊退弓手完成訓練。'][homeStage-6]:routeGoals[homeStage]);
     $('home-enter').disabled=$('route-enter').disabled=!game.canEnterStage(homeStage);
     const launch=done(homeStage)?'重玩此關':current===0?'開始訓練':'進入此關';
-    text('quick-stage','快速出戰　·　'+MarchGame.stages[homeStage].name);
-    text('quick-label',launch);
+    const training=stages[homeStage].training&&!done(homeStage);
+    const quick=$('home-enter'),storyButton=$('home-story');
+    if(training&&storyButton.previousElementSibling!==quick)storyButton.before(quick);
+    if(!training&&storyButton.nextElementSibling!==quick)storyButton.after(quick);
+    text('quick-stage',training?'新手訓練 '+(homeStage-5)+'/3 · '+['營地初試','技能演練','位移演練'][homeStage-6]:'快速出戰　·　'+stages[homeStage].name);
+    text('quick-label',training?(homeStage===6?'開始訓練':homeStage===7?'練習技能':'練習位移'):launch);
+    $('quick-goal').hidden=!training;
+    if(training)text('quick-goal',trainingGoal(homeStage,type));
     text('route-enter',launch+' →');
     text('route-chapter','第 '+['一','二','三'][routePage]+' 章 · '+(routePage+1)+' / 3');text('route-name',chapters[routePage]);
     $('route-prev').disabled=routePage===0;$('route-next').disabled=routePage===2;
@@ -7957,6 +8072,9 @@ const HeroHall=(()=>{
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.action==='confirm-reset'){confirmProgressReset();return;}
+    if(b.dataset.action==='erase-progress'){resetProgress();return;}
+    if(b.dataset.action==='approach'){closeDialog();hall.approach();return;}
     if(b.hasAttribute('data-memory')){
       if(game.toggleMemory(game.chosenType)){
         saveProgress();renderHome(false);closeDialog();chime([440,554,659]);

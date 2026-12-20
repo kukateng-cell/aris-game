@@ -36,7 +36,10 @@
   <section id="modern-screen" class="scene" aria-label="現代 · 河西修配廠">
     <header class="scene-top">
       <div class="place"><i data-icon="clock"></i><time id="shift-time">02:17</time><span>河西市　/　修配廠</span></div>
-      <button id="modern-sound" class="scene-link"></button>
+      <nav>
+        <button id="modern-sound" class="scene-link"></button>
+        <button id="reset-progress" class="scene-link"><i data-icon="reset"></i>重置進度</button>
+      </nav>
     </header>
     <div class="shift-copy">
       <h1>行軍手記</h1>
@@ -70,7 +73,7 @@
         <canvas id="visitor" aria-label="你的意識投影"></canvas>
         <div id="hall-stick" role="group" aria-label="殿內移動搖桿"><i></i></div>
         <footer class="walk-controls">
-          <span id="walk-hint"></span>
+          <span id="walk-hint" role="status"></span>
           <button id="sync-hero" aria-keyshortcuts="E" hidden></button>
         </footer>
         <button id="hall-entrance" class="scene-link" aria-keyshortcuts="R" hidden><i data-icon="reset"></i>回到入口</button>
@@ -93,7 +96,7 @@
           <small><i data-icon="book"></i>劇情戰役</small>
           <strong>第七盞燈</strong><span id="story-bookmark"></span>
         </button>
-        <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><i data-icon="arrow"></i></button>
+        <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><span id="quick-goal" hidden></span><i data-icon="arrow"></i></button>
         <button id="kingdom-map"><i data-icon="map"></i>王國版圖<small id="realm-count"></small></button>
         <button id="home-trials"><i data-icon="swords"></i>孤鋒試煉<small id="trial-count"></small></button>
         <button id="other-modes"><i data-icon="flag"></i>更多戰場<i data-icon="chevronRight"></i></button>

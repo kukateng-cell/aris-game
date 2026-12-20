@@ -119,6 +119,8 @@ const HeroHall=(()=>{
     $('other-modes').onclick=()=>more(true);
     $('back-hall').onclick=()=>more(false);
     return {arrive,keydown,returnToDesk,refresh:walk.refresh,
+      get walking(){return !walk.hidden;},
+      approach:walk.approach,recommended:walk.recommended,
       tick(step,blocked){
         if(!hall.hidden&&!gallery.hidden&&!walk.hidden)walk.tick(step,blocked);
       }
