@@ -47,6 +47,7 @@
   const hall=HeroHall.create(game,story,{show:showDialog,choose:selectHero,chime,codex,unlockText});
   let homeVisible=true,homeStage=game.recommendedFor();
   const pilot=new FirstPerson(game);
+  const coach=TrainingCoach.create(game,pilot,chime);
   const dialog = $("dialog");
   const rotate=$('rotate-device');
   const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -498,6 +499,8 @@
   }
   function briefing(i){
     const here=!homeVisible&&i===game.stageIndex,allowed=game.canEnterStage(i);
+    const demo=here&&stages[i].training&&!homeVisible?
+      '<div class="dialog-actions">'+dialogButton('coach',coach.enabled?'關閉動作示範':'開啟動作示範',false,'guide')+'</div>':'';
     const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+lessonHint(hint)+'</p></li>').join('');
     const action=here&&!['won','lost'].includes(game.phase)?dialogButton('close','返回戰場',true):allowed?
       '<button class="primary-button" data-deploy="'+i+'">開始'+(i>=6&&i<=8?'練習':'挑戰')+'</button>':'<p>'+accessHint(i)+'</p>';
@@ -507,7 +510,7 @@
     const commands=generalTip?'<p class="dialog-desc">暫停時先選隊伍，再點戰旗或地面。點「全軍集結」再指定一處，三隊就會一起前往。勝利後走進路門前往下一站。'+(pilot.requiresLock?'按 1、2、3 選隊，G 集結，Z 撤銷，B 看戰報。':'')+'</p>':'';
     const trial=stages[i].trial?'<p class="dialog-desc">單人出戰 · 限時 '+stages[i].limit+' 秒</p><div class="trial-foes">'+
       stages[i].bosses.map(k=>'<span><img src="'+MarchGame.artwork(k)+'" alt=""><b>'+MarchGame.types[k].name+'</b><small>'+MarchGame.bossSkills[k].name+'</small></span>').join('')+'</div>':'';
-    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+commands+generalTip+trial+'<ol class="brief-steps">'+steps+'</ol>'+
+    showDialog(title('FIELD GUIDE',MarchGame.stages[i].name)+demo+commands+generalTip+trial+'<ol class="brief-steps">'+steps+'</ol>'+
       '<div class="dialog-actions">'+(stages[i].trial?dialogButton('trials','孤鋒試煉'):homeVisible&&stages[i].province?dialogButton('realm','王國版圖'):homeVisible&&stages[i].plain?dialogButton('plains','返回平原地圖'):dialogButton('atlas','關卡總覽'))+action+'</div>','brief');
   }
   function lessonHint(hint){
@@ -539,7 +542,7 @@
       const action=game.stageIndex===7?(pilot.requiresLock?'按 E 施放技能':'點右側「技能」出招'):
         (pilot.requiresLock?'按 Shift 位移':'推搖桿並點「位移」');
       const step=lessonStep===0?(game.stageIndex===6?move:action):lessonStep===1?aim+'，'+basic:'避開紅圈，'+basic;
-      text('lesson-heading',step);
+      if($('coach-demo').hidden)text('lesson-heading',step);
       text('lesson-hint',lessonStep===0&&game.stageIndex===6?aim+'，'+basic+'。':lessonHint(hint));
       return;
     }
@@ -551,7 +554,7 @@
     if(walking)pilot.clear();else pilot.release();
     if(dialog.open)dialog.close();
     clearTimeout(noticeTimer); $("map-notice").classList.remove("show");
-    game.reset(i);lessonStep=0;
+    game.reset(i);lessonStep=0;coach.reset();
     if(walking){
       game.start();
       if(game.world){game.openOrders();pilot.release();}
@@ -788,6 +791,7 @@
   });
   $("dialog-content").addEventListener("click",e=>{
     const b=e.target.closest("button"); if (!b) return;
+    if(b.dataset.action==='coach'){coach.toggle();closeDialog();return;}
     if(b.dataset.action==='confirm-reset'){confirmProgressReset();return;}
     if(b.dataset.action==='erase-progress'){resetProgress();return;}
     if(b.dataset.action==='approach'){closeDialog();hall.approach();return;}
@@ -826,7 +830,10 @@
     if(b.dataset.action==='trials'){trialPicker();return;}
     if(b.dataset.deploy!==undefined){
       const i=Number(b.dataset.deploy);if(!game.canEnterStage(i))return;
-      if(homeVisible){homeStage=i;enterFromHome(i<3);}
+      if(homeVisible){
+        if(dialog.dataset.view==='guide'&&stages[i].training)coach.enable();
+        homeStage=i;enterFromHome(i<3);
+      }
       else if(stages[i].trial&&['won','lost','ready'].includes(game.phase)){resetStage(i);onMainAction();}
       else confirmReset(i);
       return;
@@ -852,6 +859,7 @@
     if(homeVisible&&!dialog.open&&e.repeat&&e.code==='Enter'){e.preventDefault();return;}
     if(dialog.open || rotate.open || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     if(homeVisible)return hall.keydown(e);
+    if(e.code==='KeyH'&&game.stage.training){coach.toggle();return;}
     if(game.journey){
       if(e.code==='KeyB'){e.preventDefault();result();}
       return;
@@ -876,7 +884,9 @@
   function advance(now) {
     const step=Math.max(0,Math.min(.15,(now-lastFrame)/1000));
     lastFrame=now;
-    if(homeVisible)hall.tick(step,dialog.open||document.hidden||rotate.open);
+    const blocked=dialog.open||document.hidden||rotate.open;
+    if(homeVisible)hall.tick(step,blocked);
+    coach.prompt(homeVisible,blocked,now);
     if(homeVisible || document.hidden || rotate.open){requestAnimationFrame(advance);return;}
     pilot.syncInputState();
     if(!dialog.open&&!pilot.suspended){
@@ -893,7 +903,7 @@
         const p=game.parry;
         const focused=p&&!p.ready&&!game.watchArmy&&game.phase==='running';
         const rate=focused?(game.parryTime(p.foe)>p.window ? .7 : .35):speed;
-        game.tick(step*(game.phase==="command"?1:rate));
+        if(!coach.waiting(step))game.tick(step*(game.phase==="command"?1:rate));
       }
     }
     if(!homeVisible && game.upgradePending && !dialog.open)runUpgrade();
@@ -935,7 +945,9 @@
         if(event.kind==='trial'){notify(event.text,1100);chime([440,660],.04);}
         combatSound(event);lastCombatSound=event.id;
       }
-      if(!pilot.draw())field.draw(game,now/1000);
+      const inField=pilot.draw();
+      if(!inField)field.draw(game,now/1000);
+      coach.draw(now,inField);
       if(now-lastHud>180){updateHUD();lastHud=now;}
     }
     requestAnimationFrame(advance);

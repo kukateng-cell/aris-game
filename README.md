@@ -32,6 +32,12 @@
 4. 戰後可返回英雄殿，戰鬥中也能按 `Esc` 後點「英雄殿」。中途離場會結束本場，經驗與解鎖保留。每次出戰只操控一位英雄，會戰另可指揮三支友軍。戰場中的 `F` 仍控制隊伍跟隨。
 5. 在殿中走動時按 `Esc` 或點「返回現代」，即可回到工作臺。手記和收音機會隨劇情改變。重新開啟遊戲時從現代開始，重新連線會記住上次操控的英雄與劇情書籤。
 
+## 跟著動作練習
+
+初次進殿跟著手勢或發亮的 W 鍵走近劍士，台座亮起後同步。進入訓練，左側會循環示範當前英雄的動作，手機還會指向搖桿或按鈕。跟著做，成功時會看到綠色勾號。目標在身後時，跟著箭頭轉向。每課開頭停手觀察，陪練會等你。
+
+按 `H` 可切換示範。手機可點示範窗的「×」關閉，再從「教學」開啟。裝置設定為減少動態效果時，改用定格動作提示。
+
 ## 重練與重置進度
 
 - 想複習操作，可在英雄殿點「玩法指南」。還在走動時可讓主角走向推薦英雄。同步後能直接從第一課開始練習，保留原有進度。
@@ -122,7 +128,7 @@
 
 ## 英雄殿測試與美術
 
-安裝 Playwright Core 和 Chromium 後，在專案根目錄執行 `node marchward/check-onboarding.cjs`、`node marchward/check-hall.cjs` 與 `node marchward/check-story.cjs`。加上 `--offline` 可測試單檔版。若套件或瀏覽器位於其他目錄，可分別設定環境變數 `MARCHWARD_PLAYWRIGHT` 與 `MARCHWARD_CHROMIUM`。
+安裝 Playwright Core 和 Chromium 後，在專案根目錄執行 `node marchward/check-coach.cjs`、`node marchward/check-onboarding.cjs`、`node marchward/check-hall.cjs` 與 `node marchward/check-story.cjs`。加上 `--offline` 可測試單檔版。若套件或瀏覽器位於其他目錄，可分別設定環境變數 `MARCHWARD_PLAYWRIGHT` 與 `MARCHWARD_CHROMIUM`。
 
 [場景與英雄立繪的檔案及生成提示詞](marchward/ARTWORK.md)
 

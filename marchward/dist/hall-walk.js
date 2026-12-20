@@ -159,6 +159,7 @@ const HallWalk=(()=>{
       }
       near=goal?null:closest;
       entrance.hidden=Math.hypot(person.x,person.z)<1;
+      room.classList.toggle('at-door',entrance.hidden&&!goal&&!held.size&&!stickX&&!stickZ);
       interact.hidden=!near;
       hint.hidden=!!near;
       if(near){

@@ -1,0 +1,66 @@
+/* All cues float above the real controls and leave their hit areas intact. */
+#coach-hand {
+  position:fixed;top:0;left:0;z-index:99;pointer-events:none;
+  width:0;height:0;--size:clamp(33px,5.5dvh,52px);
+}
+#coach-hand svg {
+  position:absolute;top:0;left:0;width:var(--size);fill:#fff3cd;stroke:#1d332f;stroke-linejoin:round;stroke-width:2.7;
+  filter:drop-shadow(0 2px 3px #0317129e);transform-origin:37% 10%;
+  transform:translate(-37%,-10%) rotate(-25deg) scale(var(--press,1));
+}
+#coach-hand.up svg {transform:translate(-37%,-10%) rotate(149deg) scale(var(--press,1))}
+#coach-hand i{
+  position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;
+  border:2px solid #fff5b8;box-shadow:0 0 9px #ffe39a,inset 0 0 9px #ffcc6c99;
+  animation:coach-ripple 1.55s ease-out infinite;
+}
+@keyframes coach-ripple{from{opacity:1;transform:scale(.38)}to{opacity:0;transform:scale(1.7)}}
+body .scene button.coached:not(#home-heroes button),#battle-screen .coached{
+  outline:2px solid #fff3b0;outline-offset:3px;
+  animation:coach-ring 1.55s ease-in-out infinite alternate;
+}
+@keyframes coach-ring{to{outline-offset:6px;outline-color:#7effdf}}
+#coach-demo{width:100%;height:auto;display:block;border-radius:4px;margin:6px 0 3px}
+#lesson-hud.preview{background:#0a2729ec;border:1px solid #d4ba82;color:#fff3d0}
+#lesson-hud.preview #lesson-hint{display:none}
+#lesson-hud.preview #lesson-count{color:#f3d99e;font-size:12px}
+#lesson-hud.preview #lesson-heading{font-size:14px;line-height:1.35}
+#lesson-hud.preview #coach-hide{
+  position:absolute;right:3px;top:1px;color:#fce8ae;background:none;
+  border:0;pointer-events:auto;cursor:pointer;font:18px/1 system-ui;width:28px;height:27px;
+}
+[data-input=mouse] #lesson-hud.preview #coach-hide{font:11px/1 system-ui;width:auto}
+[data-input=touch] #lesson-hud.training.preview:not([hidden]){
+  width:clamp(154px,50dvh,258px);max-width:34vw;inset:calc(var(--head) + 40px) auto auto var(--left);
+  transform:none;padding:3px 5px;text-align:left;
+}
+[data-input=touch] #lesson-hud.preview #lesson-count{font-size:10px;text-align:left;padding:2px 0}
+[data-input=touch] #lesson-hud.preview #lesson-heading{font-size:11px;margin-top:1px;white-space:nowrap}
+[data-input=touch] #coach-demo{margin-block:2px;max-height:22dvh}
+[data-input=touch] #lesson-hud.preview #coach-hide{top:-4px;right:-2px}
+#lesson-hud #coach-demo[hidden],#lesson-hud #coach-hide[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){
+  #coach-hand i,body .scene button.coached,#battle-screen .coached{animation:none!important}
+}
+
+@media(max-height:316px){
+  [data-input=touch] #lesson-hud.training.preview #lesson-heading{display:none}
+  [data-input=touch] #lesson-hud.training.preview{width:144px;top:calc(var(--head) + 36px)}
+  [data-input=touch] #lesson-hud.training.preview #coach-demo{max-height:15dvh;width:auto;margin:auto}
+}
+#walk-keys{position:absolute;z-index:43;left:calc(50% + 9dvh);top:54%;pointer-events:none;display:none}
+#hall-walk.at-door:has(.suggested.coached) #walk-keys{display:grid;justify-items:center}
+#walk-keys i{
+  width:2.3dvh;height:2.3dvh;transform:rotate(45deg);
+  border:solid #99ffea;border-width:.58dvh 0 0 .58dvh;
+  filter:drop-shadow(1px 1px 2px #10252b);
+}
+#walk-keys kbd{padding:.45em .62em;color:#233632;background:#ffe7ab;border-radius:5px;box-shadow:0 4px #ab894d;font:bold clamp(11px,2.3dvh,24px) system-ui}
+@media(prefers-reduced-motion:no-preference){
+  #walk-keys i{animation:step-up 1.55s infinite}
+  #walk-keys i:first-child{animation-delay:.5s}
+  #walk-keys i:nth-child(2){animation-delay:.25s}
+  #walk-keys kbd{animation:press-w 1.55s infinite}
+}
+@keyframes press-w{0%,55%{transform:translateY(3px);background:#92f6dc;box-shadow:0 1px #559587}75%,100%{transform:none}}
+@keyframes step-up{0%,60%,100%{opacity:.24}25%{opacity:1}}
