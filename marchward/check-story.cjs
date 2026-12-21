@@ -25,6 +25,12 @@ async function campaign(browser,mobile){
       return document.querySelector('#dialog[open] .ink-page')&&s.id===id&&s.page===part;
     },[id,part]);
     assert(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'overflow '+id+' '+part);
+    const captions=await page.locator('.river-theatre input').evaluate(bar=>[1.5,4.5,7.5].map(t=>{
+      bar.value=t;bar.dispatchEvent(new Event('input'));
+      return document.querySelector('.river-theatre strong').textContent;
+    }));
+    assert.equal(new Set(captions).size,3);
+    assert.ok(captions.every(Boolean));
     const img=page.locator('.ink-art img');
     if(await img.count())await img.evaluate(el=>el.decode());
     return page.locator('.ink-page').innerText();

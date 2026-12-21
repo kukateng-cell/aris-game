@@ -4,7 +4,7 @@ const HeroHands=(()=>{
   const paths=new Map(),clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   function draw(view,ctx,hero,w,h){
-    const g=view.g,action=hero.attackAnimation,time=g.elapsed;
+    const g=view.g,action=hero.draw?.power?{slot:'basic',age:hero.draw.power*.78,hitAt:1,duration:1.5}:hero.attackAnimation,time=g.elapsed;
     const bracing=action?.slot==='ultimate'||(action?.slot==='primary'&&['guard','knight'].includes(hero.type));
     const brace=bracing?(action.struck?1-ease((action.age-action.hitAt)/(action.duration-action.hitAt)):ease(action.age/action.hitAt)):0;
     const a=bracing?null:action;

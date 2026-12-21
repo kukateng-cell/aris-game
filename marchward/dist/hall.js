@@ -29,6 +29,7 @@ const HeroHall=(()=>{
           '「河西市今晚有雨。跨河末班車已經收班，還在值夜的朋友，記得關好窗。」',
           '你轉了半圈旋鈕。沙沙聲裡，傳來三長兩短的敲擊。'+(story.state.seen.includes(5)?'這回，你跟著鳴夏敲了一遍回港號。':'青魚也跟著擺了五下尾巴。')],
         coda:['清晨交班',reflection(),
+          '舊終端的電源燈已經熄了。工單上，那條昨夜隨手畫的小魚，缺鱗的地方多了半扇水門。我拿起筆，補上了另一半。',
           '清晨六點十二分，新來的臨時工蹲在門邊，一身雨水。領班喊他「喂」。我走過去，問他叫甚麼名字。',
           '「阿榮。」他把工牌翻過來，背面是女兒畫的小魚。「那你呢？」',
           '在修配廠做了六年，頭一回有人等我把自己的名字說完。']
@@ -75,9 +76,10 @@ const HeroHall=(()=>{
     function returnToDesk(coda=false){
       walk.stop();
       hall.hidden=true;
+      ui.chime([659,494,330],.015);
       modern.hidden=false;
       updateDesk(true);
-      ui.chime([587.33,440,293.66],.025);
+
       if(coda&&story.state.ending)journal('coda');
     }
     function memory(){

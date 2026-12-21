@@ -1068,6 +1068,24 @@
       }
     }
 
+    // Physical controls send edges. A tap still has a windup, holding only
+    // draws the weapon, and a release commits exactly one strike.
+    beginBasic(){
+      const u=this.units[this.captain];
+      if(this.phase!=='running'||this.paused||this.journey||this.watchArmy||this.parry||
+        !u.hp||this.committed(u)||u.chargeLeft||u.draw)return;
+      u.draw={age:0,power:0};
+    }
+    releaseBasic(){
+      const u=this.units[this.captain];
+      if(!u.draw)return;
+      if(!this.paused&&this.phase==='running'&&!this.parry&&(u.nextAttack<=.18||u.draw.power>0))u.pendingPower=u.draw.power;
+      u.draw=null;
+    }
+    cancelBasic(){
+      const u=this.units[this.captain];
+      u.draw=null;u.pendingPower=null;
+    }
     controlHero(u,dt) {
       const k=this.input, t=TYPES[u.type];
       if(!this.parry)this.yaw+=(k.turn||0)*2.3*dt;
@@ -1101,17 +1119,31 @@
       u.nextSkill=Math.max(0,u.nextSkill-dt);
       for(const slot of ['secondary','ultimate'])u.auxCooldowns[slot]=Math.max(0,u.auxCooldowns[slot]-dt);
       if(u.shieldUntil<=this.elapsed)u.shield=0;
-      const primary=k.skill||this.tapSkill,attack=k.attack||this.tapAttack;
+      if(u.draw){
+        u.draw.age+=dt;
+        const was=u.draw.power;
+        u.draw.power=clamp(Math.min((u.draw.age-.16)/.84,1-u.nextAttack)+1e-8,0,1);
+        if(!was&&u.draw.power)this.emit('draw','蓄力',u,u);
+        if(was<1&&u.draw.power===1)this.emit('charged','蓄力完成',u,u);
+      }
+      const primary=k.skill||this.tapSkill,attack=(!k.manualBasic&&k.attack)||this.tapAttack||u.pendingPower!=null;
       const slot=this.tapAux||(primary?'primary':null);
       this.tapAttack=false;this.tapSkill=false;this.tapAux=null;
       // Keep one deliberate next action, never a whole chain of stale taps.
-      if(!this.parry&&slot&&this.skillReady(u,slot))u.queuedAction=slot;
+      if(!this.parry&&slot&&this.skillReady(u,slot)){this.cancelBasic();u.queuedAction=slot;}
       if(!this.parry&&attack&&!u.nextAttack&&!u.queuedAction&&!u.evade)u.queuedAction='basic';
       if(u.queuedAction&&!this.committed(u)){
         const next=u.queuedAction;u.queuedAction=null;
         if(next==='basic'){
           u.nextAttack=t.interval;
-          this.prepareStrike(u,next,...ATTACK_TIMING[u.type]);
+          const power=u.pendingPower??0;
+          u.pendingPower=null;
+          const [wind,duration]=ATTACK_TIMING[u.type];
+          this.prepareStrike(u,next,wind,duration);
+          // Continue the pose that was already drawn while the key was held.
+          u.attackAnimation.age=power*wind*.78;
+          u.attackAnimation.power=power;
+          if(power>0)this.emit('release','蓄力出手',u,u).power=power;
         }else this.startSkill(u,next);
       }
       this.advanceHeroAttack(u,dt);
@@ -1180,7 +1212,8 @@
       const p=this.incoming();
       if(!p)return false;
       p.mark.attempted=true;
-      this.parry={...p,window:.38,dx:0,dy:0};
+      this.cancelBasic();
+      this.parry={...p,window:.44,dx:0,dy:0};
       this.units[this.captain].queuedAction=null;
       this.parryResult=null;
       return true;
@@ -1211,6 +1244,7 @@
         const p=clamp((1-u.recovery.left/u.recovery.total-.32)/.68,0,1);
         return p*p*(3-2*p);
       }
+      if(u.draw?.power)return .7;
       if(u.attackAnimation&&!u.attackAnimation.struck)return u.type==='ranger'?.65:.48;
       return 1;
     }
@@ -1237,7 +1271,7 @@
         if(a.slot==='basic'){
           const t=TYPES[a.type],focused=u.focusUntil>this.elapsed;
           const enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
-          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(this.basicDamage(a.type)*(focused?1.4:1)),u.name+'普通攻擊',enemy);}
+          if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(this.basicDamage(a.type)*(focused?1.4:1)*(1+(a.power||0))),u.name+(a.power?'蓄力攻擊':'普通攻擊'),enemy);}
           if(a.type==='ranger')this.emit('arrowFlight','普攻',u,enemy||this.skillAim(u)).burstArrow=true;
           else if(!enemy&&['mage','warden','storm'].includes(a.type))this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
         }else{
@@ -1277,6 +1311,7 @@
       }
       if(kind==='rootstep'){u.shield=Math.max(u.shield||0,20);u.shieldUntil=Math.max(u.shieldUntil||0,this.elapsed+3);}
       u.evade={kind,struck:new Set(),total,left:total,age:0,dx:Math.cos(angle),dy:Math.sin(angle)};
+      this.cancelBasic();
       this.lessonUsed.mobility=true;
       u.stamina-=cost;u.staminaWait=1;u.evadeCooldown=ability.cooldown*this.cdFactor(u.type,'mobility');u.chargeLeft=0;
       u.queuedAction=null;

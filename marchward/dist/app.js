@@ -36,7 +36,7 @@
   const story=MarchStory.create(game,progress.story,{
     show:showDialog,home:showHome,walk:closeDialog,access:accessHint,
     save(){updateStoryBookmark();saveProgress();},
-    rewards:battleRewards,
+    rewards:battleRewards,chime,foley:combatSound,
     goal:id=>stages[id].province?Kingdom.goal(stages[id]):lessonHint(routeGoals[id]),
     launch(id){
       if(!game.canEnterStage(id))return;
@@ -44,7 +44,7 @@
       enterFromHome(true);
     }
   });
-  const hall=HeroHall.create(game,story,{show:showDialog,choose:selectHero,chime,codex,unlockText});
+  const hall=HeroHall.create(game,story,{show:showDialog,choose:selectHero,chime,foley:combatSound,codex,unlockText});
   let homeVisible=true,homeStage=game.recommendedFor();
   const pilot=new FirstPerson(game);
   const coach=TrainingCoach.create(game,pilot,chime);
@@ -126,20 +126,43 @@
       const gain=audio.createGain(),filter=voice==='noise'?audio.createBiquadFilter():null;
       const source=filter?audio.createBufferSource():audio.createOscillator();
       if(filter){
-        if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*.35),audio.sampleRate);const samples=noiseBuffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;}
+        if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*1.4),audio.sampleRate);const samples=noiseBuffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;}
         source.buffer=noiseBuffer;filter.type='bandpass';filter.Q.value=.75;source.connect(filter);filter.connect(gain);
       }else{source.type=voice;source.connect(gain);}
       const freq=(filter||source).frequency;freq.setValueAtTime(from,now);freq.exponentialRampToValueAtTime(to,now+duration);
-      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+(duration>1 ? .23 : .008));gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
       gain.connect(audio.destination);source.start(now);source.stop(now+duration+.01);
       source.onended=()=>{source.disconnect();filter?.disconnect();gain.disconnect();};
     };
-    if(e.impact && e.amount>0){
+    if(e.kind==='water'){
+      layer('noise',480,1050,1.25,.058);layer('noise',240,95,1.35,.052);
+    }else if(e.kind==='paper'){
+      layer('noise',1170,4720,.24,.064);layer('noise',430,710,.34,.05);
+    }else if(e.kind==='gate'){
+      layer('noise',270,90,1.2,.115);layer('triangle',84,39,1.25,.06);
+    }else if(e.kind==='seal'){
+      layer('sine',205,48,.25,.095);layer('noise',950,170,.16,.085);
+    }else if(e.kind==='lantern'){
+      layer('sine',587,585,1.3,.047);layer('sine',1179,1174,.82,.02);
+    }else if(e.impact && e.amount>0){
       if(now-lastStrike<.035)return;lastStrike=now;
       const stone=e.impact==='stone',magic=e.impact==='arcane',metal=e.impact==='metal';
       layer('noise',stone?610:metal?3400:1800,stone?180:510,.13,.19);
       layer('sine',stone?121:170,stone?42:63,.15,.13);
       if(metal||magic)layer('triangle',magic?950:1410,magic?1420:820,.19,.056);
+    }else if(e.kind==='draw'){
+      layer('sine',180,490,.68,.035);layer('noise',330,1900,.30,.045);
+    }else if(e.kind==='charged'){
+      chime([740,988],.033);
+    }else if(e.kind==='release'){
+      layer('noise',1200,230,.23,.065+.07*e.power);
+      layer('triangle',154,54,.23,.055+.07*e.power);
+    }else if(e.kind==='evade'||e.kind==='blink'){
+      layer('noise',e.kind==='blink'?2800:1050,240,.26,.095);
+      if(e.kind==='blink')chime([880,1175],.023);
+    }else if(e.kind==='step'){
+      layer('noise',440,165,.11,.048);layer('sine',92,49,.09,.038);
+      if(e.stone)layer('triangle',330,215,.19,.014);
     }else if(e.kind==='parry'){
       layer('noise',2700,730,.095,.16);layer('triangle',1640,1150,.27,.065);
     }else if(e.kind==='volley' && e.amount>0){
@@ -152,6 +175,19 @@
       else if(['mage','warden','storm'].includes(type))layer('sine',310,680,.15,.06);
       else layer('noise',720,2600,.16,.145);
     }else if(['cast','technique','meteor'].includes(e.kind)||e.kind==='skill'&&!e.amount){layer('triangle',220,550,.18,.04);}
+  }
+  let footstep=0,parryCue=null;
+  function fieldSounds(dt){
+    const u=game.units[game.captain];
+    if(!pilot.active()||pilot.suspended||dialog.open)return;
+    if(!u.evade&&(game.input.forward||game.input.side)&&game.actionSpeed(u)>0){
+      footstep-=dt;
+      if(footstep<=0){combatSound({kind:'step'});footstep=u.type==='knight' ? .24 : .38;}
+    }else footstep=.1;
+    const p=game.parry;
+    if(p&&p!==parryCue&&game.parryTime(p.foe)<=p.window){
+      chime([830,1245],.05,[0,.06]);parryCue=p;
+    }
   }
   function select(id) {
     if(!game.select(id))return;
@@ -409,7 +445,7 @@
     const mouse=pilot.requiresLock;
     if(i===6){
       const aim=MarchGame.types[type].range>7?'瞄準':'靠近';
-      return aim+'陪練，長按'+(mouse?'左鍵':'普攻')+'擊退 3 人';
+      return aim+'陪練，長按'+(mouse?'左鍵':'普攻')+'再鬆開';
     }
     if(i===7)return (mouse?'按 E':'點技能')+' 出招，擊退 4 人';
     return (mouse?'按 Shift':'點位移')+' 閃避，擊退 5 人';
@@ -417,7 +453,7 @@
   function guide() {
     const rows=[
       ['squad','會戰軍令','按 M 暫停，選擇盾衛、遊弓或疾行槍隊，點戰旗即可按對應渡口前進。也可以點地面指定陣地，或用 F 讓選中隊伍持續跟隨英雄，再按一次即可駐守。英雄在附近時，友軍每次攻擊增加四點傷害。'],
-      ['spark','戰役學習技能','初始可用 WASD 移動、左鍵普攻。通關營地初試開放右鍵研習；通關技能演練開放 Shift 研習；位移演練需實際使用 Shift，完成後可研習位移並解鎖槍兵。每名角色獨立訓練。'],
+      ['spark','戰役學習技能','WASD 移動，輕點左鍵或 J 普攻，按住一秒再鬆開可打出兩倍傷害。通關營地初試開放右鍵研習；通關技能演練開放 Shift 研習；位移演練需實際使用 Shift，完成後可研習位移並解鎖槍兵。每名角色獨立訓練。'],
       ['swords','戰鬥操作','圖示右下角的 LMB 表示滑鼠左鍵普攻，RMB 表示滑鼠右鍵技能（學會後），J / E 也可觸發。完成技能演練並達到 70 經驗後可點亮 R，完成位移演練並達到 120 經驗後可點亮 T。重玩訓練時只開放該課允許的操作。滑鼠控制視角，Esc 釋放滑鼠並暫停。'],
       ['compass','角色專屬位移','Shift 學會後：劍士滑鏟、遊俠翻滾、法師傳送、騎士策馬疾行、槍兵撤步。WASD 指定位移方向，注意消耗與冷卻，所有位移都受牆體和河流阻擋。'],
       ['flag','戰旗與士氣','旗圈內至少要有三人。人數佔優的一方推動奪旗進度。控制的戰旗越多，對方士氣下降越快。敵軍援兵會從預告的戰線加入；敵軍士氣耗盡或全軍撤退即可獲勝。'],
@@ -426,7 +462,7 @@
     if(!pilot.requiresLock){
       rows.splice(0,4,
         ['compass','移動與視角','左手拖曳搖桿移動，右手在戰場空白處滑動轉向。點左上「視角」切換第一、第三人稱。可在「選單」調整視野。'],
-        ['swords','普攻與技能','長按右下角的普攻可連續攻擊。點技能或位移圖示出招，倒數結束後可以再次使用。'],
+        ['swords','普攻與技能','輕點普攻出招，長按一秒再鬆開可打出兩倍傷害。點技能或位移圖示出招，倒數結束後可以再次使用。'],
         ['squad','指揮部隊','點「指揮」暫停，先選隊伍，再點地圖或「跟隨英雄」。點「觀察行軍」看部隊移動，點「返回英雄」親自帶隊。'],
         ['spark','學習招式','完成三堂訓練後，到英雄殿開啟「技能研習」，花費能力點解鎖和強化招式。']);
       rows.at(-1)[2]='點「選單」可查看關卡或返回英雄殿。中途返回會結束本場戰鬥。';
@@ -537,7 +573,7 @@
     if(training){
       text('lesson-count','步驟 '+(lessonStep+1)+' / '+entries.length+'　·　已擊退 '+game.defeated+' / '+game.swarmTotal);
       const aim=MarchGame.types[game.chosenType].range>7?'瞄準陪練':'靠近陪練';
-      const basic=pilot.requiresLock?'長按滑鼠左鍵普攻':'長按右下角「普攻」';
+      const basic=pilot.requiresLock?'按住左鍵再鬆開':'按住「普攻」再鬆開';
       const move=pilot.requiresLock?'按 WASD 移動，滑鼠轉向':'左手推搖桿，右手滑動轉向';
       const action=game.stageIndex===7?(pilot.requiresLock?'按 E 施放技能':'點右側「技能」出招'):
         (pilot.requiresLock?'按 Shift 位移':'推搖桿並點「位移」');
@@ -741,7 +777,7 @@
   $('touch-lesson').onclick=()=>briefing(game.stageIndex);
   function fieldMenu(){
     const actions=[['help','本關教學'],['stages','關卡總覽'],['nav-codex','英雄圖鑑'],
-      ['speed','行軍速度 ×'+speed],['sound',soundEnabled?'關閉音效':'開啟音效'],
+      ['speed','行軍速度 ×'+speed],['music-settings','背景配樂'],['sound',soundEnabled?'關閉音效':'開啟音效'],
       ['wide','視野 · '+(pilot.wide?'廣角':'標準')],['reset','重新部署'],['battle-home','返回英雄殿']];
     if(document.fullscreenEnabled)actions.push(['fullscreen',document.fullscreenElement?'退出全螢幕':'進入全螢幕']);
     const items=actions.map(([id,label])=>'<button class="paper-button" data-tool="'+id+'">'+label+'</button>').join('');
@@ -757,6 +793,7 @@
   $("speed").addEventListener("click",()=>{speed=speed===1?2:1; updateHUD();});
   $("reset").addEventListener("click",()=>confirmReset(game.stageIndex));
   $("quick-orders").addEventListener("click",()=>unitSettings(game.selected));
+  $('hall-music').onclick=$('music-settings').onclick=()=>MarchMusic.settings(showDialog);
   $("modern-sound").onclick=$("home-sound").onclick=()=>$("sound").click();
   $("sound").addEventListener("click",()=>{
     soundEnabled=!soundEnabled;
@@ -858,6 +895,7 @@
   document.addEventListener("keydown",e=>{
     if(homeVisible&&!dialog.open&&e.repeat&&e.code==='Enter'){e.preventDefault();return;}
     if(dialog.open || rotate.open || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.code==='KeyN'&&$('transfer').hidden){e.preventDefault();MarchMusic.settings(showDialog);return;}
     if(homeVisible)return hall.keydown(e);
     if(e.code==='KeyH'&&game.stage.training){coach.toggle();return;}
     if(game.journey){
@@ -887,6 +925,8 @@
     const blocked=dialog.open||document.hidden||rotate.open;
     if(homeVisible)hall.tick(step,blocked);
     coach.prompt(homeVisible,blocked,now);
+    const reading=dialog.open&&['story','night'].includes(dialog.dataset.view);
+    MarchMusic.setScene(!homeVisible&&!reading&&!game.journey,reading||(!homeVisible&&(game.paused||pilot.suspended)));
     if(homeVisible || document.hidden || rotate.open){requestAnimationFrame(advance);return;}
     pilot.syncInputState();
     if(!dialog.open&&!pilot.suspended){
@@ -902,7 +942,10 @@
       }else{
         const p=game.parry;
         const focused=p&&!p.ready&&!game.watchArmy&&game.phase==='running';
-        const rate=focused?(game.parryTime(p.foe)>p.window ? .7 : .35):speed;
+        // Ease into slow motion before Space, then stretch the gold cue.
+        const warning=!p&&game.incoming()?.left;
+        const rate=focused?(game.parryTime(p.foe)>p.window ? .6 : .31):
+          warning&&warning<.85 ? .82 : speed;
         if(!coach.waiting(step))game.tick(step*(game.phase==="command"?1:rate));
       }
     }
@@ -945,6 +988,7 @@
         if(event.kind==='trial'){notify(event.text,1100);chime([440,660],.04);}
         combatSound(event);lastCombatSound=event.id;
       }
+      fieldSounds(step);
       const inField=pilot.draw();
       if(!inField)field.draw(game,now/1000);
       coach.draw(now,inField);

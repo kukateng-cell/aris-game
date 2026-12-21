@@ -68,7 +68,7 @@ async function check(browser,mobile){
   assert.equal(fresh.practiceXP.ranger,0);
   await click('#home-enter');
   await page.waitForSelector('#lesson-hud.training');
-  assert.match(await page.innerText('#lesson-heading'),mobile?/搖桿/:/WASD/);
+  assert.match(await page.innerText('#lesson-heading'),mobile?/搖桿/:/WASD|按住 W 前進/);
   if(mobile){
     await page.waitForSelector('#pilot-pad');
     const pad=await page.locator('#pilot-pad').boundingBox();

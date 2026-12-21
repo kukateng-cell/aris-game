@@ -50,13 +50,17 @@ class FirstPerson {
     this.suspended=false;this.lockPending=false;this.lockWanted=false;this.lockMessage='';this.wasLocked=false;this.lockRequest=0;
     const blocked=()=>!this.active() || this.suspended || document.querySelector('dialog[open]') ||
       this.requiresLock && !game.journey && document.pointerLockElement!==this.canvas;
-    const sync=()=>{
+    const sync=(cancel=false)=>{
+      const held=game.input.attack;
       const has=k=>Number(this.keys.has(k));
       game.input={forward:forward+has('KeyW')-has('KeyS'),side:side+has('KeyD')-has('KeyA'),
-        turn:has('ArrowRight')-has('ArrowLeft'),attack:!!(has('KeyJ') || this.mouseAttack || attacks.size)};
+        turn:has('ArrowRight')-has('ArrowLeft'),manualBasic:true,attack:!!(has('KeyJ') || this.mouseAttack || attacks.size)};
+      if(cancel)game.cancelBasic?.();
+      else if(held&&!game.input.attack)game.releaseBasic?.();
+      else if(!held&&game.input.attack)game.beginBasic?.();
       this.lookBack=this.keys.has('KeyQ');
     };
-    this.clear=()=>{this.keys.clear();attacks.clear();pointer=null;resetStick();this.mouseAttack=false;game.tapAttack=false;game.tapSkill=false;game.tapAux=null;game.tapEvade=null;const hero=game.units?.[game.captain];if(hero)hero.queuedAction=null;sync();};
+    this.clear=()=>{this.keys.clear();attacks.clear();pointer=null;resetStick();this.mouseAttack=false;game.tapAttack=false;game.tapSkill=false;game.tapAux=null;game.tapEvade=null;const hero=game.units?.[game.captain];if(hero)hero.queuedAction=null;sync(true);};
     this.release=()=>{this.clear();this.lockPending=false;this.lockWanted=false;this.lockRequest++;clearTimeout(this.lockTimer);if(document.pointerLockElement===this.canvas)document.exitPointerLock();};
     const loseFocus=()=>{
       if(this.requiresLock && this.active())this.suspended=true;
@@ -95,7 +99,6 @@ class FirstPerson {
       if(e.code==='KeyR'||e.code==='KeyT'){e.preventDefault();if(!e.repeat)game.tapAux=e.code==='KeyR'?'secondary':'ultimate';return;}
       if(['ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();if(!e.repeat)game.tapEvade='ability';return;}
       if(!['KeyW','KeyS','KeyD','KeyA','ArrowRight','ArrowLeft','KeyJ','KeyQ'].includes(e.code))return;
-      if(e.code==='KeyJ'&&!e.repeat)game.tapAttack=true;
       e.preventDefault();this.keys.add(e.code);sync();
     });
     window.addEventListener('keyup',e=>{this.keys.delete(e.code);sync();});
@@ -148,7 +151,7 @@ class FirstPerson {
       if((game.journey||game.parry)&&e.pointerType==='mouse')return;
       if(e.pointerType==='mouse' && e.button===2){e.preventDefault();game.tapSkill=true;return;}
       if(e.pointerType==='mouse' && e.button!==0)return;
-      if(e.pointerType==='mouse' && document.pointerLockElement===this.canvas){this.mouseAttack=true;game.tapAttack=true;sync();return;}
+      if(e.pointerType==='mouse' && document.pointerLockElement===this.canvas){this.mouseAttack=true;sync();return;}
       if(pointer!==null)return;
       trackTouch(e);
     };
@@ -167,6 +170,7 @@ class FirstPerson {
       if(pointer===e.pointerId)pointer=null;
     };
     document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse' && e.button===0){this.mouseAttack=false;sync();}});
+    document.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse'){this.mouseAttack=false;sync(true);}});
     this.canvas.oncontextmenu=e=>{if(this.active())e.preventDefault();};
     for(const b of document.querySelectorAll('#combat-hud [data-key]')){
       b.onpointerdown=e=>{
@@ -174,14 +178,14 @@ class FirstPerson {
         if(blocked()||game.parry)return;
         b.setPointerCapture(e.pointerId);
         const key=b.dataset.key;
-        if(key==='KeyJ'){game.tapAttack=true;attacks.add(e.pointerId);}
+        if(key==='KeyJ'){attacks.add(e.pointerId);}
         else if(key==='KeyE')game.tapSkill=true;
         else if(key==='KeyR'||key==='KeyT')game.tapAux=key==='KeyR'?'secondary':'ultimate';
         else if(key==='ShiftLeft')game.tapEvade='ability';
         sync();
       };
       b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
-        if(attacks.delete(e.pointerId))sync();
+        if(attacks.delete(e.pointerId))sync(e.type!=='pointerup'&&!attacks.size);
       };
     }
     this.trees=[];
@@ -472,6 +476,16 @@ class FirstPerson {
     const aimX=w/2-f*shoulder*distance/(distance+g.aimDistance);
     ctx.moveTo(aimX-9,aimY);ctx.lineTo(aimX-3,aimY);ctx.moveTo(aimX+3,aimY);ctx.lineTo(aimX+9,aimY);
     ctx.moveTo(aimX,aimY-9);ctx.lineTo(aimX,aimY-3);ctx.moveTo(aimX,aimY+3);ctx.lineTo(aimX,aimY+9);ctx.stroke();
+    if(hero.draw?.age>.12){
+      const power=hero.draw.power,full=power===1,color=full?'#98ffdf':'#ffdf86';
+      ctx.save();ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(aimX,aimY,22,0,Math.PI*2);ctx.strokeStyle='#0c1a23be';ctx.lineWidth=6;ctx.stroke();
+      ctx.beginPath();ctx.arc(aimX,aimY,22,-Math.PI/2,Math.PI*(power*2-.5));
+      ctx.strokeStyle=color;ctx.lineWidth=4;ctx.shadowColor=color;ctx.shadowBlur=full?12:3;ctx.stroke();
+      ctx.shadowBlur=0;ctx.fillStyle='#10221eef';ctx.fillRect(aimX-49,aimY+30,98,23);
+      ctx.fillStyle=color;ctx.font='bold 13px system-ui';ctx.textAlign='center';
+      ctx.fillText(full?'鬆開 · 兩倍傷害':'蓄力 '+Math.round(power*100)+'%',aimX,aimY+46);ctx.restore();
+    }
     const attack=hero.attackAnimation;
     if(attack&&!attack.struck||hero.recovery){
       const amount=hero.recovery?hero.recovery.left/hero.recovery.total:Math.min(1,attack.age/attack.hitAt);

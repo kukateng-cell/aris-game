@@ -17,6 +17,15 @@ function endless(wave=10){
 }
 const swipe={left:[-36,0],right:[36,0],up:[0,-36]};
 
+{
+  const {g,hero,boss}=endless();
+  g.beginBasic();
+  assert.ok(g.beginParry());
+  assert(!hero.draw);
+  g.tick(g.parryTime(boss)-.42);
+  g.swipeParry(-36,0);
+  assert.ok(g.parry.ready&&!g.parry.perfect);
+}
 for(const stage of [5,6,8,9,10]){
   const g=setup(stage),hero=g.units[0];
   for(const foe of g.mobs){

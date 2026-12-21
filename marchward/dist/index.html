@@ -28,6 +28,8 @@
   <script defer src="hands.js"></script>
   <script defer src="firstperson.js"></script>
   <script defer src="lessons.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="vignettes.js"></script>
   <script defer src="story.js"></script>
   <script defer src="hall-walk.js"></script>
   <script defer src="hall.js"></script>
@@ -54,6 +56,7 @@
       <button id="upload" aria-keyshortcuts="F"><kbd>F</kbd><span>上傳意識</span><i data-icon="arrow"></i></button>
     </div>
     <footer class="night-tools">
+      <button class="scene-link" id="music-settings"><i data-icon="music"></i>配樂</button>
       <button class="scene-link" id="night-log"><i data-icon="book"></i>值班手記</button>
       <button class="scene-link" id="night-radio"><i data-icon="music"></i>收音機</button>
       <button class="scene-link" id="night-ending" hidden><i data-icon="feather"></i>現代後記</button>
@@ -68,6 +71,7 @@
         <nav>
           <button class="scene-link" id="home-guide"><i data-icon="guide"></i>玩法指南</button>
           <button class="scene-link" id="home-codex"><i data-icon="book"></i>英雄圖鑑</button>
+          <button class="scene-link" id="hall-music"><i data-icon="music"></i>配樂</button>
           <button class="scene-link" id="home-sound"></button>
           <button class="scene-link" id="disconnect" aria-keyshortcuts="Escape"><i data-icon="reset"></i>返回現代</button>
         </nav>
@@ -100,7 +104,7 @@
       </section>
       <section class="depart" aria-label="選擇戰場">
         <button id="home-story">
-          <small><i data-icon="book"></i>劇情戰役</small>
+          <small><i data-icon="book"></i>劇情戰役 · 短片</small>
           <strong>第七盞燈</strong><span id="story-bookmark"></span>
         </button>
         <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><span id="quick-goal" hidden></span><i data-icon="arrow"></i></button>

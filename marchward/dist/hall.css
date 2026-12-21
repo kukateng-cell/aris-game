@@ -399,3 +399,14 @@
   .first-steps{padding:7px 10px;margin-top:8px}
   .first-steps p,.reset-warning{font-size:13px}
 }
+
+#dialog[data-view=music]{width:min(95vw,480px)}
+.music-settings label{display:block;color:#245b48;margin:1em 0}
+.music-settings input{display:block;width:100%;accent-color:#245b48;margin-top:.6em}
+.music-settings a{color:#81462b}
+.music-settings p{line-height:1.65}
+@media(max-height:420px){
+  #dialog[data-view=music] .dialog-body{padding:12px 18px}
+  .music-settings label,.music-settings p,.music-settings .dialog-actions{margin:5px 0;font-size:13px}
+  .music-settings h2{font-size:21px}
+}

@@ -165,7 +165,7 @@ const MarchStory=(()=>{
       if(last){
         const ending=endings[state.ending];
         name=ending[0];setting=ending[1];
-        lines=[['you',ending[2]],['sister','青魚燈的鱗，還差一片。筆拿來，這一回我們一起畫。']];
+        lines=[['you',ending[2]],['sister','青魚燈的鱗，還差一片。筆拿來，這一回我們一起畫。'],['you','我畫到一半，筆尖碰上她的。我們把那片鱗畫成了一扇小小的水門。']];
       }
       const buttons=[action('index','章節'),last?action('coda','現代後記'):action('home','英雄殿')];
       const goals=[];
@@ -203,11 +203,14 @@ const MarchStory=(()=>{
       const dialogue=lines.map(([key,line])=>'<div class="ink-speech"><b>'+cast[key][0]+'<small>'+cast[key][1]+'</small></b><p>'+line+'</p></div>').join('');
       const light=MarchGame.provinces.filter(p=>cleared(p.id)).length;
       const lamps=Array.from({length:7},(_,i)=>'<i class="'+(i<light?'lit':'')+'"></i>').join('');
-      show('<article class="ink-scene"><aside class="ink-art ink-land-'+(id===28?2:id%3)+'">'+
+      show('<header class="river-heading"><span>第七盞燈　／　'+number(id)+'　'+(last?'尾聲':after?'戰後':'戰前')+'</span><b>'+name+'</b></header>'+
+        RiverTheatre.markup+'<footer class="river-actions">'+buttons.join('')+'</footer>'+
+        '<article class="ink-scene"><aside class="ink-art ink-land-'+(id===28?2:id%3)+'">'+
         '<small>江溯的記憶　／　第七盞燈</small>'+portrait+'<div><div class="ink-lights">'+lamps+'</div>東境燈火　'+light+' / 7</div></aside>'+
         '<section class="ink-page"><small>卷頁 '+number(id)+' ／ '+s.name+'　·　'+(last?'尾聲':after?'戰後':'戰前')+'</small>'+
         '<h2 id="dialog-title">'+name+'</h2><p class="ink-setting">'+setting+'</p>'+dialogue+
-        (goals.length?'<p class="ink-goal">'+goals.join(' ')+'</p>':'')+'<footer>'+buttons.join('')+'</footer></section></article>');
+        (goals.length?'<p class="ink-goal">'+goals.join(' ')+'</p>':'')+'</section></article>');
+      RiverTheatre.attach(id,after,last?state.ending:null,state.ferry,light,ui);
     }
     function click(key){
       if(key==='index')contents();

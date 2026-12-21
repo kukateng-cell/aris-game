@@ -311,7 +311,7 @@ const FieldFigures=(()=>{
     const gait=time*(o.chargeLeft||o.evade?13:8)+(o.id||0),step=moving?Math.sin(gait):0;
     const evade=o.evade?o.evade.age/o.evade.total:0,ev=Math.sin(evade*Math.PI),mounted=type==='knight';
     const anim=o.skillMotion,age=time-(anim?.start??-10),sweep=age>=0&&age<.74?Math.sin(age/.74*Math.PI):0;
-    const basic=o.attackAnimation,attack=basic?(basic.struck?
+    const basic=o.attackAnimation,attack=o.draw?.power?o.draw.power:basic?(basic.struck?
       Math.max(0,1-(basic.age-basic.hitAt)/(basic.duration-basic.hitAt)):
       Math.pow(basic.age/basic.hitAt,type==='ranger'?1:2)):Math.max(0,1-(time-(o.swing??-10))/.42);
     const ready=o.action==='windup'||o.cast,cast=ready?.72+.17*Math.sin(time*6):sweep;

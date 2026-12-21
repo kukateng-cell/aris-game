@@ -50,6 +50,25 @@ for(const type of Object.keys(MarchGame.types)){
   assert.equal(g.events.filter(e=>e.kind==='swing').length,1,'one tap produces one release');
   assert.equal(u.attackAnimation,null);
 }
+for(const type of Object.keys(MarchGame.types)){
+  for(const duration of [0,.1,.6,1.2]){
+    const g=heroArena('guard'),u=g.units[0];u.type=type;
+    g.input={manualBasic:true,attack:true};
+    g.beginBasic();
+    control(g,duration);
+    assert.equal(g.target.hp,1000);
+    const power=u.draw.power;
+    if(duration<=.1)assert.equal(power,0);
+    else if(duration>=1)assert.equal(power,1);
+    else assert(power>0&&power<1);
+    g.input.attack=false;g.releaseBasic();control(g,3);
+    assert.equal(g.mobs[0].hp,1000-Math.round(g.basicDamage(type)*(1+power)),type);
+    assert.equal(g.events.filter(e=>e.kind==='swing').length,1);
+    g.beginBasic();control(g,1.2);g.cancelBasic();g.releaseBasic();control(g,1);
+    assert.equal(g.events.filter(e=>e.kind==='swing').length,1);
+  }
+}
+console.log('PASS tap, partial, full, and cancelled charge for all seven heroes');
 const cancelled=heroArena('ranger');
 cancelled.tapAttack=true;control(cancelled,.25);assert.ok(cancelled.beginEvade('roll'));control(cancelled,.7);
 assert.equal(cancelled.mobs[0].hp,1000);assert.equal(cancelled.units[0].attackAnimation,null);

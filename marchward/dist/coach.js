@@ -36,14 +36,14 @@ const TrainingCoach=(()=>{
         const d=press?smooth(progress*2)*18:0;
         disc(c,240+(action==='turn'?d*direction:0),50-(action==='move'?d:0),11,col);
       }else disc(c,240,50,press?14:10,col);
-      label(c,240,85,({move:'推動',turn:'滑動',basic:'長按',primary:'技能',mobility:'位移'})[action],15,col);
+      label(c,240,85,({move:'推動',turn:'滑動',basic:press?'按住':'鬆開',primary:'技能',mobility:'位移'})[action],15,col);
     }else if(action==='basic'||action==='turn'){
       const dx=action==='turn'?20*(progress-.5)*direction:0;
       box(c,222+dx,18,36,52,17,col);box(c,225+dx,21,30,46,14,ink);
       if(action==='basic')box(c,225,21+down,14,21-down,6,col);
       else chevron(c,240+9*direction+dx,44,direction<0?Math.PI:0,7,gold);
       line(c,[[240+dx,19],[240+dx,40]],col,2);
-      label(c,240,85,action==='turn'?'轉向':'長按',15,col);
+      label(c,240,85,action==='turn'?'轉向':press?'按住':'鬆開',15,col);
     }else{
       const key=action==='move'?'W':action==='primary'?'E':'Shift';
       box(c,213,32,54,52,7,'#558478');box(c,213,27+down,54,48,7,col);
@@ -63,7 +63,7 @@ const TrainingCoach=(()=>{
     const spec=MarchGame.types[type],kind=spec.mobility.kind,ranged=spec.range>7;
     const charge=skill&&(type==='guard'||type==='knight'),heal=skill&&type==='warden';
     const time=t-.32,travel=smooth(time/1.26),phase=clamp(time/.84);
-    const windup=skill?MarchGame.skillbook[type][0].windup:.45;
+    const windup=skill?MarchGame.skillbook[type][0].windup:1.1;
     const strike=time-windup,impact=strike-(charge?.52:ranged?.3:0);
     const hit=!move&&!dodge&&!turn&&!heal&&impact>=0&&impact<.52;
     const recoil=hit?Math.sin(impact/.52*Math.PI):0;
@@ -113,7 +113,7 @@ const TrainingCoach=(()=>{
       line(c,[[target+Math.sin(a)*r,49+Math.cos(a)*r],[target+Math.sin(a)*(r+7),49+Math.cos(a)*(r+7)]],gold,3);
     }
     c.restore();
-    inputIcon(c,action,time>0&&time<(move||turn?1.25:skill||dodge?.4:1.45),travel,touch,direction);
+    inputIcon(c,action,time>0&&time<(move||turn?1.25:skill||dodge?.4:1),travel,touch,direction);
     if(success){
       disc(c,240,55,29,ink);disc(c,240,55,26,mint);
       line(c,[[226,55],[237,65],[255,44]],ink,6);
@@ -186,7 +186,7 @@ const TrainingCoach=(()=>{
       if(!enabled||!game.stage.training||game.phase!=='running'||game.paused||game.journey)return false;
       const u=game.units[0],k=game.input;
       const busy=k.forward||k.side||k.attack||k.skill||k.turn||game.tapAttack||game.tapSkill||game.tapEvade||
-        u.attackAnimation||u.evade||u.chargeLeft||u.recovery||u.queuedAction||u.nextAttack>0||
+        u.draw||u.pendingPower!=null||u.attackAnimation||u.evade||u.chargeLeft||u.recovery||u.queuedAction||u.nextAttack>0||
         game.waveRest!=null||!game.mobs.some(m=>m.hp);
       idle=busy?0:idle+dt;
       return idle>.65&&game.defeated===0&&!game.lessonUsed.primary&&!game.lessonUsed.mobility;
@@ -243,7 +243,7 @@ const TrainingCoach=(()=>{
         visible(false);mark(journey&&touch?$('pilot-pad'):null,now,'push');return;
       }
       const next=needSpecial&&game.stageIndex===8?'mobility':turn?'turn':needSpecial?'primary':
-        first&&!moved&&!hit&&!game.defeated?'move':canHit?'basic':'move';
+        first&&!moved&&!hit&&!game.defeated&&!u.draw?'move':canHit?'basic':'move';
       if(action!==next){
         action=next;start=now;lastFrame=0;
         demo.dataset.action=action;
@@ -253,7 +253,7 @@ const TrainingCoach=(()=>{
       if(hide.textContent!==title)hide.textContent=title;
       const hint=action==='turn'?(touch?'滑動畫面':'移動滑鼠')+(turn>0?'向右轉':'向左轉'):
         action==='move'?(touch?'向上推搖桿':'按住 W 前進'):
-        action==='basic'?(touch?'長按右下角「普攻」':'長按滑鼠左鍵普攻'):
+        action==='basic'?(u.draw?.power===1?'鬆開，打出重擊':touch?'長按普攻再鬆開':'長按左鍵再鬆開'):
         action==='primary'?(touch?'點「技能」':'按 E ')+MarchGame.types[u.type].skill:
         (touch?'點「位移」':'按 Shift ')+MarchGame.types[u.type].mobility.short;
       if($('lesson-heading').textContent!==hint)$('lesson-heading').textContent=hint;

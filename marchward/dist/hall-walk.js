@@ -233,7 +233,9 @@ const HallWalk=(()=>{
       if(moved>.0001){
         person.heading=Math.atan2(next.x-person.x,next.z-person.z);
         person.x=next.x;person.z=next.z;
+        const stride=Math.floor(view.g.elapsed*8/Math.PI);
         view.g.elapsed+=moved*.37;
+        if(Math.floor(view.g.elapsed*8/Math.PI)!==stride)ui.foley({kind:'step',stone:true});
       }
       person.action=moved>.0001?'march':'idle';
       if(moved||wasMoving||resized||arrived){

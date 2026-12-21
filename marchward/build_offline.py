@@ -9,7 +9,7 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent
 DIST = PROJECT / "dist"
 OUTPUT = PROJECT.parent / "行军手记.html"
-MIME = {".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml"}
+MIME = {".mp3": "audio/mpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml"}
 
 
 def read(name):
@@ -60,6 +60,7 @@ def main():
             '`url("${marchwardFiles[art]}")`',
         )
         js = js.replace('`assets/${unit.type}.webp`', "marchwardFiles[unit.type+'.webp']")
+        js = js.replace('`assets/${name}.mp3`', "marchwardFiles[name+'.mp3']")
         js = js.replace("`assets/${TYPES[type].art || type+'.webp'}`", "marchwardFiles[TYPES[type].art || type+'.webp']")
         if "assets/" in js or re.search(r"\b(?:fetch|importScripts|XMLHttpRequest)\s*\(", js):
             raise ValueError(f"Unbundled runtime reference in {name}")
