@@ -57,11 +57,19 @@ const HeroHands=(()=>{
     }
 
     // The cuff tapers into the actual wrist, not the centre of the prop.
-    function forearm(x,y,side,size,armour=true){
-      const dx=side*Math.min(W*.42,500)-x,dy=H*.64-y;
+    function forearm(x,y,side,size,armour=true,poleGrip=false){
+      const elbow=poleGrip?(side>0?355:390):500;
+      const dx=side*Math.min(W*.42,elbow)-x,dy=H*.64-y;
       place(x,y,Math.atan2(-dx,dy),size,()=>{
-        shape('M-20 -6 Q-38 45 -55 205 L-86 1600 L86 1600 L54 192 Q30 42 20 -6Z',across(-56,56,green));
-        for(let i=0;i<5;i++)place(0,183+i*35,i%2?-.17:.14,1,()=>{
+        if(poleGrip){
+          // Perspective widens the sleeve as the elbow approaches the camera.
+          shape('M-20 -6 L-46 132 Q-58 158 -60 201 L-74 228 L-68 255 Q-99 288 -92 327 Q-120 376 -117 427 L-230 1600 H230 L116 406 Q131 351 92 318 Q106 277 70 254 L78 220 L54 179 L21 -6Z',across(-101,110,green));
+          shape('M-69 229 Q0 287 78 220 Q8 310 -69 229 M-92 320 Q-69 367 61 323 Q-67 388 -92 320 M-109 405 Q-12 419 90 363 Q4 442 -109 405Z','#12272196',null);
+          shape('M-89 286 Q-6 329 92 284 L97 311 Q-6 363 -92 311Z',across(-92,96,hide));
+          shape('M-85 297 Q-8 342 90 298',null,brass,3);
+          for(const k of [-1,0,1])stud(k*52,322-k*k*9,3.8);
+        }else shape('M-20 -6 Q-38 45 -55 205 L-86 1600 L86 1600 L54 192 Q30 42 20 -6Z',across(-56,56,green));
+        for(let i=0;i<(poleGrip?2:5);i++)place(0,183+i*35,i%2?-.17:.14,1,()=>{
           shape('M-52 -13 Q-15 22 53 -7 L56 4 Q-18 39 -52 -13Z','#16292199',null);
           shape('M-48 -9 Q-2 13 48 -6',null,'#90a078',1.4);
         });
@@ -176,14 +184,85 @@ const HeroHands=(()=>{
       }
     }
 
+    // The leading hand is palm down. The rear hand cups the shaft from
+    // below. Both cuffs attach at the heel of the hand, clear of the wood.
+    function poleHand(point,rotation,leading){
+      const {x,y,size}=point,side=leading?-1:1;
+      const wx=leading?-22:39,wy=leading?49:41;
+      forearm(x+size*(wx*Math.cos(rotation)-wy*Math.sin(rotation)),
+        y+size*(wx*Math.sin(rotation)+wy*Math.cos(rotation)),side,size,true,true);
+      const seam='#deb277',edge='#452819';
+      return front=>place(x,y,rotation,size,()=>{
+        if(!front){
+          shape(leading?'M-46 5 Q-48 -23 -29 -25 L20 -28 Q47 -26 45 4 L34 29 L0 47 L-43 38Z':
+            'M-43 4 Q-47 -24 -28 -27 L22 -27 Q45 -25 48 -1 L59 35 L21 59 Q-27 53 -43 4Z',across(-45,44,hide));
+          if(leading){
+            shape('M4 30 Q28 39 42 17 Q49 3 41 -6 L24 0 L-1 19Z',across(26,45,skin),edge);
+          }
+          return;
+        }
+        if(leading){
+          // Back of the left glove. The finger tips disappear on the far side.
+          shape('M-46 47 Q-53 20 -45 -8 L-33 -23 Q-4 -36 28 -27 Q51 -22 41 5 L29 21 Q13 35 2 59Z',gradient(-8,-22,7,50,hide));
+          for(let i=0;i<4;i++){
+            const k=[.82,.97,1.05,1][i];
+            place(-35+i*20,[-15,-20,-22,-20][i],.08+i*.045,k,()=>{
+              shape('M-10 19 L-11 0 Q-10 -12 0 -12 Q10 -12 10 -3 L11 14Z',gradient(0,-11,0,11,skin),edge);
+              shape('M-8 -5 Q0 -11 7 -5',null,'#ffe0ad',1.7);
+              shape('M-9 0 Q0 -4 9 0 L11 19 L-10 18Z',across(-10,10,hide));
+              shape('M-7 4 Q0 0 7 4',null,seam,1.2);
+            });
+          }
+          shape('M-44 5 Q-11 -10 31 -4 L26 16 L-3 42 L-40 35Z',gradient(-10,0,0,38,green));
+          shape('M-38 8 Q-8 -4 24 0 L20 14 L-5 36 L-35 30Z',null,seam,1.5);
+          shape('M-14 6 L1 12 L-15 25 L-26 17Z',across(-25,-2,gold));
+          stud(-34,13,2.6);stud(13,7,2.6);
+          shape('M-49 34 Q-27 47 6 46 L0 60 Q-31 57 -48 46Z',across(-46,3,hide));
+          shape('M-44 42 Q-24 51 1 51',null,seam,1.5);
+        }else{
+          // Curled fingers overlap the near face. The opposing thumb lies
+          // across the index finger and runs towards the spearhead.
+          shape('M-34 10 Q-34 41 17 57 L51 58 L63 22 Q57 13 44 9 L26 3Z',across(-28,52,hide));
+          shape('M-4 26 L30 14 L57 21 L48 49 L24 52Z',across(4,57,green));
+          shape('M5 28 L31 19 L51 25 L44 44 L25 47Z',null,seam,1.3);stud(36,35);
+          for(let i=3;i>=0;i--){
+            place(-31+i*20,[-17,-19,-17,-12][i],.04+i*.055,[1,1.04,.98,.83][i],()=>{
+              shape('M-10 4 Q-10 -9 -1 -10 Q9 -11 11 1 L12 22 Q10 32 0 32 Q-11 31 -10 20Z',gradient(-7,-9,3,30,skin),edge,1.4);
+              shape('M-7 1 Q-4 -8 5 -5',null,'#ffe3b8',1.7);
+              shape('M-8 6 Q-1 3 8 7 M-6 10 Q-2 8 3 9',null,'#935133',1);
+              shape('M-10 17 Q0 13 11 17 L11 28 Q9 37 0 36 Q-10 34 -10 26Z',across(-10,10,hide),edge);
+              shape('M-7 21 Q0 17 9 21',null,seam,1.3);
+            });
+          }
+          shape('M24 37 Q5 45 -14 26 L-40 13 Q-55 10 -51 -3 Q-47 -12 -36 -9 L-9 0 Q15 6 26 21Z',gradient(-6,-9,-18,28,skin),edge,1.8);
+          shape('M-48 2 Q-50 -8 -42 -7 L-33 -4 L-36 6 L-44 5Z','#f6c698','#ab6547',1);
+          shape('M-42 -6 L-36 -4 M-24 -2 Q-10 1 -6 5',null,'#ffe6b9',1.6);
+          shape('M-21 13 L-17 5 M-17 14 L-14 9',null,'#955232',1.2);
+          shape('M0 3 Q17 7 32 22 L42 33 L29 48 L11 40 L-7 23Z',across(-4,34,hide));
+          shape('M4 10 L-1 22 L16 36 L28 41',null,seam,1.5);
+        }
+      });
+    }
+
     function pole(){
       const mounted=type==='knight',rush=mounted&&hero.chargeLeft>0?clamp((2-hero.chargeLeft)*3)*clamp(hero.chargeLeft*5):0;
-      const lunge=Math.max(strike,rush);
-      const rear=[Math.min(W*.235,334)+cock*65-lunge*123,H*.257+cock*31-lunge*78];
-      const tip=[-226+cock*160+232*lunge+75*brace,35+cock*49-40*lunge-72*brace];
-      const dx=tip[0]-rear[0],dy=tip[1]-rear[1],len=Math.hypot(dx,dy);
-      const angle=Math.atan2(dx,-dy),q=.66-.14*lunge;
-      const front=[rear[0]+dx*q,rear[1]+dy*q];
+      // Finish the extension on the hit frame. Releasing a charged strike
+      // continues from the same wind-up position.
+      const drive=a?ease((t/contact-.78)/.22):0;
+      const wind=ready*(1-drive),lunge=Math.max(drive*(1-follow),rush);
+      const focal=780,z=565-60*wind+195*lunge;
+      const x=Math.min(176,W*.15)+4*wind+8*lunge,y=155-10*wind+Math.min(48,(H-720)*.12);
+      const vx=-.60+.11*wind+.482*lunge+.09*brace,vy=-.056+.042*wind-.036*lunge-.105*brace;
+      const vz=Math.sqrt(1-vx*vx-vy*vy);
+      // Project fixed stations on a single rigid shaft from camera space.
+      function project(d){
+        const size=focal/(z+d*vz);
+        return {x:(x+d*vx)*size,y:(y+d*vy)*size,size};
+      }
+      const rear=project(0),front=project(510),tip=project(1840);
+      const dx=rear.x-tip.x,dy=rear.y-tip.y,len=Math.hypot(dx,dy);
+      const angle=Math.atan2(dy,dx),gripGap=Math.hypot(rear.x-front.x,rear.y-front.y);
+      const blade=Math.min(.92,(len-gripGap-54*front.size)/138);
       if(mounted){
         place(-85,H*.5-bob-dip+(mobile?28:0),0,1,()=>{
           shape('M-102 10 L-76 -87 L-69 -145 L-41 -104 Q0 -119 38 -103 L67 -145 L72 -86 L102 10Z',across(-90,90,['#533822','#967355','#b9986b','#61432e']));
@@ -199,23 +278,37 @@ const HeroHands=(()=>{
         }
         grip(-235,H*.28,-.5,-1,1,()=>shape('M-9 -43 L9 -43 L9 52 L-9 52Z',across(-9,12,hide)));
       }
-      const backHand=fist(...rear,angle,1,1.26-.24*lunge);
-      const frontHand=mounted?null:fist(...front,angle,-1,.89-.13*lunge);
-      backHand(false);frontHand?.(false);
-      place(...rear,angle,1,()=>{
-        const end=-len+98*(1-.36*lunge);
-        ctx.beginPath();ctx.moveTo(-24,W);ctx.lineTo(-7,end);ctx.lineTo(7,end);ctx.lineTo(24,W);ctx.closePath();
-        ctx.fillStyle=across(-14,14,resonant?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
-        for(const loc of mounted?[0]:[0,-len*q]){
-          for(let j=-6;j<7;j++){
-            const y=loc+j*9,r=loc?11:14;
-            line([[-r,y+3],[r,y-3]],'#402a20',9);
-            line([[-r,y],[r,y-6]],'#95643b',1.5);
-          }
-          for(const offset of [-61,61])line([[-14,loc+offset],[14,loc+offset]],brass,5);
+      const frontHand=mounted?null:poleHand(front,angle,true);
+      const backHand=poleHand(rear,angle,false);
+      frontHand?.(false);backHand(false);
+      place(rear.x,rear.y,angle,1,()=>{
+        const start=-len+100*blade,r=12*rear.size;
+        const radius=d=>r+12*(rear.size-tip.size)*d/len;
+        const wood=resonant?alloy:['#382119','#a36739','#e5b16c','#8e5233','#40271c'];
+        // Taper the wood and its highlights by the same depth ratio as the grips.
+        const band=(low,high,fill,stroke)=>{
+          ctx.beginPath();ctx.moveTo(start,low*radius(start));ctx.lineTo(W,low*radius(W));
+          ctx.lineTo(W,high*radius(W));ctx.lineTo(start,high*radius(start));ctx.closePath();
+          ctx.fillStyle=fill;ctx.fill();
+          if(stroke){ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();}
+        };
+        band(-1,1,gradient(0,-r,0,r,wood),true);
+        band(-.61,-.36,'#fff1b04d');band(.52,.96,'#1c121758');
+        for(const loc of mounted?[0]:[0,-gripGap]){
+          const size=radius(loc)/12;
+          place(loc,0,0,size,()=>{
+            for(let j=-6;j<=6;j++){
+              const d=j*9;
+              line([[d-3,-11],[d+3,11]],'#38231b',9);
+              line([[d-5,-12],[d+1,12]],'#a9794d',1.6);
+            }
+            for(const d of [-63,63])place(d,0,0,1,()=>{
+              shape('M-3 -14H3V14H-3Z',gradient(0,-14,0,14,gold));
+            });
+          });
         }
       });
-      place(...tip,angle,1-.36*lunge,()=>{
+      place(tip.x,tip.y,angle-Math.PI/2,blade,()=>{
         shape('M0 0 L23 75 L12 102 L-12 102 L-23 75Z',across(-22,22,metal),ink,2);
         shape('M0 2 L-15 76 L0 98Z','#ebefda',null);
         shape('M0 2 L16 76 L0 98Z','#70858b',null);
@@ -230,10 +323,12 @@ const HeroHands=(()=>{
           for(const y of [101,109,126])line([[-14,y],[14,y]],mounted?'#f8c46a':inlay,3);
           return;
         }
-        const drift=motion*Math.sin(time*4)*6;
-        place(10,114,drift*.018,1,()=>{
-          shape('M0 0 Q43 23 71 2 L57 22 L77 25 Q28 36 0 14Z',mounted?'#2c6378':'#b04029','#632d20');
-          shape('M1 6 Q30 24 57 15',null,'#ffcc77',2);
+        const drift=motion*Math.sin(time*4)*.07;
+        place(-7,118,.89+drift+.20*wind+.18*lunge,1,()=>{
+          const red=mounted?'#2c6378':'#a53521';
+          shape('M0 0 Q-29 30 -8 88 L-20 72 L-13 107 Q-48 54 -9 -4Z',red,'#48271f');
+          shape('M-8 1 Q-44 49 -24 83 L-37 73 L-38 91 Q-58 33 -12 -2Z',red,'#572e25');
+          shape('M-8 6 Q-26 33 -14 69 M-14 7 Q-44 39 -37 65',null,mounted?'#76c8d9':'#eb8052',2.5);
         });
       });
       frontHand?.(true);backHand(true);

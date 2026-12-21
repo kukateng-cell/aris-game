@@ -9,7 +9,12 @@ async function main(){
   const locked=async()=>p.waitForFunction(()=>!!document.pointerLockElement && document.getElementById('mouse-lock-overlay').hidden);
   const upload=async()=>{await p.keyboard.press('f');await p.waitForSelector('#home-screen');await walkToHero(p,await p.evaluate(()=>testGame.chosenType));};
   const more=async()=>p.click('#other-modes');
-  const enter=async()=>{await p.locator('#home-enter:visible,#route-enter:visible').click();try{await p.waitForFunction(()=>!!document.pointerLockElement && document.getElementById('mouse-lock-overlay').hidden,{},{timeout:1800});}catch{await p.locator('#capture-mouse').click();await locked();}};
+  const enter=async()=>{await p.locator('#home-enter:visible,#route-enter:visible').click();
+    if(await p.evaluate(()=>testGame.stageIndex===0&&!testGame.completedStages.includes(0))){
+      assert.equal(await p.evaluate(()=>testGame.phase),'command');
+      await p.click('#main-action');
+    }
+    try{await p.waitForFunction(()=>!!document.pointerLockElement && document.getElementById('mouse-lock-overlay').hidden,{},{timeout:1800});}catch{await p.locator('#capture-mouse').click();await locked();}};
   const clear=async()=>{
     await p.evaluate(()=>{const g=testGame;for(let i=0;i<12&&g.phase==='running';i++){
       const living=g.mobs.filter(m=>m.hp);if(!living.length&&g.wave===g.waveCount)break;

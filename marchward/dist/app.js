@@ -202,6 +202,7 @@
     const issued=gathering?game.gatherAt({x,y},lane):game.world&&game.phase==='command'&&lane!==undefined?
       game.orderCompany({x,y},game.company,false,lane):game.aim(unit.id,x,y);
     if (issued) {
+      if(game.world)coach.select(null);
       if(gathering)notify(game.battle.notice,1350);
       else if(!game.world)notify("朝向已調整",1250);
       chime([392,494],.023);
@@ -216,6 +217,7 @@
   function undoOrder(){
     game.gathering=false;
     if(!game.undoOrder())return;
+    coach.select(null);
     if(!Object.values(game.orders).some(o=>o.goal)&&game.elapsed===0)lessonStep=0;
     chime([392,294],.021);updateHUD();
   }
@@ -535,7 +537,7 @@
   }
   function briefing(i){
     const here=!homeVisible&&i===game.stageIndex,allowed=game.canEnterStage(i);
-    const demo=here&&stages[i].training&&!homeVisible?
+    const demo=here&&(stages[i].training||game.world)&&!homeVisible?
       '<div class="dialog-actions">'+dialogButton('coach',coach.enabled?'關閉動作示範':'開啟動作示範',false,'guide')+'</div>':'';
     const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+lessonHint(hint)+'</p></li>').join('');
     const action=here&&!['won','lost'].includes(game.phase)?dialogButton('close','返回戰場',true):allowed?
@@ -562,6 +564,7 @@
     const entries=MarchLessons[game.stageIndex];
     while(lessonStep<entries.length&&entries[lessonStep][2](game))lessonStep++;
     const hidden=homeVisible||lessonStep===entries.length||['won','lost'].includes(game.phase);
+    if($('lesson-hud').classList.contains('march'))return;
     $('lesson-hud').hidden=hidden;
     const lessonTitle=hidden?game.stage.name:entries[lessonStep][0];
     $('touch-lesson').ariaLabel='本關教學 · '+lessonTitle;
@@ -601,8 +604,13 @@
     lastPhase=game.phase; lastResult=""; lastCombatSound=game.eventId;
     buildRoster(); updateHUD(); field.draw(game);
   }
+  function redeploy(i){
+    resetStage(i);
+    if(game.trial)onMainAction();
+    else if(game.world&&game.start()){game.openOrders();updateHUD();}
+  }
   function confirmReset(i) {
-    if (game.phase==="ready" || game.phase==="won" || game.phase==="lost") { resetStage(i); return; }
+    if (game.phase==="ready" || game.phase==="won" || game.phase==="lost") { redeploy(i); return; }
     showDialog(title("REDEPLOYMENT",i===game.stageIndex?"重新部署部隊？":"切換戰役？")+'<p class="dialog-desc">本次戰鬥將結束，角色會回到營地。已取得的經驗與通關紀錄會保留。</p><div class="dialog-actions">'+dialogButton("close","留在戰場")+dialogButton("restart-"+i,"確認部署",true,"camp")+'</div>',"confirm");
   }
   function result() {
@@ -639,7 +647,7 @@
     if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
     if(game.phase==="ready") {if(!game.start()){const reason=game.blockedStart;resetStage(6);notify(reason,4000);return;}chime([261.63,329.63,392]);}
     else if(game.paused) game.togglePause();
-    else if(game.phase==="command") game.resumeCommand();
+    else if(game.phase==="command"){coach.select(null);game.resumeCommand();}
     else if(game.phase==="running" && pilot.suspended) { /* A click below reacquires the mouse. */ }
     else if(game.phase==="running") game.togglePause();
     else result();
@@ -736,7 +744,8 @@
   function enterFromHome(startInCommand=false){
     if(!game.canEnterStage(homeStage))return;
     resetStage(homeStage);homeVisible=false;$('home-screen').hidden=true;$('battle-screen').hidden=false;
-    if((startInCommand===true || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
+    const firstBattle=game.stageIndex===0&&!game.completedStages.includes(0);
+    if((startInCommand===true || firstBattle || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
     else onMainAction();
   }
   function selectHero(type){
@@ -751,13 +760,14 @@
   $('army-orders').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='gather-order')game.gathering=!game.gathering;
-    if(b.dataset.company){game.gathering=false;game.selectCompany(b.dataset.company);}
+    if(b.dataset.company){game.gathering=false;game.selectCompany(b.dataset.company);coach.select(b.dataset.company);}
     if(b.dataset.flag!==undefined){
       const lane=Number(b.dataset.flag),flag=game.battle.flags[lane];
       aim(flag.x,flag.y,lane);
     }
-    if(b.id==='rally-order'){game.gathering=false;game.toggleEscort();}
+    if(b.id==='rally-order'){game.gathering=false;game.toggleEscort();coach.select(null);}
     if(b.id==='watch-army'){
+      coach.select(null);
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
     updateHUD();
@@ -887,9 +897,7 @@
     else if(b.dataset.action==="close")closeDialog();
     else if(b.dataset.action==="gate"){closeDialog();aim(game.target.x,game.target.y);}
     else if(b.dataset.action?.startsWith("restart-")){
-      resetStage(Number(b.dataset.action.slice(8)));
-      if(game.trial){onMainAction();return;}
-      if((game.stage.plain||game.stage.province) && game.start()){game.openOrders();updateHUD();}
+      redeploy(Number(b.dataset.action.slice(8)));
     }
   });
   document.addEventListener("keydown",e=>{
@@ -897,7 +905,7 @@
     if(dialog.open || rotate.open || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     if(e.code==='KeyN'&&$('transfer').hidden){e.preventDefault();MarchMusic.settings(showDialog);return;}
     if(homeVisible)return hall.keydown(e);
-    if(e.code==='KeyH'&&game.stage.training){coach.toggle();return;}
+    if(e.code==='KeyH'&&(game.stage.training||game.world)){coach.toggle();return;}
     if(game.journey){
       if(e.code==='KeyB'){e.preventDefault();result();}
       return;

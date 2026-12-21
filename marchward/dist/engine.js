@@ -908,7 +908,9 @@
       if (this.phase !== "ready") return false;
       if(this.stage.province&&!this.canEnterStage(this.stageIndex)){this.blockedStart='先佔領相連的領地。';return false;}
       if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
-      this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
+      // A march straight ahead should reach the bridge, clear of the riverbank.
+      const facing=this.battle&&!this.stage.plain?this.battle.flags[1]:this.target;
+      this.yaw=Math.atan2((facing.y-this.units[this.captain].y)/ASPECT,facing.x-this.units[this.captain].x);
       if(this.trial)this.yaw=0;
       this.phase = "running";
       this.units[this.captain].nextSkill=0;

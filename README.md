@@ -84,6 +84,10 @@
 
 手機和平板請橫向遊玩。沒有已儲存的視角偏好時，觸控裝置從第三人稱開始。左手拖曳搖桿，右手滑動畫面轉向。點左上「視角」切換第一、第三人稱，或從「選單」切換廣角與標準視野。點「指揮」暫停遊戲，在沙盤選隊並指定目的地。
 
+完成英雄訓練走進首場會戰時，沙盤會先暫停。跟著指示手勢，依次選「盾衛 → 中橋」、「遊弓 → 北灘」、「疾行槍隊 → 南原」。點「觀察行軍」讓部隊出發，或點「返回英雄」親自加入戰鬥。按 `M` 或點「指揮」隨時改令。用 `H` 或「本關教學」開關動作示範。
+
+旗圈內至少要有 3 名友軍，且人數多於敵軍，才能推進佔領。沙盤上的三個燈點代表人數門檻，外圈顯示佔領進度。守住比敵軍更多的旗，敵軍士氣就會下降。敵軍士氣歸零，或擊退所有敵兵和援軍，即可贏得渡河戰。
+
 在會戰沙盤點選隊伍，或用鍵盤 `1`、`2`、`3` 選隊。下令後可預覽各隊路線，按「撤銷」或 `Z` 逐步復原本次暫停期間的軍令，最多保留 32 步。恢復戰鬥後，這批軍令就會生效。
 
 按「全軍集結」或 `G`，再點地面、戰旗或英雄所在位置，所有在場士兵都會往該處集結。這道軍令會取代原本的跟隨和分隊任務，撤銷一次就能還原全部。再按一次「取消選點」可退出選點。
@@ -139,7 +143,7 @@
 
 ## 英雄殿測試與美術
 
-安裝 Playwright Core 和 Chromium 後，在專案根目錄執行 `node marchward/check-coach.cjs`、`node marchward/check-onboarding.cjs`、`node marchward/check-hall.cjs` 與 `node marchward/check-story.cjs`。加上 `--offline` 可測試單檔版。若套件或瀏覽器位於其他目錄，可分別設定環境變數 `MARCHWARD_PLAYWRIGHT` 與 `MARCHWARD_CHROMIUM`。
+安裝 Playwright Core 和 Chromium 後，在專案根目錄執行 `node marchward/check-march-guide.cjs`、`node marchward/check-coach.cjs`、`node marchward/check-onboarding.cjs`、`node marchward/check-hall.cjs` 與 `node marchward/check-story.cjs`。加上 `--offline` 可測試單檔版。若套件或瀏覽器位於其他目錄，可分別設定環境變數 `MARCHWARD_PLAYWRIGHT` 與 `MARCHWARD_CHROMIUM`。
 
 [場景與英雄立繪的檔案及生成提示詞](marchward/ARTWORK.md)
 

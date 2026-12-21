@@ -1338,7 +1338,39 @@ body .scene button.coached:not(#home-heroes button),#battle-screen .coached{
 @keyframes press-w{0%,55%{transform:translateY(3px);background:#92f6dc;box-shadow:0 1px #559587}75%,100%{transform:none}}
 @keyframes step-up{0%,60%,100%{opacity:.24}25%{opacity:1}}
 
+/* Keep the guide outside the tap targets, even on a short landscape phone. */
+.march-preview{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#lesson-hud.march{background:#102e2bf5;border:1px solid #d4ba82;box-shadow:0 3px 12px #171b1933}
+#lesson-hud.march #lesson-count{font-size:12px;line-height:1.4;color:#ffdf94;padding-right:40px}
+#lesson-hud.march #lesson-heading{color:#fff5d2;font-size:17px;margin:5px 0}
+#lesson-hud.march #coach-hide{
+  position:absolute;top:2px;right:3px;font:12px system-ui;color:#ecdfc2;border:0;
+  pointer-events:auto;cursor:pointer;background:none;padding:5px;
+}
+#lesson-hud.march #coach-hide:hover{color:#fff;background:#36574c}
+[data-input=touch] #lesson-hud.march:not([hidden]){
+  display:block;inset:auto auto var(--bottom) var(--left);width:calc(100% - var(--orders) - var(--left) - var(--right) - 12px);
+  max-width:none;transform:none;padding:5px 32px 5px 9px;text-align:left;
+}
+[data-input=touch] #lesson-hud.march #lesson-heading{font-size:13px;line-height:1.4;margin:0}
+[data-input=touch] #lesson-hud.march #lesson-count{font-size:11px;padding:0}
+[data-input=touch] #lesson-hud.march #coach-hide{right:0;top:0;font-size:18px;width:30px;height:30px}
+[data-input=touch] #lesson-hud.march #lesson-hint{display:none}
+[data-input=touch][data-mode=hero] #lesson-hud.march:not([hidden]){
+  inset:calc(var(--head) + 40px) auto auto var(--left);width:max-content;max-width:38%;
+}
+@media(max-height:400px){
+  [data-input=touch][data-mode=orders] #lesson-hud.march #lesson-count{display:none}
+}
+
+[data-input=touch][data-mode=orders]:has(#lesson-hud.march) #map-notice{
+  inset:calc(var(--head) + 2px) auto auto calc(var(--left) + 2px);transform:none;
+  max-width:calc(100% - var(--orders) - var(--left) - var(--right) - 16px);
+  font-size:11px;padding:3px 6px;pointer-events:none;
+}
+
 </style>
+
 
 
 
@@ -2506,7 +2538,9 @@ for (const [name, [type, encoded]] of Object.entries({"arena.webp":["image/webp"
       if (this.phase !== "ready") return false;
       if(this.stage.province&&!this.canEnterStage(this.stageIndex)){this.blockedStart='先佔領相連的領地。';return false;}
       if(!this.canEnterStage(this.stageIndex)){this.blockedStart=this.stageIndex===7?'先通關營地初試，學會主動技能。':this.stageIndex===8?'先完成主動技能演練，學會 專屬位移。':'目前角色需先完成三場技能訓練，才能出征。';return false;}
-      this.yaw=Math.atan2((this.target.y-this.units[this.captain].y)/ASPECT,this.target.x-this.units[this.captain].x);
+      // A march straight ahead should reach the bridge, clear of the riverbank.
+      const facing=this.battle&&!this.stage.plain?this.battle.flags[1]:this.target;
+      this.yaw=Math.atan2((facing.y-this.units[this.captain].y)/ASPECT,facing.x-this.units[this.captain].x);
       if(this.trial)this.yaw=0;
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
@@ -5279,11 +5313,19 @@ const HeroHands=(()=>{
     }
 
     // The cuff tapers into the actual wrist, not the centre of the prop.
-    function forearm(x,y,side,size,armour=true){
-      const dx=side*Math.min(W*.42,500)-x,dy=H*.64-y;
+    function forearm(x,y,side,size,armour=true,poleGrip=false){
+      const elbow=poleGrip?(side>0?355:390):500;
+      const dx=side*Math.min(W*.42,elbow)-x,dy=H*.64-y;
       place(x,y,Math.atan2(-dx,dy),size,()=>{
-        shape('M-20 -6 Q-38 45 -55 205 L-86 1600 L86 1600 L54 192 Q30 42 20 -6Z',across(-56,56,green));
-        for(let i=0;i<5;i++)place(0,183+i*35,i%2?-.17:.14,1,()=>{
+        if(poleGrip){
+          // Perspective widens the sleeve as the elbow approaches the camera.
+          shape('M-20 -6 L-46 132 Q-58 158 -60 201 L-74 228 L-68 255 Q-99 288 -92 327 Q-120 376 -117 427 L-230 1600 H230 L116 406 Q131 351 92 318 Q106 277 70 254 L78 220 L54 179 L21 -6Z',across(-101,110,green));
+          shape('M-69 229 Q0 287 78 220 Q8 310 -69 229 M-92 320 Q-69 367 61 323 Q-67 388 -92 320 M-109 405 Q-12 419 90 363 Q4 442 -109 405Z','#12272196',null);
+          shape('M-89 286 Q-6 329 92 284 L97 311 Q-6 363 -92 311Z',across(-92,96,hide));
+          shape('M-85 297 Q-8 342 90 298',null,brass,3);
+          for(const k of [-1,0,1])stud(k*52,322-k*k*9,3.8);
+        }else shape('M-20 -6 Q-38 45 -55 205 L-86 1600 L86 1600 L54 192 Q30 42 20 -6Z',across(-56,56,green));
+        for(let i=0;i<(poleGrip?2:5);i++)place(0,183+i*35,i%2?-.17:.14,1,()=>{
           shape('M-52 -13 Q-15 22 53 -7 L56 4 Q-18 39 -52 -13Z','#16292199',null);
           shape('M-48 -9 Q-2 13 48 -6',null,'#90a078',1.4);
         });
@@ -5398,14 +5440,85 @@ const HeroHands=(()=>{
       }
     }
 
+    // The leading hand is palm down. The rear hand cups the shaft from
+    // below. Both cuffs attach at the heel of the hand, clear of the wood.
+    function poleHand(point,rotation,leading){
+      const {x,y,size}=point,side=leading?-1:1;
+      const wx=leading?-22:39,wy=leading?49:41;
+      forearm(x+size*(wx*Math.cos(rotation)-wy*Math.sin(rotation)),
+        y+size*(wx*Math.sin(rotation)+wy*Math.cos(rotation)),side,size,true,true);
+      const seam='#deb277',edge='#452819';
+      return front=>place(x,y,rotation,size,()=>{
+        if(!front){
+          shape(leading?'M-46 5 Q-48 -23 -29 -25 L20 -28 Q47 -26 45 4 L34 29 L0 47 L-43 38Z':
+            'M-43 4 Q-47 -24 -28 -27 L22 -27 Q45 -25 48 -1 L59 35 L21 59 Q-27 53 -43 4Z',across(-45,44,hide));
+          if(leading){
+            shape('M4 30 Q28 39 42 17 Q49 3 41 -6 L24 0 L-1 19Z',across(26,45,skin),edge);
+          }
+          return;
+        }
+        if(leading){
+          // Back of the left glove. The finger tips disappear on the far side.
+          shape('M-46 47 Q-53 20 -45 -8 L-33 -23 Q-4 -36 28 -27 Q51 -22 41 5 L29 21 Q13 35 2 59Z',gradient(-8,-22,7,50,hide));
+          for(let i=0;i<4;i++){
+            const k=[.82,.97,1.05,1][i];
+            place(-35+i*20,[-15,-20,-22,-20][i],.08+i*.045,k,()=>{
+              shape('M-10 19 L-11 0 Q-10 -12 0 -12 Q10 -12 10 -3 L11 14Z',gradient(0,-11,0,11,skin),edge);
+              shape('M-8 -5 Q0 -11 7 -5',null,'#ffe0ad',1.7);
+              shape('M-9 0 Q0 -4 9 0 L11 19 L-10 18Z',across(-10,10,hide));
+              shape('M-7 4 Q0 0 7 4',null,seam,1.2);
+            });
+          }
+          shape('M-44 5 Q-11 -10 31 -4 L26 16 L-3 42 L-40 35Z',gradient(-10,0,0,38,green));
+          shape('M-38 8 Q-8 -4 24 0 L20 14 L-5 36 L-35 30Z',null,seam,1.5);
+          shape('M-14 6 L1 12 L-15 25 L-26 17Z',across(-25,-2,gold));
+          stud(-34,13,2.6);stud(13,7,2.6);
+          shape('M-49 34 Q-27 47 6 46 L0 60 Q-31 57 -48 46Z',across(-46,3,hide));
+          shape('M-44 42 Q-24 51 1 51',null,seam,1.5);
+        }else{
+          // Curled fingers overlap the near face. The opposing thumb lies
+          // across the index finger and runs towards the spearhead.
+          shape('M-34 10 Q-34 41 17 57 L51 58 L63 22 Q57 13 44 9 L26 3Z',across(-28,52,hide));
+          shape('M-4 26 L30 14 L57 21 L48 49 L24 52Z',across(4,57,green));
+          shape('M5 28 L31 19 L51 25 L44 44 L25 47Z',null,seam,1.3);stud(36,35);
+          for(let i=3;i>=0;i--){
+            place(-31+i*20,[-17,-19,-17,-12][i],.04+i*.055,[1,1.04,.98,.83][i],()=>{
+              shape('M-10 4 Q-10 -9 -1 -10 Q9 -11 11 1 L12 22 Q10 32 0 32 Q-11 31 -10 20Z',gradient(-7,-9,3,30,skin),edge,1.4);
+              shape('M-7 1 Q-4 -8 5 -5',null,'#ffe3b8',1.7);
+              shape('M-8 6 Q-1 3 8 7 M-6 10 Q-2 8 3 9',null,'#935133',1);
+              shape('M-10 17 Q0 13 11 17 L11 28 Q9 37 0 36 Q-10 34 -10 26Z',across(-10,10,hide),edge);
+              shape('M-7 21 Q0 17 9 21',null,seam,1.3);
+            });
+          }
+          shape('M24 37 Q5 45 -14 26 L-40 13 Q-55 10 -51 -3 Q-47 -12 -36 -9 L-9 0 Q15 6 26 21Z',gradient(-6,-9,-18,28,skin),edge,1.8);
+          shape('M-48 2 Q-50 -8 -42 -7 L-33 -4 L-36 6 L-44 5Z','#f6c698','#ab6547',1);
+          shape('M-42 -6 L-36 -4 M-24 -2 Q-10 1 -6 5',null,'#ffe6b9',1.6);
+          shape('M-21 13 L-17 5 M-17 14 L-14 9',null,'#955232',1.2);
+          shape('M0 3 Q17 7 32 22 L42 33 L29 48 L11 40 L-7 23Z',across(-4,34,hide));
+          shape('M4 10 L-1 22 L16 36 L28 41',null,seam,1.5);
+        }
+      });
+    }
+
     function pole(){
       const mounted=type==='knight',rush=mounted&&hero.chargeLeft>0?clamp((2-hero.chargeLeft)*3)*clamp(hero.chargeLeft*5):0;
-      const lunge=Math.max(strike,rush);
-      const rear=[Math.min(W*.235,334)+cock*65-lunge*123,H*.257+cock*31-lunge*78];
-      const tip=[-226+cock*160+232*lunge+75*brace,35+cock*49-40*lunge-72*brace];
-      const dx=tip[0]-rear[0],dy=tip[1]-rear[1],len=Math.hypot(dx,dy);
-      const angle=Math.atan2(dx,-dy),q=.66-.14*lunge;
-      const front=[rear[0]+dx*q,rear[1]+dy*q];
+      // Finish the extension on the hit frame. Releasing a charged strike
+      // continues from the same wind-up position.
+      const drive=a?ease((t/contact-.78)/.22):0;
+      const wind=ready*(1-drive),lunge=Math.max(drive*(1-follow),rush);
+      const focal=780,z=565-60*wind+195*lunge;
+      const x=Math.min(176,W*.15)+4*wind+8*lunge,y=155-10*wind+Math.min(48,(H-720)*.12);
+      const vx=-.60+.11*wind+.482*lunge+.09*brace,vy=-.056+.042*wind-.036*lunge-.105*brace;
+      const vz=Math.sqrt(1-vx*vx-vy*vy);
+      // Project fixed stations on a single rigid shaft from camera space.
+      function project(d){
+        const size=focal/(z+d*vz);
+        return {x:(x+d*vx)*size,y:(y+d*vy)*size,size};
+      }
+      const rear=project(0),front=project(510),tip=project(1840);
+      const dx=rear.x-tip.x,dy=rear.y-tip.y,len=Math.hypot(dx,dy);
+      const angle=Math.atan2(dy,dx),gripGap=Math.hypot(rear.x-front.x,rear.y-front.y);
+      const blade=Math.min(.92,(len-gripGap-54*front.size)/138);
       if(mounted){
         place(-85,H*.5-bob-dip+(mobile?28:0),0,1,()=>{
           shape('M-102 10 L-76 -87 L-69 -145 L-41 -104 Q0 -119 38 -103 L67 -145 L72 -86 L102 10Z',across(-90,90,['#533822','#967355','#b9986b','#61432e']));
@@ -5421,23 +5534,37 @@ const HeroHands=(()=>{
         }
         grip(-235,H*.28,-.5,-1,1,()=>shape('M-9 -43 L9 -43 L9 52 L-9 52Z',across(-9,12,hide)));
       }
-      const backHand=fist(...rear,angle,1,1.26-.24*lunge);
-      const frontHand=mounted?null:fist(...front,angle,-1,.89-.13*lunge);
-      backHand(false);frontHand?.(false);
-      place(...rear,angle,1,()=>{
-        const end=-len+98*(1-.36*lunge);
-        ctx.beginPath();ctx.moveTo(-24,W);ctx.lineTo(-7,end);ctx.lineTo(7,end);ctx.lineTo(24,W);ctx.closePath();
-        ctx.fillStyle=across(-14,14,resonant?alloy:['#251c19','#88512e','#d3a269','#8a5335','#38211b']);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
-        for(const loc of mounted?[0]:[0,-len*q]){
-          for(let j=-6;j<7;j++){
-            const y=loc+j*9,r=loc?11:14;
-            line([[-r,y+3],[r,y-3]],'#402a20',9);
-            line([[-r,y],[r,y-6]],'#95643b',1.5);
-          }
-          for(const offset of [-61,61])line([[-14,loc+offset],[14,loc+offset]],brass,5);
+      const frontHand=mounted?null:poleHand(front,angle,true);
+      const backHand=poleHand(rear,angle,false);
+      frontHand?.(false);backHand(false);
+      place(rear.x,rear.y,angle,1,()=>{
+        const start=-len+100*blade,r=12*rear.size;
+        const radius=d=>r+12*(rear.size-tip.size)*d/len;
+        const wood=resonant?alloy:['#382119','#a36739','#e5b16c','#8e5233','#40271c'];
+        // Taper the wood and its highlights by the same depth ratio as the grips.
+        const band=(low,high,fill,stroke)=>{
+          ctx.beginPath();ctx.moveTo(start,low*radius(start));ctx.lineTo(W,low*radius(W));
+          ctx.lineTo(W,high*radius(W));ctx.lineTo(start,high*radius(start));ctx.closePath();
+          ctx.fillStyle=fill;ctx.fill();
+          if(stroke){ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();}
+        };
+        band(-1,1,gradient(0,-r,0,r,wood),true);
+        band(-.61,-.36,'#fff1b04d');band(.52,.96,'#1c121758');
+        for(const loc of mounted?[0]:[0,-gripGap]){
+          const size=radius(loc)/12;
+          place(loc,0,0,size,()=>{
+            for(let j=-6;j<=6;j++){
+              const d=j*9;
+              line([[d-3,-11],[d+3,11]],'#38231b',9);
+              line([[d-5,-12],[d+1,12]],'#a9794d',1.6);
+            }
+            for(const d of [-63,63])place(d,0,0,1,()=>{
+              shape('M-3 -14H3V14H-3Z',gradient(0,-14,0,14,gold));
+            });
+          });
         }
       });
-      place(...tip,angle,1-.36*lunge,()=>{
+      place(tip.x,tip.y,angle-Math.PI/2,blade,()=>{
         shape('M0 0 L23 75 L12 102 L-12 102 L-23 75Z',across(-22,22,metal),ink,2);
         shape('M0 2 L-15 76 L0 98Z','#ebefda',null);
         shape('M0 2 L16 76 L0 98Z','#70858b',null);
@@ -5452,10 +5579,12 @@ const HeroHands=(()=>{
           for(const y of [101,109,126])line([[-14,y],[14,y]],mounted?'#f8c46a':inlay,3);
           return;
         }
-        const drift=motion*Math.sin(time*4)*6;
-        place(10,114,drift*.018,1,()=>{
-          shape('M0 0 Q43 23 71 2 L57 22 L77 25 Q28 36 0 14Z',mounted?'#2c6378':'#b04029','#632d20');
-          shape('M1 6 Q30 24 57 15',null,'#ffcc77',2);
+        const drift=motion*Math.sin(time*4)*.07;
+        place(-7,118,.89+drift+.20*wind+.18*lunge,1,()=>{
+          const red=mounted?'#2c6378':'#a53521';
+          shape('M0 0 Q-29 30 -8 88 L-20 72 L-13 107 Q-48 54 -9 -4Z',red,'#48271f');
+          shape('M-8 1 Q-44 49 -24 83 L-37 73 L-38 91 Q-58 33 -12 -2Z',red,'#572e25');
+          shape('M-8 6 Q-26 33 -14 69 M-14 7 Q-44 39 -37 65',null,mounted?'#76c8d9':'#eb8052',2.5);
         });
       });
       frontHand?.(true);backHand(true);
@@ -7902,6 +8031,215 @@ const HeroHall=(()=>{
 
 </script>
 <script>
+// Follow the player's orders. All destinations and capture counts come from
+// the live battle, so undo, regrouping and manual map clicks stay usable.
+const MarchGuide=(()=>{
+  const $=id=>document.getElementById(id);
+  const distance=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)/MarchGame.aspect);
+  const preferred={infantry:1,archers:0,scouts:2};
+  const gold='#ffdc76',mint='#89ffdb';
+  function create(game,pilot,{mark,targetCue,chevron,reduce}){
+    const panel=$('lesson-hud'),close=$('coach-hide'),map=$('map-scene');
+    const overlay=document.createElement('canvas'),c=overlay.getContext('2d');
+    overlay.className='march-preview';overlay.setAttribute('aria-hidden','true');
+    overlay.hidden=true;map.append(overlay);
+    const companies=Object.fromEntries([...document.querySelectorAll('[data-company]')].map(b=>[b.dataset.company,b]));
+    const flags=[...$('army-orders').querySelectorAll('[data-flag]')];
+    let chosen=null;
+    // Reuse the game's navigable paths. Cache the reverse search per flag,
+    // never apply its waypoints to the player's movement.
+    const paths=new WeakMap();
+    function waypoint(hero,flag){
+      if(!paths.has(flag))paths.set(flag,game.gatherRoutes(flag));
+      const route=paths.get(flag);
+      if(route.clear(hero,flag))return flag;
+      return route.path(hero,flag).find(p=>distance(p,hero)>.6)||flag;
+    }
+    function hide(){
+      if(!panel.classList.contains('march'))return;
+      panel.classList.remove('march');delete panel.dataset.step;
+      close.hidden=overlay.hidden=panel.hidden=true;mark(null);
+    }
+    function label(id,value){
+      const el=$(id);
+      if(el.textContent!==value)el.textContent=value;
+    }
+    function show(step,title,action,hint,button,now,mode,turn){
+      if(panel.dataset.step!==step)panel.dataset.step=step;
+      label('lesson-count',title);label('lesson-heading',action);label('lesson-hint',hint);
+      label('coach-hide',pilot.requiresLock?'H 關閉':'×');
+      mark(button,now,mode,turn);
+    }
+
+    // Layer above the cached, paused map. Match its independent X/Y scales,
+    // including the narrow map beside the touch controls.
+    function arrows(now,routes,focus,capture){
+      const w=map.clientWidth,h=map.clientHeight,dpr=Math.min(devicePixelRatio,1.5);
+      if(!w||!h)return;
+      overlay.hidden=false;
+      if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){
+        overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr);
+      }
+      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+      const t=reduce.matches?.4:now/1400%1;
+      const size=Math.min(12,Math.max(6,w*.014));
+      c.lineCap=c.lineJoin='round';
+      for(const {from,to,plan} of routes){
+        const x=from.x*w/100,y=from.y*h/100,dx=(to.x-from.x)*w/100,dy=(to.y-from.y)*h/100;
+        const len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+        const color=plan?gold:mint;
+        if(len<3*size)continue;
+        const end=len-(to.name?Math.min(26,len*.3):size);
+        c.save();c.translate(x,y);c.rotate(angle);
+        c.beginPath();c.moveTo(size,0);c.lineTo(end,0);
+        c.strokeStyle='#12332fb5';c.lineWidth=size*.65;c.stroke();
+        c.setLineDash([size*.4,size*.6]);c.lineDashOffset=-t*size*4;
+        c.strokeStyle=color;c.lineWidth=2;c.stroke();c.setLineDash([]);
+        const count=Math.max(1,Math.round((end-size)/(size*10)));
+        for(let i=0;i<count;i++)chevron(c,size+(end-size)*((t+i/count)%1),0,0,size*.86,color);
+        c.restore();
+      }
+      if(!focus)return;
+      const x=focus.x*w/100,y=focus.y*h/100;
+      const pulse=1+Math.sin(t*2*Math.PI)*.08;
+      c.beginPath();
+      if(focus.name)c.roundRect(x-30*pulse,y-(game.stage.plain?17:29),60*pulse,30,7);
+      else c.ellipse(x,y,Math.max(15,w*.031)*pulse,Math.max(14,h*.048)*pulse,0,0,Math.PI*2);
+      c.lineWidth=5;c.strokeStyle='#133732';c.stroke();
+      c.lineWidth=2.5;c.strokeStyle=gold;c.stroke();
+      if(!capture){
+        chevron(c,x,y-(focus.name?38:Math.max(22,h*.065))-pulse*size,Math.PI/2,size,gold);
+        return;
+      }
+      // The same radius and control value used by the simulation. The three
+      // lamps show minimum presence. Red indicates an enemy majority.
+      const {friendly,enemy}=capture,winning=friendly>=3&&friendly>enemy;
+      const color=winning?mint:enemy>friendly?'#ff9675':gold;
+      const top=-Math.PI/2,arc=top+Math.PI*2*Math.abs(focus.control)/100;
+      c.beginPath();c.ellipse(x,y,w*.08,h*.156,0,top,top+2*Math.PI);
+      c.strokeStyle='#122822c9';c.lineWidth=4;c.stroke();
+      c.beginPath();c.ellipse(x,y,w*.08,h*.156,0,top,arc);
+      c.strokeStyle=focus.control>=0?mint:'#ff9675';c.lineWidth=3;c.stroke();
+      const tagY=Math.max(11,y-45);
+      c.fillStyle='#122e29';c.beginPath();c.roundRect(x-46,tagY-10,92,20,8);c.fill();
+      for(let i=0;i<3;i++){
+        c.beginPath();c.arc(x-37+i*9,tagY,3,0,Math.PI*2);
+        c.fillStyle=i<friendly?mint:'#53645c';c.fill();
+      }
+      c.font='bold 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;
+      c.fillText('我 '+friendly+'　敵 '+enemy,x+13,tagY);
+    }
+
+    function draw(now,inField){
+      const touch=!pilot.requiresLock,hero=game.units[0],battle=game.battle;
+      const plain=game.stage.plain,points=battle.flags,orders=game.orders;
+      const groups=Object.keys(orders).filter(k=>game.troops.some(u=>u.hp&&u.company===k));
+      const idle=groups.filter(k=>!orders[k].goal);
+      const placed=groups.length-idle.length;
+      const paused=game.phase==='command';
+      const act=(step,title,action,hint,button,mode,turn)=>show(step,title,action,hint,button,now,mode,turn);
+      if(!panel.classList.contains('march')){
+        panel.classList.remove('training');panel.classList.add('march');
+        close.hidden=panel.hidden=false;
+      }
+      const center=k=>{
+        const troops=game.troops.filter(u=>u.hp&&u.company===k);
+        return {x:troops.reduce((v,u)=>v+u.x,0)/troops.length,y:troops.reduce((v,u)=>v+u.y,0)/troops.length};
+      };
+      if(paused&&(chosen||idle.length||game.gathering)){
+        const key=groups.includes(chosen)?chosen:idle[0]||game.company;
+        const name=MarchGame.companies[key].name,from=center(key);
+        const sending=game.gathering||!!chosen,all=game.gathering;
+        const occupied=f=>groups.some(k=>k!==key&&orders[k].goal&&distance(orders[k].goal,f)<8);
+        const lane=all?1:preferred[key];
+        const goal=!all&&occupied(points[lane])?points.find(f=>!occupied(f))||points[lane]:points[lane];
+        const count=placed+' / '+groups.length+' 隊已下令';
+        arrows(now,sending?[{from,to:goal,plan:true}]:[],sending?goal:from);
+        if(!sending){
+          act('select','沙盤暫停　·　'+count,'點「'+name+'」選隊',
+            placed?'上一隊已收到軍令。再派一隊，守住另一路。':'金圈是你要指揮的部隊。選隊後，再指定去處。',companies[key]);
+        }else{
+          act('destination','指定目的地　·　'+count,'點「'+goal.name+'」派出'+(all?'全軍':name),
+            all?'各隊會往同一點集結。也可以點地面。':'點亮框裡的地名，或直接點地圖下令。',flags[points.indexOf(goal)]);
+        }
+        return;
+      }
+      const lead=points.reduce((n,f)=>n+f.owner,0);
+      const routes=[];
+      if(!inField){
+        for(const k of groups){
+          const order=orders[k];if(!order.goal)continue;
+          const u=game.troops.find(u=>u.hp&&u.company===k);
+          let from=u;
+          const goal=points.find(p=>distance(p,order.goal)<1)||order.goal;
+          for(const to of [...u.path,goal]){
+            routes.push({from,to});from=to;
+          }
+        }
+      }
+      if(paused){
+        const together=!plain&&points.filter(f=>groups.some(k=>distance(orders[k].goal,f)<8)).length<2;
+        arrows(now,routes);
+        act('march','部署就緒　·　時間暫停','點「觀察行軍」出發',
+          together?'建議分兵守兩旗。點隊伍可以改令。':'部隊會沿路線自動前進、交戰。點「返回英雄」也能出發。',$('watch-army'));
+        return;
+      }
+      if(inField)overlay.hidden=true;
+      if(idle.length){
+        if(!inField)arrows(now,routes,center(idle[0]));
+        act('orders',MarchGame.companies[idle[0]].name+'待命',inField?(touch?'點「指揮」派兵':'按 M 暫停並派兵'):'點「暫停改令」派兵',
+          '還有部隊未收到軍令。打開沙盤，時間會暫停。',inField?$('troop-map'):$('watch-army'),inField&&!touch?'ring':'tap');
+        return;
+      }
+
+      const inside=(units,f)=>units.filter(u=>u.hp&&distance(u,f)<8).length;
+      const front=points[1],contested=points.filter(f=>f.owner!==1||inside(game.mobs,f));
+      const goal=contested.includes(front)?front:contested[0]||points[battle.reserveLane]||front;
+      const friendly=inside([hero,...game.troops],goal),enemy=inside(game.mobs,goal);
+      const hold=plain&&game.stage.objective==='堅守',boss=game.stage.objective==='主將';
+      const status=plain?(hold?'守住 '+Math.ceil(game.stage.limit-game.elapsed)+' 秒':boss?'擊退敵方主將':'擊退全部敵兵'):
+        lead>0?'我方領先　·　敵軍士氣 '+Math.ceil(battle.enemyMorale):goal.name+'　我 '+friendly+'　敵 '+enemy;
+      const hint=plain?(hold?'保護英雄和友軍，撐到援軍抵達。':boss?'★ 主將會隨援軍登場。靠近後出擊。':'消滅在場敵兵和後續援軍。'):
+        lead>0?'守住旗數優勢，敵軍士氣降到 0 就能取勝。':'旗圈內至少 3 名友軍，且人數多於敵軍，就能奪旗。';
+      if(!inField){
+        arrows(now,routes,plain?null:goal,{friendly,enemy});
+        const underway=game.elapsed<3;
+        if(touch&&!plain&&!underway){
+          const tip=lead>0?'守住戰旗 · 敵軍士氣歸零即勝':'旗圈內至少 3 人，且多於敵軍';
+          act('join',status,tip,hint,$('main-action'));return;
+        }
+        act(underway?'watch':'join',underway?'時間流動　·　部隊自行交戰':status,
+          underway?'行軍中 · 點「暫停改令」可改路':'點「返回英雄」親自出戰',hint,underway?null:$('main-action'));
+        return;
+      }
+
+      const canHit=game.frontEnemies(hero,MarchGame.types[hero.type].range+1+(hero.focusUntil>game.elapsed?4:0),hero.type==='guard'?.72:.94)[0];
+      let near=null;
+      for(const m of game.mobs)if(m.hp&&(!near||distance(hero,m)<distance(hero,near)))near=m;
+      const target=canHit||(near&&(distance(hero,near)<9||!plain&&!contested.length)?near:null)||
+        (plain?(battle.leader?.hp?battle.leader:near):goal);
+      const atFlag=target===goal&&distance(hero,goal)<6;
+      if(!target||atFlag){
+        act('hold',status,atFlag?'留在'+goal.name+'旗圈內':'守住陣地，等候援軍',hint,null);
+        return;
+      }
+      const next=target===goal?waypoint(hero,goal):target;
+      const angle=Math.atan2((next.y-hero.y)/MarchGame.aspect,next.x-hero.x)-game.yaw;
+      const diff=Math.atan2(Math.sin(angle),Math.cos(angle));
+      const turn=!canHit&&Math.abs(diff)>(target===goal?.08:.32)?Math.sign(diff):0;
+      targetCue(now,hero,next,!!canHit,turn);
+      const title=next!==target?'渡口':target===goal?goal.name:'敵軍';
+      if(canHit)act('attack',status,hero.draw?.power===1?'鬆開打出重擊':touch?'點普攻迎擊':'左鍵攻擊 · 長按可蓄力',hint,document.querySelector('.ability-row [data-slot=basic]'),touch?'tap':'ring');
+      else if(turn)act('turn',status,(touch?'滑動':'移動滑鼠')+(turn>0?'向右轉':'向左轉'),hint,touch?pilot.canvas:null,'pan',turn);
+      else act('advance',status,(touch?'推搖桿':'按住 W')+'前往'+title,hint,touch?$('pilot-pad'):null,'push');
+    }
+    return {draw,hide,select(key){chosen=key;},reset(){chosen=null;hide();}};
+  }
+  return {create};
+})();
+
+</script>
+<script>
 // The demonstrator has its own pose and clock. It cannot press a game key,
 // deal damage, award experience or satisfy a lesson for the player.
 const TrainingCoach=(()=>{
@@ -8029,6 +8367,7 @@ const TrainingCoach=(()=>{
     const hand=$('coach-hand'),hide=$('coach-hide'),door=$('hall-walk');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     const slots=Object.fromEntries(Array.from(document.querySelectorAll('.ability-row [data-slot]'),b=>[b.dataset.slot,b]));
+    const march=MarchGuide.create(game,pilot,{mark,targetCue,chevron,reduce});
     let enabled=true,active=false,marked=null,action='',start=0,lastFrame=0,idle=0,success=0;
     let moved=false,hit=false,special=false,wasHome=true;
     function mark(el,now,mode='tap',direction=1){
@@ -8044,7 +8383,10 @@ const TrainingCoach=(()=>{
       let x=r.left+r.width*.5,y=r.top+r.height*.5;
       if(mode==='push')y-=r.height*.32*smooth(phase*1.8);
       if(mode==='pan'){x+=direction*(phase-.5)*r.width*.17;y+=r.height*.18;}
-      if(mode==='tap'&&r.width>r.height*2)x+=r.width*.34;
+      if(mode==='tap'&&panel.classList.contains('march')&&el.tagName==='BUTTON'){
+        x+=r.width*.36;y+=r.height*.29;
+        if(x>innerWidth-32)x=r.left+r.width*.16;
+      }else if(mode==='tap'&&r.width>r.height*2)x+=r.width*.34;
       if(mode==='hero'){x-=r.width*.26;y+=r.height*.19;}
       const up=y>innerHeight-48||mode==='hero';
       y+=(up?-1:1)*9*(reduce.matches?0:Math.max(0,Math.cos(phase*Math.PI*2)));
@@ -8060,11 +8402,11 @@ const TrainingCoach=(()=>{
       if(!show)mark(null);
     }
     function reset(){
-      visible(false);mark(null);action='';moved=hit=special=false;
+      march.reset();visible(false);mark(null);action='';moved=hit=special=false;
       idle=success=lastFrame=0;
     }
     function toggle(){
-      enabled=!enabled;
+      enabled=!enabled;march.hide();
       visible(false);mark(null);idle=0;
     }
     hide.onclick=toggle;
@@ -8121,6 +8463,11 @@ const TrainingCoach=(()=>{
       c.restore();
     }
     function draw(now,inField){
+      if(enabled&&game.world&&!game.journey&&!game.paused&&
+        (game.phase==='command'||game.phase==='running'&&(game.watchArmy||inField&&!pilot.suspended))){
+        visible(false);march.draw(now,inField);return;
+      }
+      march.hide();
       if(!enabled||!game.stage.training||!inField||pilot.suspended||game.paused){
         visible(false);mark(null);return;
       }
@@ -8169,7 +8516,7 @@ const TrainingCoach=(()=>{
       const time=reduce.matches?(action==='move'?1.1:.86):((now-start)/1000)%2.25;
       demonstrate(ctx,u.type,action,time,touch,now<success,turn||1);
     }
-    return {reset,prompt,waiting,draw,toggle,enable(){enabled=true;},get enabled(){return enabled;}};
+    return {reset,prompt,waiting,draw,toggle,select:march.select,enable(){enabled=true;},get enabled(){return enabled;}};
   }
   return {create};
 })();
@@ -8380,6 +8727,7 @@ const TrainingCoach=(()=>{
     const issued=gathering?game.gatherAt({x,y},lane):game.world&&game.phase==='command'&&lane!==undefined?
       game.orderCompany({x,y},game.company,false,lane):game.aim(unit.id,x,y);
     if (issued) {
+      if(game.world)coach.select(null);
       if(gathering)notify(game.battle.notice,1350);
       else if(!game.world)notify("朝向已調整",1250);
       chime([392,494],.023);
@@ -8394,6 +8742,7 @@ const TrainingCoach=(()=>{
   function undoOrder(){
     game.gathering=false;
     if(!game.undoOrder())return;
+    coach.select(null);
     if(!Object.values(game.orders).some(o=>o.goal)&&game.elapsed===0)lessonStep=0;
     chime([392,294],.021);updateHUD();
   }
@@ -8713,7 +9062,7 @@ const TrainingCoach=(()=>{
   }
   function briefing(i){
     const here=!homeVisible&&i===game.stageIndex,allowed=game.canEnterStage(i);
-    const demo=here&&stages[i].training&&!homeVisible?
+    const demo=here&&(stages[i].training||game.world)&&!homeVisible?
       '<div class="dialog-actions">'+dialogButton('coach',coach.enabled?'關閉動作示範':'開啟動作示範',false,'guide')+'</div>':'';
     const steps=MarchLessons[i].map(([heading,hint])=>'<li><strong>'+heading+'</strong><p>'+lessonHint(hint)+'</p></li>').join('');
     const action=here&&!['won','lost'].includes(game.phase)?dialogButton('close','返回戰場',true):allowed?
@@ -8740,6 +9089,7 @@ const TrainingCoach=(()=>{
     const entries=MarchLessons[game.stageIndex];
     while(lessonStep<entries.length&&entries[lessonStep][2](game))lessonStep++;
     const hidden=homeVisible||lessonStep===entries.length||['won','lost'].includes(game.phase);
+    if($('lesson-hud').classList.contains('march'))return;
     $('lesson-hud').hidden=hidden;
     const lessonTitle=hidden?game.stage.name:entries[lessonStep][0];
     $('touch-lesson').ariaLabel='本關教學 · '+lessonTitle;
@@ -8779,8 +9129,13 @@ const TrainingCoach=(()=>{
     lastPhase=game.phase; lastResult=""; lastCombatSound=game.eventId;
     buildRoster(); updateHUD(); field.draw(game);
   }
+  function redeploy(i){
+    resetStage(i);
+    if(game.trial)onMainAction();
+    else if(game.world&&game.start()){game.openOrders();updateHUD();}
+  }
   function confirmReset(i) {
-    if (game.phase==="ready" || game.phase==="won" || game.phase==="lost") { resetStage(i); return; }
+    if (game.phase==="ready" || game.phase==="won" || game.phase==="lost") { redeploy(i); return; }
     showDialog(title("REDEPLOYMENT",i===game.stageIndex?"重新部署部隊？":"切換戰役？")+'<p class="dialog-desc">本次戰鬥將結束，角色會回到營地。已取得的經驗與通關紀錄會保留。</p><div class="dialog-actions">'+dialogButton("close","留在戰場")+dialogButton("restart-"+i,"確認部署",true,"camp")+'</div>',"confirm");
   }
   function result() {
@@ -8817,7 +9172,7 @@ const TrainingCoach=(()=>{
     if(game.watchArmy){game.watchArmy=false;pilot.engage();updateHUD();return;}
     if(game.phase==="ready") {if(!game.start()){const reason=game.blockedStart;resetStage(6);notify(reason,4000);return;}chime([261.63,329.63,392]);}
     else if(game.paused) game.togglePause();
-    else if(game.phase==="command") game.resumeCommand();
+    else if(game.phase==="command"){coach.select(null);game.resumeCommand();}
     else if(game.phase==="running" && pilot.suspended) { /* A click below reacquires the mouse. */ }
     else if(game.phase==="running") game.togglePause();
     else result();
@@ -8914,7 +9269,8 @@ const TrainingCoach=(()=>{
   function enterFromHome(startInCommand=false){
     if(!game.canEnterStage(homeStage))return;
     resetStage(homeStage);homeVisible=false;$('home-screen').hidden=true;$('battle-screen').hidden=false;
-    if((startInCommand===true || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
+    const firstBattle=game.stageIndex===0&&!game.completedStages.includes(0);
+    if((startInCommand===true || firstBattle || game.stage.plain || game.stage.province) && game.world && game.start()){game.openOrders();updateHUD();}
     else onMainAction();
   }
   function selectHero(type){
@@ -8929,13 +9285,14 @@ const TrainingCoach=(()=>{
   $('army-orders').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='gather-order')game.gathering=!game.gathering;
-    if(b.dataset.company){game.gathering=false;game.selectCompany(b.dataset.company);}
+    if(b.dataset.company){game.gathering=false;game.selectCompany(b.dataset.company);coach.select(b.dataset.company);}
     if(b.dataset.flag!==undefined){
       const lane=Number(b.dataset.flag),flag=game.battle.flags[lane];
       aim(flag.x,flag.y,lane);
     }
-    if(b.id==='rally-order'){game.gathering=false;game.toggleEscort();}
+    if(b.id==='rally-order'){game.gathering=false;game.toggleEscort();coach.select(null);}
     if(b.id==='watch-army'){
+      coach.select(null);
       if(game.watchArmy)game.openOrders();else{game.resumeCommand();game.watchArmy=true;}
     }
     updateHUD();
@@ -9065,9 +9422,7 @@ const TrainingCoach=(()=>{
     else if(b.dataset.action==="close")closeDialog();
     else if(b.dataset.action==="gate"){closeDialog();aim(game.target.x,game.target.y);}
     else if(b.dataset.action?.startsWith("restart-")){
-      resetStage(Number(b.dataset.action.slice(8)));
-      if(game.trial){onMainAction();return;}
-      if((game.stage.plain||game.stage.province) && game.start()){game.openOrders();updateHUD();}
+      redeploy(Number(b.dataset.action.slice(8)));
     }
   });
   document.addEventListener("keydown",e=>{
@@ -9075,7 +9430,7 @@ const TrainingCoach=(()=>{
     if(dialog.open || rotate.open || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     if(e.code==='KeyN'&&$('transfer').hidden){e.preventDefault();MarchMusic.settings(showDialog);return;}
     if(homeVisible)return hall.keydown(e);
-    if(e.code==='KeyH'&&game.stage.training){coach.toggle();return;}
+    if(e.code==='KeyH'&&(game.stage.training||game.world)){coach.toggle();return;}
     if(game.journey){
       if(e.code==='KeyB'){e.preventDefault();result();}
       return;

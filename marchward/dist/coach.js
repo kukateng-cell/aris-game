@@ -125,6 +125,7 @@ const TrainingCoach=(()=>{
     const hand=$('coach-hand'),hide=$('coach-hide'),door=$('hall-walk');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     const slots=Object.fromEntries(Array.from(document.querySelectorAll('.ability-row [data-slot]'),b=>[b.dataset.slot,b]));
+    const march=MarchGuide.create(game,pilot,{mark,targetCue,chevron,reduce});
     let enabled=true,active=false,marked=null,action='',start=0,lastFrame=0,idle=0,success=0;
     let moved=false,hit=false,special=false,wasHome=true;
     function mark(el,now,mode='tap',direction=1){
@@ -140,7 +141,10 @@ const TrainingCoach=(()=>{
       let x=r.left+r.width*.5,y=r.top+r.height*.5;
       if(mode==='push')y-=r.height*.32*smooth(phase*1.8);
       if(mode==='pan'){x+=direction*(phase-.5)*r.width*.17;y+=r.height*.18;}
-      if(mode==='tap'&&r.width>r.height*2)x+=r.width*.34;
+      if(mode==='tap'&&panel.classList.contains('march')&&el.tagName==='BUTTON'){
+        x+=r.width*.36;y+=r.height*.29;
+        if(x>innerWidth-32)x=r.left+r.width*.16;
+      }else if(mode==='tap'&&r.width>r.height*2)x+=r.width*.34;
       if(mode==='hero'){x-=r.width*.26;y+=r.height*.19;}
       const up=y>innerHeight-48||mode==='hero';
       y+=(up?-1:1)*9*(reduce.matches?0:Math.max(0,Math.cos(phase*Math.PI*2)));
@@ -156,11 +160,11 @@ const TrainingCoach=(()=>{
       if(!show)mark(null);
     }
     function reset(){
-      visible(false);mark(null);action='';moved=hit=special=false;
+      march.reset();visible(false);mark(null);action='';moved=hit=special=false;
       idle=success=lastFrame=0;
     }
     function toggle(){
-      enabled=!enabled;
+      enabled=!enabled;march.hide();
       visible(false);mark(null);idle=0;
     }
     hide.onclick=toggle;
@@ -217,6 +221,11 @@ const TrainingCoach=(()=>{
       c.restore();
     }
     function draw(now,inField){
+      if(enabled&&game.world&&!game.journey&&!game.paused&&
+        (game.phase==='command'||game.phase==='running'&&(game.watchArmy||inField&&!pilot.suspended))){
+        visible(false);march.draw(now,inField);return;
+      }
+      march.hide();
       if(!enabled||!game.stage.training||!inField||pilot.suspended||game.paused){
         visible(false);mark(null);return;
       }
@@ -265,7 +274,7 @@ const TrainingCoach=(()=>{
       const time=reduce.matches?(action==='move'?1.1:.86):((now-start)/1000)%2.25;
       demonstrate(ctx,u.type,action,time,touch,now<success,turn||1);
     }
-    return {reset,prompt,waiting,draw,toggle,enable(){enabled=true;},get enabled(){return enabled;}};
+    return {reset,prompt,waiting,draw,toggle,select:march.select,enable(){enabled=true;},get enabled(){return enabled;}};
   }
   return {create};
 })();

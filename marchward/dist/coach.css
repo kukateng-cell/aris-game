@@ -64,3 +64,34 @@ body .scene button.coached:not(#home-heroes button),#battle-screen .coached{
 }
 @keyframes press-w{0%,55%{transform:translateY(3px);background:#92f6dc;box-shadow:0 1px #559587}75%,100%{transform:none}}
 @keyframes step-up{0%,60%,100%{opacity:.24}25%{opacity:1}}
+
+/* Keep the guide outside the tap targets, even on a short landscape phone. */
+.march-preview{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#lesson-hud.march{background:#102e2bf5;border:1px solid #d4ba82;box-shadow:0 3px 12px #171b1933}
+#lesson-hud.march #lesson-count{font-size:12px;line-height:1.4;color:#ffdf94;padding-right:40px}
+#lesson-hud.march #lesson-heading{color:#fff5d2;font-size:17px;margin:5px 0}
+#lesson-hud.march #coach-hide{
+  position:absolute;top:2px;right:3px;font:12px system-ui;color:#ecdfc2;border:0;
+  pointer-events:auto;cursor:pointer;background:none;padding:5px;
+}
+#lesson-hud.march #coach-hide:hover{color:#fff;background:#36574c}
+[data-input=touch] #lesson-hud.march:not([hidden]){
+  display:block;inset:auto auto var(--bottom) var(--left);width:calc(100% - var(--orders) - var(--left) - var(--right) - 12px);
+  max-width:none;transform:none;padding:5px 32px 5px 9px;text-align:left;
+}
+[data-input=touch] #lesson-hud.march #lesson-heading{font-size:13px;line-height:1.4;margin:0}
+[data-input=touch] #lesson-hud.march #lesson-count{font-size:11px;padding:0}
+[data-input=touch] #lesson-hud.march #coach-hide{right:0;top:0;font-size:18px;width:30px;height:30px}
+[data-input=touch] #lesson-hud.march #lesson-hint{display:none}
+[data-input=touch][data-mode=hero] #lesson-hud.march:not([hidden]){
+  inset:calc(var(--head) + 40px) auto auto var(--left);width:max-content;max-width:38%;
+}
+@media(max-height:400px){
+  [data-input=touch][data-mode=orders] #lesson-hud.march #lesson-count{display:none}
+}
+
+[data-input=touch][data-mode=orders]:has(#lesson-hud.march) #map-notice{
+  inset:calc(var(--head) + 2px) auto auto calc(var(--left) + 2px);transform:none;
+  max-width:calc(100% - var(--orders) - var(--left) - var(--right) - 16px);
+  font-size:11px;padding:3px 6px;pointer-events:none;
+}
