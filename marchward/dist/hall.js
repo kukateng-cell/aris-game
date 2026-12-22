@@ -84,6 +84,7 @@ const HeroHall=(()=>{
     }
     function memory(){
       const type=game.chosenType,item=MarchGame.memories[type];
+      if(MarchGame.forms[type])return openSpiritTale(game,ui,type);
       const active=!!game.memory(type),owned=game.hall.awakened.includes(type);
       const available=owned||game.memoryPoints>=item.cost;
       const label=owned?(active?'暫停共鳴':'恢復共鳴'):available?'喚醒記憶 · '+item.cost+' 點':'還差 '+(item.cost-game.memoryPoints)+' 點';

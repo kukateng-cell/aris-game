@@ -61,7 +61,7 @@ const TrainingCoach=(()=>{
     c.save();
     if(turn&&direction<0){c.translate(202,0);c.scale(-1,1);}
     const spec=MarchGame.types[type],kind=spec.mobility.kind,ranged=spec.range>7;
-    const charge=skill&&(type==='guard'||type==='knight'),heal=skill&&type==='warden';
+    const charge=skill&&(type==='guard'||type==='knight'),heal=skill&&['warden','crane'].includes(type);
     const time=t-.32,travel=smooth(time/1.26),phase=clamp(time/.84);
     const windup=skill?MarchGame.skillbook[type][0].windup:1.1;
     const strike=time-windup,impact=strike-(charge?.52:ranged?.3:0);
@@ -92,7 +92,7 @@ const TrainingCoach=(()=>{
       line(c,[[target,88],[target,49]],'#663e27',8);
       for(const [r,color] of [[22,'#532e25'],[20,'#ffe4a6'],[15,'#bb503e'],[10,'#fff0c3'],[5,'#bb503e']])disc(c,target,49,r,color);
     }
-    const view={w:280,horizon:42,f:type==='knight'?226:340,yaw:0,g:{elapsed:time}};
+    const view={w:280,horizon:42,f:type==='knight'?226:MarchGame.forms[type]?255:340,yaw:0,g:{elapsed:time}};
     FieldFigures.draw(view,actor,{x,y:90,z:10},c);
     if(!move&&!turn&&!dodge&&strike>0){
       if(heal&&strike<.9){
@@ -196,6 +196,8 @@ const TrainingCoach=(()=>{
       return idle>.65&&game.defeated===0&&!game.lessonUsed.primary&&!game.lessonUsed.mobility;
     }
     function targetCue(now,u,foe,ready,turn){
+      // Leave the crosshair and charge gauge clear until the player releases.
+      if(u.draw?.age>.12)return;
       const c=pilot.ctx,w=pilot.canvas.clientWidth,h=pilot.canvas.clientHeight;
       const p=pilot.project([foe.x,foe.y,1.08]),pulse=reduce.matches?0:Math.sin(now*.006);
       const size=Math.max(9,Math.min(19,h*.024));

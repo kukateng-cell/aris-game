@@ -49,7 +49,7 @@ async function main(){
     await p.keyboard.press('m');await locked();
     await p.keyboard.press('v');await p.waitForTimeout(150);
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();
-    await more();await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),34);
+    await more();await p.locator('#home-atlas').click();assert.equal(await p.locator('[data-brief]').count(),37);
     for(let i=0;i<34;i++){
       await p.locator('[data-brief="'+i+'"]').click();
       assert.equal(await p.locator('.brief-steps li').count(),i>=29?2:3);
@@ -61,7 +61,7 @@ async function main(){
     await p.keyboard.press('Escape');await p.locator('#battle-home').click();
     await more();await p.locator('#home-tutorial').click();assert(await p.locator('[data-deploy="6"]').isVisible());
     await p.locator('#close-dialog').click();
-    assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard','ranger','mage']);assert.equal(await p.locator('#home-heroes [data-hero]:enabled').count(),3);
+    assert.deepEqual(await p.evaluate(()=>testGame.unlockedTypes),['guard','ranger','mage',...await p.evaluate(()=>Object.keys(MarchGame.forms))]);assert.equal(await p.locator('#home-heroes [data-hero]:enabled').count(),3);
     assert.equal(await p.locator('[data-home-stage]:enabled').count(),2);await shot('home-fresh');
     assert.equal(await p.locator('.route-stop:visible').count(),3);assert.match(await p.locator('#route-caption').innerText(),/下一站/);
     await p.locator('#route-next').click();assert.equal(await p.locator('#route-name').innerText(),'北境大會戰');

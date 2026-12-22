@@ -13,6 +13,7 @@
     mage:{icon:"spark",line:"奧術施法 · 駐足吟唱"},
     warden:{icon:'spark',line:'林地法杖 · 治療步卒'},storm:{icon:'spark',line:'雷紋法杖 · 連鎖電弧'},knight:{icon:'flag',line:'騎馬騎槍 · 速度與衝擊'},spearman:{icon:'swords',line:'長槍突刺 · 距離控制'}
   };
+  for(const [type,f] of Object.entries(MarchGame.forms))classes[type]={icon:'spark',line:f.line};
   const numerals = ["I","II","III",'IV','V'];
   const phases = {ready:"整備中",running:"行軍中",command:"指揮中",won:"已攻克",lost:"已撤軍"};
   const formatTime = seconds => String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(Math.floor(seconds % 60)).padStart(2,"0");
@@ -121,6 +122,7 @@
   let noiseBuffer,lastStrike=-1,lastHurtSound=-1;
   function combatSound(e){
     if(!soundEnabled || !audio || audio.state!=='running')return;
+    if(e.kind==='arcade'){chime(/受傷|伏兵|失足/.test(e.text)?[294,196]:[659,988],.022);return;}
     const now=audio.currentTime,type=game.units[0].type;
     const layer=(voice,from,to,duration,volume)=>{
       const gain=audio.createGain(),filter=voice==='noise'?audio.createBiquadFilter():null;
@@ -168,10 +170,16 @@
     }else if(e.kind==='volley' && e.amount>0){
       if(now-lastHurtSound<.065)return;lastHurtSound=now;layer('sine',128,43,.22,.16);layer('noise',740,260,.14,.13);
     }else if(e.kind==='prepare'){
-      if(type==='ranger')layer('noise',340,1050,.32,.045);
+      if(MarchGame.forms[type]){
+        const hz=MarchGame.forms[type].tone;
+        layer('triangle',hz*.55,hz*1.45,.32,.039);layer('noise',hz*2,hz*5,.19,.036);
+      }else if(type==='ranger')layer('noise',340,1050,.32,.045);
       else if(['guard','knight','spearman'].includes(type))layer('noise',320,730,.17,.03);
     }else if(e.kind==='swing'){
-      if(type==='ranger')layer('triangle',470,155,.12,.055);
+      if(MarchGame.forms[type]){
+        const hz=MarchGame.forms[type].tone;
+        layer('sine',hz*1.55,hz*.64,.32,.088);layer('noise',hz*5,hz,.22,.08);
+      }else if(type==='ranger')layer('triangle',470,155,.12,.055);
       else if(['mage','warden','storm'].includes(type))layer('sine',310,680,.15,.06);
       else layer('noise',720,2600,.16,.145);
     }else if(['cast','technique','meteor'].includes(e.kind)||e.kind==='skill'&&!e.amount){layer('triangle',220,550,.18,.04);}
@@ -275,6 +283,14 @@
       text('health-numbers',game.trial.score+' / '+stage.goal);
       $('hp-fill').style.width=100*game.trial.score/stage.goal+'%';
       text('enemy-detail',game.trialHint());
+    }
+    $('battle-screen').dataset.arcade=stage.arcade||'';
+    if(game.arcade){
+      text('objective-kind','奇境遊樂場');
+      text('target-name',stage.name);text('hp-label',stage.objective);
+      text('health-numbers',Math.floor(game.arcade.score)+' / '+stage.goal+' '+stage.unit);
+      $('hp-fill').style.width=Math.min(100,100*game.arcade.score/stage.goal)+'%';
+      text('enemy-detail',game.arcadeHint());
     }
     const time = formatTime(game.elapsed);
     const limit = game.stage.endless?'無時限':formatTime(game.stage.limit);
@@ -470,7 +486,7 @@
       rows.at(-1)[2]='點「選單」可查看關卡或返回英雄殿。中途返回會結束本場戰鬥。';
     }
     rows.splice(2,0,['swords','首領技能格擋','只有首領、主將與決鬥英雄的傷害技能可以接招。小兵攻擊和首領普攻都要閃避。'+(pilot.requiresLock?'出現提示時按一次空白鍵，等外圈轉金，沿箭頭移動滑鼠。':'點「接招」，等外圈轉金，再沿箭頭滑動手指。')+'連擊要逐次接招。出招和收勢時無法格擋。']);
-    rows.unshift(['helm','英雄殿','在工作臺按 F 或點「上傳意識」。身體留在河西修配廠，意識進入英雄殿。用 WASD、方向鍵或搖桿走近英雄，也可點地面或英雄移動。靠近後按 E 或點「同步」再選戰場。按「回殿中走動」可換人。主線首次過關獲得記憶點，可用來喚醒英雄的記憶。']);
+    rows.unshift(['helm','英雄殿','在工作臺按 F 或點「上傳意識」。身體留在河西修配廠，意識進入英雄殿。用 WASD、方向鍵或搖桿走近英雄，也可點地面或英雄移動。點「前往異靈庭」或按 Q 可走訪七位異靈。靠近後按 E 或點「同步」再選戰場。按「回殿中走動」可換人。主線首次過關獲得記憶點，可用來喚醒英雄的記憶。']);
     const start=hall.walking?
       dialogButton('approach','走向'+MarchGame.types[hall.recommended()].name,true,'compass'):
       '<button class="primary-button" data-deploy="6">'+(game.learned(game.chosenType)?'重練第一課':'開始第一課')+'</button>';
@@ -490,7 +506,7 @@
     const t=MarchGame.types[type];
     const tabs=Object.keys(classes).map(k=>'<button data-codex="'+k+'" aria-pressed="'+(k===type)+'">'+MarchGame.types[k].name+(game.unlockedTypes.includes(k)?'':' · 未解鎖')+'</button>').join("");
     const lessons=MarchGame.skillbook[type].map(s=>'<p><strong>'+inlineSkill(type,s.slot)+controlLabel(s.key)+' · '+s.name+'</strong><br>'+s.description+'<br>'+(game.ranks[type][s.slot]?'已點亮':game.learned(type,s.slot)?'可在技能研習點亮':s.slot==='primary'?'通關營地初試解鎖':(s.slot==='secondary'?'完成技能演練':'完成位移演練')+'並累計 '+s.xp+' 經驗解鎖')+' · 冷卻 '+s.cooldown+' 秒<br>'+timingText(s)+'</p>').join('');
-    showDialog(title("FIELD BESTIARY","英雄圖鑑")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+' · '+MarchGame.memories[type].hero+'</h3><p class="unlock-note">'+unlockText(type)+' · 練習經驗 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+lessons+'<strong>'+inlineSkill(type,'mobility')+controlLabel('Shift')+' · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已點亮。':game.mobilityLearned(type)?'可在技能研習點亮。':'通關該角色的主動技能演練解鎖。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷卻 '+t.mobility.cooldown+' 秒。<br>'+timingText(t.mobility)+'</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
+    showDialog(title("FIELD BESTIARY","英雄圖鑑")+'<div class="book-tabs">'+tabs+'</div><div class="codex-panel"><img src="'+MarchGame.artwork(type)+'" alt="'+t.name+'"><div class="codex-copy"><h3>'+t.name+' · '+MarchGame.memories[type].hero+'</h3><p class="unlock-note">'+unlockText(type)+' · 練習經驗 '+game.practiceXP[type]+'</p><p>'+classes[type].line+'</p>'+(MarchGame.forms[type]?'<p>異靈庭 · '+MarchGame.forms[type].title+'。在殿中按 Q 換庭，走近同步後可看傳記。</p>':'')+lessons+'<strong>'+inlineSkill(type,'mobility')+controlLabel('Shift')+' · '+t.mobility.name+'</strong><p>'+(game.ranks[type].mobility?'已點亮。':game.mobilityLearned(type)?'可在技能研習點亮。':'通關該角色的主動技能演練解鎖。')+t.mobility.description+' 消耗 '+t.mobility.cost+' '+t.mobility.resource+'，冷卻 '+t.mobility.cooldown+' 秒。<br>'+timingText(t.mobility)+'</p></div></div><div class="dialog-actions">'+dialogButton("close","返回",true,"map")+'</div>',"codex");
   }
   function timingText(s){
     return (s.windup?'前搖 '+s.windup.toFixed(2)+' 秒':'即時起動')+' · 收勢 '+s.recovery.toFixed(2)+' 秒';
@@ -507,6 +523,7 @@
     showDialog(title('SKILL BOOK',hero.name+' · 技能研習')+'<p class="dialog-desc">等級 '+game.level(t)+'　可用能力點 '+points+'。每 30 經驗升一級，獲得 1 點。無盡首次通過每組三波再得 1 點。訓練課提供試用招式，實戰技能在這裡點亮。二階、三階分別縮短基礎冷卻 18%、36%。</p><div class="talent-grid">'+cards+'</div>','talents');
   }
   const modeGroups=[
+    ['奇境遊樂場',MarchGame.arcade.map(t=>t.id)],
     ['孤鋒試煉 · 單人迎戰首領',MarchGame.trials.map(t=>t.id)],
     ['王國版圖 · 東境遠征',MarchGame.provinces.map(p=>p.id)],
     ['新手訓練',[6,7,8]],['北境軍團會戰',[0,1,2]],['英雄試煉與遭遇戰',[3,4,5]],['無盡挑戰',[9]],['長風平原 · 遭遇戰',MarchGame.stages.map((s,i)=>s.plain&&!s.province?i:null).filter(i=>i!==null)]
@@ -524,6 +541,17 @@
     const sections=groups.map(([name,ids])=>'<h3 class="atlas-group">'+name+'</h3><div class="atlas-list">'+ids.map(i=>
       '<button class="stage-choice" data-brief="'+i+'"><strong>'+MarchGame.stages[i].name+'</strong><span>'+(!game.canEnterStage(i)?'未解鎖 · 看教學':game.completedStages.includes(i)?'已通關':'可進入')+' ›</span></button>').join('')+'</div>').join('');
     showDialog(title('CAMPAIGN ATLAS',duelsOnly?'英雄決鬥':'關卡總覽')+sections,'stages');
+  }
+  function arcadePicker(){
+    const cards=MarchGame.arcade.map(s=>{
+      const record=best[s.id],done=game.completedStages.includes(s.id);
+      const stat=done?(s.arcade==='ice'?'已完成':Number.isFinite(record)?'最佳 '+formatTime(record):'已完成'):'首勝 +30 經驗';
+      return '<button class="arcade-card" data-deploy="'+s.id+'" data-game="'+s.arcade+'">'+
+        '<canvas aria-hidden="true" width="480" height="244"></canvas><span><strong>'+s.name+
+        '</strong><small>'+s.limit+' 秒</small></span><p>'+s.description+'</p><b>'+stat+'<em>出發 ›</em></b></button>';
+    }).join('');
+    showDialog(title('HALL ARCADE','奇境遊樂場')+'<div class="arcade-grid">'+cards+'</div>','arcade');
+    ArcadeView.preview(dialog);
   }
   function trialPicker(){
     const rows=MarchGame.trials.map((t,i)=>{
@@ -563,7 +591,7 @@
   function updateLesson(){
     const entries=MarchLessons[game.stageIndex];
     while(lessonStep<entries.length&&entries[lessonStep][2](game))lessonStep++;
-    const hidden=homeVisible||lessonStep===entries.length||['won','lost'].includes(game.phase);
+    const hidden=homeVisible||!!game.arcade||lessonStep===entries.length||['won','lost'].includes(game.phase);
     if($('lesson-hud').classList.contains('march'))return;
     $('lesson-hud').hidden=hidden;
     const lessonTitle=hidden?game.stage.name:entries[lessonStep][0];
@@ -606,7 +634,7 @@
   }
   function redeploy(i){
     resetStage(i);
-    if(game.trial)onMainAction();
+    if(game.trial||game.arcade)onMainAction();
     else if(game.world&&game.start()){game.openOrders();updateHUD();}
   }
   function confirmReset(i) {
@@ -616,6 +644,16 @@
   function result() {
     const won=game.phase==="won";
     if(game.record)lastReview=game.record;
+    if(game.arcade){
+      const a=game.arcade,s=game.stage;
+      const reward=won&&a.first?'　首勝 +30 經驗':'';
+      const stat=a.ice?'剩餘 '+a.lives+' 次機會':'用時 '+formatTime(game.elapsed)+'　擊退 '+game.defeated+' 人';
+      showDialog(title('HALL ARCADE',s.name+' · '+(won?'挑戰成功':game.events.at(-1).text))+
+        '<p class="dialog-desc">'+s.objective+' '+Math.floor(a.score)+' / '+s.goal+' '+s.unit+'　'+stat+reward+'</p>'+
+        '<p class="dialog-desc">'+s.hint+'</p><div class="dialog-actions">'+dialogButton('home','返回英雄殿')+
+        dialogButton('arcade','換個玩法')+dialogButton('restart-'+s.id,'再來一局',true)+'</div>','result');
+      return;
+    }
     if(game.trial){
       const s=game.stage;
       const action=game.journey?dialogButton('close','繼續行軍',true):dialogButton('restart-'+game.stageIndex,'再次挑戰',true);
@@ -678,7 +716,11 @@
     text('realm-count',Kingdom.count(game)+' / '+MarchGame.provinces.length);
     const type=game.chosenType,t=MarchGame.types[type];
     text('talent-count',String(game.points(type)));
-    text('memory-count',String(game.memoryPoints));
+    const form=MarchGame.forms[type];
+    text('memory-label',form?'異靈傳記':'記憶共鳴');
+    text('memory-count',form?'›':String(game.memoryPoints));
+    $('home-portrait').classList.toggle('spirit-art',!!form);
+    $('home-memory').classList.toggle('legend',!!form);
     const expedition=nextExpedition();
     $('expedition-enter').disabled=!game.canEnterStage(expedition);
     text('expedition-name',MarchGame.stages[expedition].name);
@@ -778,6 +820,7 @@
   $('expedition-enter').onclick=()=>{homeStage=nextExpedition();enterFromHome(true);};
   $('home-endless').onclick=()=>{homeStage=9;enterFromHome();};
   $('home-trials').onclick=trialPicker;
+  $('home-arcade').onclick=arcadePicker;
   $('home-story').onclick=story.resume;
   $('route-enter').onclick=()=>enterFromHome();
   $('home-enter').onclick=enterFromHome;$('battle-home').onclick=showHome;
@@ -874,6 +917,7 @@
     }
     if(b.dataset.brief!==undefined){briefing(Number(b.dataset.brief));return;}
     if(b.dataset.action==='atlas'){stagePicker();return;}
+    if(b.dataset.action==='arcade'){arcadePicker();return;}
     if(b.dataset.action==='trials'){trialPicker();return;}
     if(b.dataset.deploy!==undefined){
       const i=Number(b.dataset.deploy);if(!game.canEnterStage(i))return;
@@ -881,7 +925,7 @@
         if(dialog.dataset.view==='guide'&&stages[i].training)coach.enable();
         homeStage=i;enterFromHome(i<3);
       }
-      else if(stages[i].trial&&['won','lost','ready'].includes(game.phase)){resetStage(i);onMainAction();}
+      else if((stages[i].trial||stages[i].arcade)&&['won','lost','ready'].includes(game.phase)){resetStage(i);onMainAction();}
       else confirmReset(i);
       return;
     }

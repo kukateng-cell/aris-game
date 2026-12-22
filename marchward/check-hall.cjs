@@ -41,7 +41,7 @@ function memories(){
   }
   const saved=new MarchGame(6,{completed,hall:old.hall});
   assert.equal(saved.memoryPoints,old.memoryPoints);
-  assert.equal(saved.hall.active.length,7);
+  assert.equal(saved.hall.active.length,14);
   const bad=new MarchGame(6,{completed:[3,3,9],hall:{awakened:['unknown','guard','guard','ranger'],active:['ranger','guard']}});
   assert.deepEqual(bad.hall,{awakened:['guard'],active:['guard']});
   assert.equal(bad.toggleMemory('warden'),false);

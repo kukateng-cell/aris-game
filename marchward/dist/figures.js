@@ -9,7 +9,7 @@ const FieldFigures=(()=>{
   };
   const iron='#4f6269', leather='#634732', wood='#79563a',skin='#bf926d';
   function makeModel(type,general=false,resonant=false){
-    const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:outfits[type],mounted=type==='knight',archer=type==='ranger';
+    const [cloth,trim,metal]=general?['#b82e2c','#ffcb65','#4e4248']:(outfits[type]||[]),mounted=type==='knight',archer=type==='ranger';
     const armored=['guard','knight','spearman'].includes(type),caster=!armored&&!archer;
     const parts=[],bones={};
     function joint(name,parent,offset){bones[name]={parent,offset,faces:[]};parts.push(name);}
@@ -40,6 +40,10 @@ const FieldFigures=(()=>{
       face(bone,end,color);
     }
     joint('base',null,[0,0,0]);
+    if(MarchGame.forms[type]){
+      SpiritFigures.build(type,resonant,{joint,face,rings,rod});
+      return mesh(parts,bones);
+    }
     // The operator keeps his work clothes, with the terminal's light on his back.
     if(type==='visitor'){
       const hair='#162332',pants='#213347',boot='#18212d';
@@ -318,6 +322,9 @@ const FieldFigures=(()=>{
     const bow=type==='ranger',pole=type==='knight'||type==='spearman',staff=['mage','warden','storm'].includes(type);
     const charge=o.chargeLeft>0?1:0,thrust=pole?Math.max(attack,cast,charge):0;
     const rot={},offset={};
+    if(MarchGame.forms[type]){
+      SpiritFigures.pose(type,rot,offset,{time:view.reduceMotion?0:time,step,gait,moving,ev,attack,cast,wind:o.draw?.power||0,hit:basic?.struck});
+    }else{
     rot.base=[0,0,0];
     const roll=o.evade?.kind==='roll'&&!view.reduceMotion,slide=o.evade?.kind==='slide';
     offset.hips=[0,(mounted?1.62:.9)+(moving?Math.abs(step)*.025:0)-(slide?.40:roll?.24:.04)*ev,mounted?-.08:0];
@@ -364,6 +371,7 @@ const FieldFigures=(()=>{
         rot['hand'+s]=[-.19-s*step*.12,0,0];
       }
     }
+    }
     const heading=o.heading??view.g.yaw,angle=heading-view.yaw,C=Math.cos(angle),S=Math.sin(angle),matrices={},faces=[];
     const f=view.f,side=(p.x-view.w/2)*p.z/f,up=(p.y-view.horizon)*p.z/f;
     for(const name of parts){
@@ -386,7 +394,7 @@ const FieldFigures=(()=>{
       }
     }
     ctx.save();ctx.globalAlpha=o.opacity??1;
-    const size=f/p.z;ctx.fillStyle='#22342940';ctx.beginPath();ctx.ellipse(p.x,p.y,size*(mounted?.53:.34),size*.075,0,0,tau);ctx.fill();
+    if(!o.portrait){const size=f/p.z;ctx.fillStyle='#22342940';ctx.beginPath();ctx.ellipse(p.x,p.y,size*(mounted?.53:.34),size*.075,0,0,tau);ctx.fill();}
     faces.sort((a,b)=>b.z-a.z);
     for(const {xy,color} of faces){
       ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(xy[0][0],xy[0][1]);for(let i=1;i<xy.length;i++)ctx.lineTo(xy[i][0],xy[i][1]);ctx.closePath();ctx.fill();

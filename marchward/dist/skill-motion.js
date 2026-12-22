@@ -5,6 +5,15 @@ function drawSkillMotion(view,ctx,hero){
   const pos=(o,z)=>[o.x,o.y,z];
   const local=(o,angle,forward,side,z)=>[o.x+Math.cos(angle)*forward-Math.sin(angle)*side,
     o.y+(Math.sin(angle)*forward+Math.cos(angle)*side)*aspect,z];
+  // At a fixed depth, unproject the bow or crystal into the same coordinates
+  // as the target. Third person keeps the actor's original launch point.
+  const socket=view.thirdPerson?null:view.weaponOrigin;
+  let emission;
+  if(socket){
+    const depth=.75,base=view.project(local(hero,view.yaw,depth,0,1.7));
+    const ratio=depth/view.f;
+    emission=local(hero,view.yaw,depth,(socket.x-base.x)*ratio,1.7+(base.y-socket.y)*ratio);
+  }
   function line(points,color,width=2,alpha=1){
     if(alpha<=0)return;
     ctx.globalAlpha=Math.min(1,alpha);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
@@ -61,6 +70,22 @@ function drawSkillMotion(view,ctx,hero){
   for(const m of Object.values(hero.skillMotions||{})){
     const age=now-m.start,t=age/.73;if(t<0||t>1)continue;
     const fade=Math.sin(Math.PI*t),type=hero.type;
+    const form=MarchGame.forms[type];
+    if(form){
+      const fx=MarchGame.skillbook[type].find(s=>s.slot===m.slot).effect;
+      const origin=emission||local(hero,g.yaw,.42,0,1.08);
+      if(fx.mode==='fan'||fx.mode==='line'){
+        for(const i of [-1,0,1])line([origin,local(m,m.heading+i*(fx.mode==='fan'?.47:.05),1+fx.reach*t,0,1.21)],form.color,3,fade);
+      }else if(fx.mode==='ring'||fx.allies){
+        arc(m,.55+(fx.reach||fx.allies)*t,.25,form.color,1-t,0,tau,0,3);
+        motes(m,t,form.color,.7+3*t);
+      }else{
+        motes(hero,t,form.color,1.46);
+        spark(origin,form.color,.05+.12*fade,.75);
+        if(fx.heal||fx.shield)arc(hero,1.24,.22+t,form.color,fade);
+      }
+      continue;
+    }
     if(!view.thirdPerson){
       const w=view.w,h=view.h,compact=w<650;
       // Bring the windup into view before a ground-level strike reaches the reticle.
@@ -69,13 +94,13 @@ function drawSkillMotion(view,ctx,hero){
         ctx.fillStyle=gold;ctx.globalAlpha=fade*.75;ctx.beginPath();
         const a=-2.8+t*2.7;ctx.arc(0,0,1,a,a+.85);
         ctx.arc(0,0,.96,a+.85,a,true);ctx.closePath();ctx.fill();ctx.restore();
-      }else if(['mage','warden','storm'].includes(type) && m.slot!=='ultimate'){
-        const scale=Math.min(w/(compact?850:1100),h/650);
-        const x=w*.2,y=h*(compact?.49:.85)-(122+Math.sin(t*Math.PI)*18)*scale;
+      }else if(socket&&['mage','warden','storm'].includes(type) && m.slot!=='ultimate'){
+        const scale=Math.min(w/1040,h/720);
+        const {x,y}=socket;
         const color=m.slot==='secondary'?ice:type==='warden'?green:type==='storm'?blue:violet;
         ctx.save();ctx.translate(x,y);ctx.rotate(view.reduceMotion?0:t*1.8);ctx.globalAlpha=.35+fade*.6;
         ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5;
-        const r=(8+18*fade)*scale;
+        const r=(24+26*fade)*scale;
         for(let j=0;j<6;j++){
           ctx.rotate(tau/6);ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.25,-r*.35);
           ctx.lineTo(0,-r*.55);ctx.lineTo(-r*.17,-r*.34);ctx.closePath();ctx.fill();
@@ -92,7 +117,7 @@ function drawSkillMotion(view,ctx,hero){
       }
     }else if(m.slot==='secondary'){
       if(type==='ranger'){
-        for(let i=-2;i<=2;i++)arrow(local(m,m.heading,.65,-.22,1.38),local(m,m.heading+i*.22,14,0,1.05),Math.min(1,t*1.35));
+        for(let i=-2;i<=2;i++)arrow(emission||local(m,m.heading,.65,-.22,1.38),local(m,m.heading+i*.22,14,0,1.05),Math.min(1,t*1.35));
       }else if(type==='guard'||type==='spearman'){
         const reach=type==='guard'?3.8:5.8;
         const r=.65+(reach-.65)*Math.sin(t*Math.PI/2),a=m.heading-.9+2.7*t;
@@ -110,7 +135,7 @@ function drawSkillMotion(view,ctx,hero){
     }
   }
   if(hero.shield>0&&hero.shieldUntil>now){
-    const color=hero.type==='warden'?green:hero.type==='mage'||hero.type==='storm'?violet:gold;
+    const color=MarchGame.forms[hero.type]?.color||(hero.type==='warden'?green:hero.type==='mage'||hero.type==='storm'?violet:gold);
     if(view.thirdPerson){
       for(let i=0;i<6;i++){
         const a=i*tau/6+now*.35;line([local(hero,a-.22,.58,0,.75),local(hero,a,.73,0,.53),local(hero,a+.22,.58,0,.75),
@@ -129,7 +154,7 @@ function drawSkillMotion(view,ctx,hero){
   }
   if(hero.chargeLeft>0 || hero.evade){
     const e=hero.evade,kind=e?.kind||'charge',a=e?Math.atan2(e.dy,e.dx):g.yaw;
-    const color=kind==='rootstep'?green:kind==='surge'?blue:kind==='blink'?violet:gold;
+    const color=MarchGame.forms[hero.type]?.color||(kind==='rootstep'?green:kind==='surge'?blue:kind==='blink'?violet:gold);
     const life=e?Math.sin(Math.PI*e.age/e.total):Math.min(1,hero.chargeLeft*3,(2-hero.chargeLeft)*5);
     for(const side of [-1,1]){
       const first=local(hero,a,.6,side*.39,.25),end=local(hero,a,-1.6,side*.52,.10);
@@ -150,10 +175,24 @@ function drawSkillMotion(view,ctx,hero){
   for(let i=g.events.length-1;i>=0;i--){
     const e=g.events[i],age=now-e.t;if(age>.90)break;
     const end={x:e.tx,y:e.ty};
-    if(e.chain && age<.48){
-      let a=local(e,hero.skillMotions?.primary?.heading??g.yaw,.72,.32,1.48);
+    const form=MarchGame.forms[hero.type];
+    if(form&&(e.kind==='spirit'||e.formSlot)&&age<.58){
+      const origin=emission||local(hero,g.yaw,.51,0,1.12),t=age/.58;
+      if(e.mode==='burst'){
+        arc(end,e.radius*Math.min(1,t*2),.21,form.color,1-t);
+        motes(end,t,form.color,e.radius);
+      }
+      if(e.kind==='spirit'||e.mode==='single'||e.mode==='multi'){
+        for(const [i,point] of (e.hits||[end]).entries()){
+          const start=origin.slice();start[2]+=(i%3)*.08;
+          const p=Math.min(1,Math.max(0,(age-.046*i)/.28));
+          if(p<1)arrow(start,pos(point,1.07),p,form.color);
+        }
+      }
+    }else if(e.chain && age<.48){
+      let a=emission||local(e,hero.skillMotions?.primary?.heading??g.yaw,.72,.32,1.48);
       for(const point of e.chain.length?e.chain:[end]){const b=pos(point,1.11);bolt(a,b,age,e.id);a=b;}
-    }else if(e.burstArrow && age<=.33)arrow(local(e,g.yaw,.75,-.21,1.4),pos(end,1.13),age/.33);
+    }else if(e.burstArrow && age<=.33)arrow(emission||local(e,g.yaw,.75,-.21,1.4),pos(end,1.13),age/.33);
     else if(e.kind==='blink' && age<.58){
       for(const center of [e,end]){arc(center,.45+age,.2+age,violet,1-age/.58);motes(center,age/.58,violet,.8);}
     }else if(e.kind==='cast' && e.unitId===hero.id && hero.type==='mage' && age<=.55){

@@ -92,11 +92,22 @@ async function check(browser,touch){
     });
     await p.keyboard.up('w');
     assert(reached,'moving ahead from spawn should cross the bridge');
+    // Pull the spearman back behind the shield line before watching the
+    // army. Leaving the hero idle inside the enemy formation can end the run.
+    await p.keyboard.down('s');await p.keyboard.press('Shift');
+    const withdrew=await p.evaluate(()=>{
+      const g=testGame,u=g.units[0];
+      for(let i=0;i<180&&u.x>42&&g.phase==='running';i++)g.tick(1/30);
+      return u.hp>0&&u.x<=42;
+    });
+    await p.keyboard.up('s');
+    assert(withdrew,'spearman should be able to retreat across the bridge');
   }
   if(touch)await click('#troop-map');else await p.keyboard.press('m');
   await cue('march');await click('#watch-army.coached');
   await p.evaluate(()=>{const g=testGame;for(let i=0;i<900&&g.phase==='running'&&!g.battle.flags.some(f=>f.owner===1);i++)g.tick(1/30);});
-  await p.waitForFunction(()=>testGame.battle.enemyMorale<100);
+  await p.waitForFunction(()=>testGame.battle.enemyMorale<100||testGame.phase==='lost');
+  assert(await p.evaluate(()=>testGame.battle.enemyMorale<100),'allied flags must reduce enemy morale');
   await shot('march-capture');
   await p.evaluate(()=>{const g=testGame;for(let i=0;i<4500&&g.phase==='running';i++)g.tick(1/30);});
   await p.waitForSelector('#journey-report');

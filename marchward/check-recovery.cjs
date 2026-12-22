@@ -56,8 +56,8 @@ for(const type of Object.keys(MarchGame.types)){
     while(u.recovery&&u.recovery.left>left*.42)step();
     assert.ok(g.actionSpeed(u)>0&&g.actionSpeed(u)<1,label+' accelerates gradually');
     while(u.recovery)step();
-    const at=u.x;step(.1);
-    assert.ok(Math.abs(at-u.x-(type==='knight'?.63:.45))<1e-6,label+' full movement returns');
+    const at=u.x,pace=MarchGame.forms[type]?.pace??(type==='knight'?6.3:4.5);step(.1);
+    assert.ok(Math.abs(at-u.x-pace*.1)<1e-6,label+' full movement returns');
   }
 }
-console.log('PASS: windups, contact, full recovery, pause and retreat speed for all 35 hero actions');
+console.log('PASS: windups, contact, full recovery, pause and retreat speed for all hero actions');

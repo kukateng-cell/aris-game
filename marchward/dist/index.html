@@ -22,16 +22,19 @@
   <script defer src="battlefield.js"></script>
   <script defer src="review.js"></script>
   <script defer src="skill-icons.js"></script>
+  <script defer src="spirit-figures.js"></script>
   <script defer src="figures.js"></script>
   <script defer src="skill-motion.js"></script>
   <script defer src="journey.js"></script>
   <script defer src="hands.js"></script>
+  <script defer src="arcade.js"></script>
   <script defer src="firstperson.js"></script>
   <script defer src="lessons.js"></script>
   <script defer src="music.js"></script>
   <script defer src="vignettes.js"></script>
   <script defer src="story.js"></script>
   <script defer src="hall-walk.js"></script>
+  <script defer src="spirit-tales.js"></script>
   <script defer src="hall.js"></script>
   <script defer src="march-guide.js"></script>
   <script defer src="coach.js"></script>
@@ -79,6 +82,7 @@
       </header>
       <div id="hall-walk" aria-label="在殿中走動">
         <div class="vault"></div>
+        <button id="spirit-gate" aria-keyshortcuts="Q"><i data-icon="spark"></i><span>前往異靈庭</span><kbd>Q</kbd></button>
         <canvas id="hall-floor" aria-label="點地面移動"></canvas>
         <div id="home-heroes" role="group" aria-label="走近英雄"></div>
         <canvas id="visitor" aria-label="你的意識投影"></canvas>
@@ -100,7 +104,7 @@
         <div id="home-skills"></div>
         <div class="hero-actions">
           <button id="home-talents"><i data-icon="feather"></i>技能研習 <b id="talent-count"></b></button>
-          <button id="home-memory"><i data-icon="spark"></i>記憶共鳴 <b id="memory-count"></b></button>
+          <button id="home-memory"><i data-icon="spark"></i><span id="memory-label">記憶共鳴</span> <b id="memory-count"></b></button>
         </div>
       </section>
       <section class="depart" aria-label="選擇戰場">
@@ -111,6 +115,7 @@
         <button id="home-enter" aria-keyshortcuts="Enter"><small id="quick-stage"></small><strong id="quick-label"></strong><span id="quick-goal" hidden></span><i data-icon="arrow"></i></button>
         <button id="kingdom-map"><i data-icon="map"></i>王國版圖<small id="realm-count"></small></button>
         <button id="home-trials"><i data-icon="swords"></i>孤鋒試煉<small id="trial-count"></small></button>
+        <button id="home-arcade"><i data-icon="spark"></i>奇境遊樂場<small>新玩法</small></button>
         <button id="other-modes"><i data-icon="flag"></i>更多戰場<i data-icon="chevronRight"></i></button>
       </section>
       <button id="resume-walk" class="scene-link"><i data-icon="compass"></i>回殿中走動</button>

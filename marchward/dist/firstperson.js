@@ -89,6 +89,7 @@ class FirstPerson {
     window.addEventListener('keydown',e=>{
       if(e.code==='Escape' && this.active() && !document.querySelector('dialog[open]')){this.suspended=this.requiresLock;this.release();this.syncInputState();return;}
       if(blocked() || e.target.closest('input,select,textarea'))return;
+      if(game.stage?.arcade==='ice'&&!['KeyW','KeyA','KeyS','KeyD'].includes(e.code))return;
       if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)switchView();return;}
       if(game.journey&&!['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ'].includes(e.code))return;
       if(e.code==='KeyM' && !e.repeat && game.openOrders()){this.release();e.preventDefault();return;}
@@ -148,7 +149,7 @@ class FirstPerson {
         this.requiresLock=false;this.suspended=false;this.syncInputState();
       }
       if(blocked())return;
-      if((game.journey||game.parry)&&e.pointerType==='mouse')return;
+      if(game.stage?.arcade==='ice'||(game.journey||game.parry)&&e.pointerType==='mouse')return;
       if(e.pointerType==='mouse' && e.button===2){e.preventDefault();game.tapSkill=true;return;}
       if(e.pointerType==='mouse' && e.button!==0)return;
       if(e.pointerType==='mouse' && document.pointerLockElement===this.canvas){this.mouseAttack=true;sync();return;}
@@ -255,12 +256,16 @@ class FirstPerson {
     const hint=active?
       (!this.requiresLock?'拖動戰場轉向 · 搖桿移動 · 點按技能圖示':(document.pointerLockElement===c?'滑鼠已鎖定 · 左鍵普攻 · Esc 暫停':'點選繼續戰鬥以鎖定滑鼠')+(g.world?' · M 指揮 · F '+(g.orders[g.company].escort?'駐守':'跟隨')+'（'+MarchGame.companies[g.company].name+'）':'')+' ｜ WASD 移動'+(g.canUse(hero.type,'mobility')?' · Shift '+MarchGame.types[hero.type].mobility.short:' · 技能隨訓練解鎖')+(g.units.length>1?' · F '+(g.follow?'恢復軍令':'集合'):'')):
       g.phase==='ready'?(g.stage.training?g.stage.description:g.world?'軍團出征 · 按 M 查看戰線':'單人出戰'):g.world && (g.phase==='command'||g.watchArmy)?(g.watchArmy?'沙盤觀察中 · 點選暫停改令':'時間已暫停 · 選部隊，再點地面下令'):'戰鬥已暫停 · 可返回英雄殿';
-    if(help.textContent!==hint)help.textContent=hint;
+    const helpText=g.stage.arcade==='ice'?(this.requiresLock?'W A S D 移動 · 離開紅冰 · Esc 暫停':'推動搖桿 · 移到藍色冰面'):hint;
+    if(help.textContent!==helpText)help.textContent=helpText;
     if(!active)return false;
     const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(window.devicePixelRatio||1,this.requiresLock?1.5:1.25);
     if(!w || !h)return true;
     if(c.width!==Math.round(w*dpr) || c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
     const ctx=this.ctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();
+    if(g.stage.arcade==='ice'){
+      ArcadeView.ice(ctx,g,w,h,this.reduceMotion);ctx.restore();return true;
+    }
     const evade=hero.evade,progress=evade?evade.age/evade.total:0;
     if(!this.thirdPerson && evade&&!this.reduceMotion){const pulse=Math.sin(progress*Math.PI);if(evade.kind==='backstep')ctx.translate(0,-9*pulse);if(evade.kind==='gallop')ctx.translate(0,7*Math.sin(progress*4*Math.PI));}
     if(!this.thirdPerson && !this.reduceMotion&&evade?.kind==='roll'){ctx.translate(w/2,h/2);ctx.rotate(Math.sin(progress*Math.PI)*.26);ctx.translate(-w/2,-h/2);}
@@ -276,9 +281,13 @@ class FirstPerson {
       'Lv.'+g.level(hero.type)+' · '+xp+' 經驗 · 可用能力點 '+g.points(hero.type);
     if(practice.textContent!==label)practice.textContent=label;
     document.getElementById('practice-fill').style.width=(nextLesson?Math.min(1,xp/nextLesson.xp):1)*100+'%';
-    if(!this.tiles)this.tiles=Array.from(document.querySelectorAll('#combat-hud [data-slot]'));
+    if(!this.tiles){
+      this.abilityRow=combatHud.querySelector('.ability-row');
+      this.tiles=Array.from(combatHud.querySelectorAll('[data-slot]'));
+    }
     const names={basic:basicNames[hero.type],primary:type.skill,mobility:ability.name,secondary:lessons[1].name,ultimate:lessons[2].name};
     const cds={basic:hero.nextAttack,primary:hero.nextSkill,mobility:hero.evadeCooldown,...hero.auxCooldowns};
+    if(MarchGame.forms[hero.type])names.basic=MarchGame.forms[hero.type].basic;
     const keys=this.requiresLock?{basic:'LMB',primary:'RMB',mobility:'Shift',secondary:'R',ultimate:'T'}:
       {basic:'普攻',primary:'技能',mobility:'位移',secondary:'副技',ultimate:'絕技'};
     for(const tile of this.tiles){
@@ -345,11 +354,11 @@ class FirstPerson {
     this.sky(ctx,w,h,H,yaw,g.stage.theme??g.stageIndex);
     this.ground(ctx,camera,w,h,H,eye);
     if(g.stage.province)this.provinceFloor(g.stage);
-    if(!g.world)this.arena();else if(!g.stage.plain)this.landscape(g.world);
+    if(g.arcade)ArcadeView.ground(this,ctx);else if(!g.world)this.arena();else if(!g.stage.plain)this.landscape(g.world);
     // Ground is drawn separately so raised objects correctly occlude telegraphs.
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());this.queue=[];
-    const goal=g.trial&&!g.journey?g.trialGoal():null;
-    if(goal)this.trialMarkers(ctx,goal);
+    const goal=g.arcade?g.arcadeGoal():g.trial&&!g.journey?g.trialGoal():null;
+    if(goal&&!g.arcade)this.trialMarkers(ctx,goal);
     const dangers=g.journey?[]:[...g.warnings];
     if(!g.journey&&!g.swarm&&g.target.aimSpot)dangers.push({...g.target.aimSpot,radius:3.4});
     if(!g.journey)for(const m of g.mobs)if(m.hp && m.aimSpot)dangers.push({...m.aimSpot,radius:2.3});
@@ -365,7 +374,7 @@ class FirstPerson {
     }
     this.queue.forEach(p=>p.draw());this.queue=[];
     if(g.world&&!g.stage.plain)this.bridge(g.world.bridge);
-    this.landmarks();
+    if(g.arcade)ArcadeView.props(this);else this.landmarks();
     const general=g.journey?null:g.battle?.general;
     if(general?.hp && general.rush){
       // Draw the warning above the bridge and beneath the riders.
@@ -379,7 +388,7 @@ class FirstPerson {
       }
       this.queue.forEach(p=>p.draw());this.queue=[];
     }
-    const decorations=[...this.trees,...this.rocks].filter(o=>!g.world || (!g.world.water(o.x,o.y) && Math.abs(o.y-55)>5));
+    const decorations=[...this.trees,...this.rocks].filter(o=>g.arcade?(o.x<10||o.x>83||o.y<9||o.y>91):!g.world || (!g.world.water(o.x,o.y) && Math.abs(o.y-55)>5));
     if(g.stage.province){
       for(const [kind,x,y,rx,ry] of g.stage.zones){
         if(kind!=='wood'&&kind!=='scree')continue;
@@ -425,7 +434,7 @@ class FirstPerson {
       this.queue.push({z:p.z,draw:()=>this.sprite(o,p,ctx)});
     }
     this.queue.sort((a,b)=>b.z-a.z).forEach(p=>p.draw());
-    this.grass(ctx);
+    if(!g.arcade)this.grass(ctx);
     if(g.journey){JourneyView.signs(this,ctx,hero);ctx.restore();return true;}
     if(evade&&!this.reduceMotion){
       ctx.save();const v=Math.sin(Math.PI*progress);
@@ -433,19 +442,25 @@ class FirstPerson {
         for(let j=0;j<7;j++)for(const side of [-1,1]){const x=w/2+side*w*(.35+(j%3)*.024),y=h*(evade.kind==='slide'?.68+j*.04:.16+j*.1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+side*w*.1,y+(y-h/2)*.3);ctx.stroke();}}
       if(evade.kind==='rootstep'){ctx.strokeStyle='#9bd38c';ctx.globalAlpha=v*.7;ctx.lineWidth=3;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(w/2+side*w*.19,h);ctx.quadraticCurveTo(w/2+side*w*.46,h*.92,w/2+side*w*.4,h*(.8-.3*v));ctx.stroke();}}
       ctx.restore();}
-    this.effects(ctx);drawSkillMotion(this,ctx,hero);
+    this.effects(ctx);
+    this.weaponOrigin=null;
     if(!this.thirdPerson){
       ctx.save();
       const motion=hero.skillMotion,age=g.elapsed-(motion?.start??-10);
-      const animatedGrip=hero.type==='ranger'&&motion?.slot!=='ultimate'||hero.type==='spearman'&&motion?.slot==='primary';
-      if(age>=0 && age<.72 && !animatedGrip){
+      const animatedWeapon=hero.type==='ranger'&&motion?.slot!=='ultimate'||hero.type==='spearman'&&motion?.slot==='primary';
+      if(age>=0 && age<.72 && !animatedWeapon){
         const lift=Math.sin(Math.PI*age/.72)*(this.reduceMotion?.35:1);
         const sweep=motion.slot==='secondary'&&['guard','spearman'].includes(hero.type);
         ctx.translate(sweep?w*.075*lift:0,-h*(sweep?.04:.065)*lift);
         if(sweep){ctx.translate(w/2,h);ctx.rotate(lift*.23);ctx.translate(-w/2,-h);}
       }
-      HeroHands.draw(this,ctx,hero,w,h);ctx.restore();
+      this.weaponEdge=this.requiresLock?w:this.abilityRow.offsetLeft;
+      const origin=HeroHands.draw(this,ctx,hero,w,h);
+      ctx.restore();
+      // Convert canvas pixels back to the space used by the projected effects.
+      if(origin)this.weaponOrigin=ctx.getTransform().inverse().transformPoint(origin);
     }
+    drawSkillMotion(this,ctx,hero);
     if(general?.hp){
       const p=this.project([general.x,general.y,0]);
       if(p.z>.3 && p.x>=0 && p.x<=w)this.actorLabel(general,p,ctx);
@@ -457,11 +472,12 @@ class FirstPerson {
       }
     }
     this.teamCompass(ctx,hero,w,h);this.minimap(ctx,hero,w,h);
-    if(goal&&!g.parry)this.trialCompass(ctx,hero,goal,w,h);
+    if(g.arcade)ArcadeView.hints(this,ctx,hero,goal);
+    else if(goal&&!g.parry)this.trialCompass(ctx,hero,goal,w,h);
     if(!g.parry&&dangers.some(s=>Math.hypot(s.x-hero.x,(s.y-hero.y)/1.95)<s.radius+.5)) {
       const compact=w<720,span=compact?166:262;
       const msg=incoming&&!incoming.foe.general?(g.trial?incoming.name+' · 可接招':'接招或離開紅圈'):'立即離開紅圈';
-      const y=general?.rush?Math.max(53,h*.15)+31:h*(g.parryResult?.until>g.elapsed ? .15 : .21);
+      const y=g.arcade?Math.max(57,h*.132)+(g.arcade.bank?46:18):general?.rush?Math.max(53,h*.15)+31:h*(g.parryResult?.until>g.elapsed ? .15 : .21);
       ctx.fillStyle='#7c2f25e8';ctx.beginPath();ctx.roundRect((w-span)/2,y,span,28,5);ctx.fill();
       ctx.fillStyle='#ffedbf';ctx.font='600 15px sans-serif';ctx.textAlign='center';
       ctx.fillText(compact?msg:'攻擊預警 · '+msg,w/2,y+19);
@@ -1096,7 +1112,7 @@ class FirstPerson {
           ctx.strokeText(label,0,y);ctx.fillText(label,0,y);ctx.restore();
         }
       }
-      if(e.burstArrow || e.unitId===g.captain&&['guard','ranger','knight','spearman'].includes(hero.type))continue;
+      if(e.burstArrow || e.unitId===g.captain&&MarchGame.forms[hero.type] || e.unitId===g.captain&&['guard','ranger','knight','spearman'].includes(hero.type))continue;
       if(age<0||age>.5||(!e.amount && e.kind!=='shot')||!['attack','skill','volley','shot'].includes(e.kind))continue;
       const t=Math.min(1,age/.35),p=this.project([e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t,1.2+Math.sin(t*Math.PI)*.4]);if(p.z<.3)continue;
       const type=g.units[e.unitId]?.type;
@@ -1129,6 +1145,7 @@ class FirstPerson {
       if(u===hero){ctx.strokeStyle='#eed496';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(p[0]+Math.cos(this.yaw)*12,p[1]+Math.sin(this.yaw)*12);ctx.stroke();}
     }
     for(const foe of this.g.enemies())if(foe.hp){ctx.fillStyle='#e89c77';const p=map(foe);ctx.fillRect(p[0]-2,p[1]-2,4,4);}
+    if(this.g.arcade)ArcadeView.map(ctx,this.g.arcade,map);
     if(this.g.trial&&!this.g.journey){
       const goal=this.g.trialGoal();
       if(goal){ctx.strokeStyle='#ffdd79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(...map(goal),5,0,Math.PI*2);ctx.stroke();}

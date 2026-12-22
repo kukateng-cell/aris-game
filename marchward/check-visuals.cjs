@@ -33,14 +33,32 @@ async function main(){
       }
       for(const type of types){
         g.ranks[type]={primary:1,secondary:1,ultimate:1,mobility:1};g.practiceXP[type]=150;
-        g.chosenType=type;g.reset(9);g.start();g.tapAttack=true;
+        g.chosenType=type;g.reset(9);g.start();
+        // Inspect only the foreground. Neither hand, a resting shield, nor
+        // a stray prop should occupy the left side or the crosshair.
+        const weaponFrames=[];
+        for(const power of [0,1]){
+          const {width:w,height:h}=canvas;
+          ctx.clearRect(0,0,w,h);
+          HeroHands.draw(view,ctx,{...g.units[0],draw:{power}},w,h);
+          const pixels=ctx.getImageData(0,0,w,h).data;
+          let left=w,bottom=0;
+          for(let i=3;i<pixels.length;i+=4)if(pixels[i]){
+            const pixel=(i-3)/4;
+            left=Math.min(left,pixel%w);bottom=Math.max(bottom,Math.floor(pixel/w));
+          }
+          if(left<w*.51||bottom<h*(MarchGame.forms[type]?.6:.96))fail.push(type+' weapon framing, power '+power);
+          weaponFrames.push(fingerprint());
+        }
+        if(weaponFrames[0]===weaponFrames[1])fail.push(type+' missing charged pose');
+        g.tapAttack=true;
         const poses=new Set();
         for(const dt of [.04,.2,.38,.22]){
           g.tick(dt);ctx.clearRect(0,0,canvas.width,canvas.height);
           HeroHands.draw(view,ctx,g.units[0],canvas.width,canvas.height);
           poses.add(fingerprint());
         }
-        if(poses.has(null)||poses.size<3)fail.push(type+' first person grip and release');
+        if(poses.has(null)||poses.size<3)fail.push(type+' first person wind-up and release');
         for(const slot of ['primary','secondary','ultimate','mobility']){
           g.chosenType=type;g.reset(9);g.start();
           const hero=g.units[0];g.yaw=0;g.target.x=hero.x+6;g.target.y=hero.y;
@@ -67,7 +85,7 @@ async function main(){
       return fail;
     });
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);
-    console.log('PASS seven first-person attack poses and 28 changing skill effects in both combat cameras');
+    console.log('PASS fourteen hand-free first-person views, charge and attack poses and 56 changing skill effects in both combat cameras');
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

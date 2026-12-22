@@ -41,3 +41,13 @@ Use case: illustration-story. Transparent cutout for the same RPG's character se
 `marchward/dist/assets/knight.webp`
 
 Use case: illustration-story. Transparent cutout for the same RPG's character select. Use the attached sword fighter ONLY as a visual style reference for ink, colors and proportions. Create an original different hero. A gallant adult male cavalry knight with trimmed mustache in silvery plate armor and steel helmet with a red plume, flowing blue mantle, holding one tall tilted lance with a royal blue pennant, seated in the saddle of a compact beautiful chestnut horse with a gold-trimmed deep blue caparison and ornate bridle. Three-quarter view facing right, prancing, one front hoof raised, entire horse and rider visible including all hooves, whole lance and tail. Match the handcrafted vintage storybook detailed fine ink hatching, colored watercolor washes, warm expressive face and charming slightly stout proportions of the reference. Full body, lively heroic idle stance, looking slightly upwards to the right, crisp clean silhouette. Only the described subject. Entire design inside canvas with small clear margins, no cropped weapons or feet. True transparent background, no ground, no shadow, no scenic elements, no text, no border.
+
+## 異靈庭
+
+七位異靈由 [spirit-figures.js](dist/spirit-figures.js) 定義骨架、幾何和動作。戰場、訓練與傳記使用同一套模型。展示台和圖鑑使用這些模型渲染的透明 WebP。
+
+在專案根目錄執行 `node marchward/render-forms.cjs` 可從模型重新產生七張立繪。使用與英雄殿測試相同的 Playwright Core 和 Chromium 設定。產生後執行 `python marchward/build_offline.py` 更新離線版。
+
+| [雪狼](dist/assets/wolf.webp) | [靈狐](dist/assets/fox.webp) | [玄龜](dist/assets/tortoise.webp) | [仙鶴](dist/assets/crane.webp) | [機獸](dist/assets/automaton.webp) | [浮鰩](dist/assets/ray.webp) | [蛟龍](dist/assets/dragon.webp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 踏白 | 三燭 | 長岸 | 銜書 | 初九 | 夜帆 | 聽雨 |

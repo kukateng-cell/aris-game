@@ -3,6 +3,7 @@
 const HallWalk=(()=>{
   const tau=Math.PI*2,radius=6.3,center=.3,limit=5.12,reach=2.08;
   const order=['knight','warden','ranger','guard','mage','spearman','storm'];
+  const spirits=['crane','tortoise','fox','wolf','dragon','ray','automaton'];
   const directions={KeyW:[0,1],KeyS:[0,-1],KeyA:[-1,0],KeyD:[1,0],
     ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
   function create(game,ui){
@@ -14,6 +15,8 @@ const HallWalk=(()=>{
     const person={kind:'visitor',heading:0,action:'idle',x:0,z:0};
     const view={g:{elapsed:0},yaw:0};
     let w,h,f,horizon,cameraX,cameraZ,eye,scale,near,goal,pointer,stickX=0,stickZ=0;
+    const gate=$('spirit-gate');
+    let spiritCourt=false;
     const stations=order.map((type,i)=>{
       const a=(i-3)*.4,button=document.createElement('button');
       button.innerHTML='<img alt="" draggable="false"><strong></strong>';
@@ -27,14 +30,25 @@ const HallWalk=(()=>{
       return site;
     });
     function recommended(){
-      return game.completedStages.length===0?'guard':game.chosenType;
+      if(spiritCourt)return spirits.includes(game.chosenType)?game.chosenType:'wolf';
+      return !game.completedStages.length||spirits.includes(game.chosenType)?'guard':game.chosenType;
     }
     function approach(){
       const site=stations.find(s=>s.type===recommended());
       walkTo(site.x,site.z);
     }
     function refresh(){
-      for(const site of stations){
+      gate.querySelector('span').textContent=spiritCourt?'返回英傑庭':'前往異靈庭';
+      room.classList.toggle('spirits',spiritCourt);
+      $('hall-view').classList.toggle('spirit-wing',spiritCourt);
+      $('hall-view').querySelector('h1').textContent=spiritCourt?'異靈庭':'英雄殿';
+      for(const [i,site] of stations.entries()){
+        const next=(spiritCourt?spirits:order)[i];
+        if(site.type!==next){
+          site.type=next;
+          site.button.querySelector('img').src=MarchGame.artwork(next);
+        }
+        site.button.style.setProperty('--aura',MarchGame.types[next].color);
         const {type,button}=site;
         site.open=game.unlockedTypes.includes(type);
         button.classList.toggle('suggested',!game.completedStages.length&&type===recommended());
@@ -141,7 +155,7 @@ const HallWalk=(()=>{
       for(const site of stations){
         const {x,z}=site,p=projectPoint(x,z);
         if(p.x<-p.size*1.6||p.x>width+p.size*1.6)continue;
-        const color=site===near?'#a4fff1':site.open?'#ffda8e':'#899ba9';
+        const color=site===near?'#a4fff1':spiritCourt?MarchGame.forms[site.type].color:site.open?'#ffda8e':'#899ba9';
         const aura=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*1.42);
         aura.addColorStop(0,color+'65');aura.addColorStop(1,color+'00');
         c.fillStyle=aura;c.fillRect(p.x-p.size*1.5,p.y-p.size*1.5,p.size*3,p.size*3);
@@ -166,7 +180,7 @@ const HallWalk=(()=>{
         const name=MarchGame.memories[near.type].hero+' · '+MarchGame.types[near.type].name;
         interact.textContent=(touch.matches?'':'[ E ]　')+(near.open?'同步　'+name:ui.unlockText(near.type)+'　›');
       }else{
-        const first=!game.completedStages.length&&entrance.hidden;
+        const first=!game.completedStages.length&&entrance.hidden&&!spiritCourt;
         const message=goal?'正在走向目標…':first?
           (touch.matches?'推動搖桿或點劍士，走近後點「同步」':'按住 W 走向正前方的劍士，靠近後按 E 同步　·　也可點其他英雄前往'):
           (touch.matches?'推動搖桿或點選英雄，走近後同步':'W A S D　移動　 ·　 點擊地面或英雄前往　 ·　 靠近後按 E 同步');
@@ -195,6 +209,7 @@ const HallWalk=(()=>{
     }
     function keydown(key){
       if(Object.hasOwn(directions,key)){held.add(key);cancelGoal();}
+      else if(key==='KeyQ')crossGate();
       else if(key==='KeyE')sync();
       else if(key==='KeyR')walkTo(0,0);
       else return false;
@@ -207,9 +222,24 @@ const HallWalk=(()=>{
     function stop(){
       goal=null;held.clear();stopStick();person.action='idle';
     }
+    function crossGate(){
+      spiritCourt=!spiritCourt;
+      stop();
+      Object.assign(person,{x:0,z:0,heading:0});
+      refresh();updateNearby();project();
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        room.animate([{opacity:.25,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});
+      }
+      ui.chime(spiritCourt?[392,587,784]:[784,587,392],.028);
+    }
+    gate.onclick=crossGate;
     function enter(reset=false){
       stop();
-      if(reset)Object.assign(person,{x:0,z:0,heading:0});
+      if(reset){
+        Object.assign(person,{x:0,z:0,heading:0});
+        spiritCourt=spirits.includes(game.chosenType);
+        refresh();
+      }
       deploy.hidden=true;room.hidden=false;
       resize();updateNearby();project();
     }

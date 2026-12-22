@@ -18,11 +18,11 @@ for(const [stage,xp,next,skill] of [[6,30,7,'primary'],[7,70,8,'secondary'],[8,1
   assert.equal(fresh.phase,'won');assert.equal(fresh.practiceXP.guard,xp);assert.ok(fresh.learned('guard',skill));
   assert.equal(MarchGame.recommendedStage(fresh.completedStages),next);
 }
-assert.deepEqual(fresh.unlockedTypes,['guard','ranger','mage','spearman']);assert.ok(fresh.trainingComplete('guard'));
+assert.deepEqual(fresh.unlockedTypes,['guard','ranger','mage','spearman',...Object.keys(MarchGame.forms)]);assert.ok(fresh.trainingComplete('guard'));
 const saved=JSON.parse(JSON.stringify({completed:fresh.completedStages,practiceXP:fresh.practiceXP,primaryUnlockedTypes:fresh.primaryUnlockedTypes,mobilityUnlockedTypes:fresh.mobilityUnlockedTypes,trainedTypes:fresh.trainedTypes}));
 const restored=new MarchGame(undefined,saved);assert.equal(restored.stageIndex,0);assert.equal(restored.practiceXP.guard,120);
 restored.start();restored.finish('lost','test');restored.reset(6);assert.equal(restored.practiceXP.guard,120);
-assert.deepEqual(MarchGame.normalizePractice({guard:-5,ranger:Infinity,mage:42.9}),{guard:0,ranger:0,mage:42,knight:0,spearman:0,warden:0,storm:0});
+assert.deepEqual(MarchGame.normalizePractice({guard:-5,ranger:Infinity,mage:42.9}),Object.fromEntries(Object.keys(MarchGame.types).map(t=>[t,t==='mage'?42:0])));
 
 function arena(type){
   const g=new MarchGame(5,{completed:[0,1,3,4,6,7,8],primaryUnlockedTypes:['guard','ranger','mage'],mobilityUnlockedTypes:['guard','ranger','mage'],trainedTypes:['guard','ranger','mage'],practiceXP:{guard:120,ranger:120,mage:120}});

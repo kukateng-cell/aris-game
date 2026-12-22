@@ -17,7 +17,7 @@
     static terrainFor(stage){
       if(stage.province)return Kingdom.terrain(stage);
       if(stage.plain)return plainTerrain(stage.theme);
-      const art=stage.trial?stage.art:terrains[MarchGame.stages.indexOf(stage)];
+      const art=stage.trial||stage.arcade?stage.art:terrains[MarchGame.stages.indexOf(stage)];
       return `url("assets/${art}")`;
     }
     constructor(root, {onSelect, onAim}) {

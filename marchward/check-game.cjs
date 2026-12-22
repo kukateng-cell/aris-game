@@ -68,7 +68,7 @@ for(const type of Object.keys(MarchGame.types)){
     assert.equal(g.events.filter(e=>e.kind==='swing').length,1);
   }
 }
-console.log('PASS tap, partial, full, and cancelled charge for all seven heroes');
+console.log('PASS tap, partial, full, and cancelled charge for all heroes');
 const cancelled=heroArena('ranger');
 cancelled.tapAttack=true;control(cancelled,.25);assert.ok(cancelled.beginEvade('roll'));control(cancelled,.7);
 assert.equal(cancelled.mobs[0].hp,1000);assert.equal(cancelled.units[0].attackAnimation,null);
@@ -173,7 +173,7 @@ assert(!escort.orders.scouts.escort,'a destination replaces a follow order');
 // A fresh run starts on the swordsman. Archers and mages are available immediately.
 const recruit=new MarchGame(0);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);
 assert(recruit.canEnterStage(0),'the first expedition is available immediately');
-assert.deepEqual(recruit.unlockedTypes,['guard','ranger','mage']);
+assert.deepEqual(recruit.unlockedTypes,['guard','ranger','mage',...Object.keys(MarchGame.forms)]);
 for(const t of ['ranger','mage','guard'])assert.ok(recruit.setType(0,t));
 assert.equal(recruit.setType(0,'warden'),false);assert.equal(recruit.select(1),false);
 recruit.start();recruit.finish('lost','test');assert.deepEqual(recruit.completedStages,[]);
@@ -197,7 +197,7 @@ recruit.reset(1);assert.deepEqual(recruit.units.map(u=>u.type),['guard']);assert
 commandBattle(recruit,1);
 assert.deepEqual(recruit.newUnlocks,['warden']);recruit.reset(2);assert.equal(recruit.units.length,1);assert.ok(!recruit.unlockedTypes.includes('knight'));
 const restored=new MarchGame(0,JSON.parse(JSON.stringify({completed:recruit.completedStages})));
-assert.deepEqual(restored.unlockedTypes,['guard','ranger','mage','warden']);
+assert.deepEqual(restored.unlockedTypes,['guard','ranger','mage','warden',...Object.keys(MarchGame.forms)]);
 assert(!restored.trainingComplete('guard'),'siege records cannot certify lessons');
 commandBattle(restored,2);assert(restored.newUnlocks.includes('knight'));
 assert.deepEqual(new MarchGame(0,{completed:[null,-1,0,'1',1.5,88,0]}).completedStages,[0]);

@@ -42,5 +42,8 @@ const MarchLessons=(()=>{
   for(const s of MarchGame.trials){
     lessons[s.id]=[[s.objective,s.description,g=>g.trial.score>0],['試煉訣竅',s.hint,won]];
   }
+  for(const s of MarchGame.arcade){
+    lessons[s.id]=[[s.objective,s.description,g=>g.arcade.score>0],['訣竅',s.hint,won]];
+  }
   return lessons;
 })();

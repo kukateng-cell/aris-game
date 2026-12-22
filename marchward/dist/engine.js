@@ -159,6 +159,21 @@
       swarm:true,hp:t.bosses.length,waveSizes:[t.bosses.length]});
     STAGES.push(t);
   }
+  const ARCADE=[
+    {arcade:'escort',name:'夜渡糧車',objective:'護送糧車',limit:105,goal:54,unit:'米',theme:2,
+      description:'走進車旁的青圈，陪糧車走完 54 米。離開太遠，車就會停下。',
+      hint:'紅圈代表有人攔路。擊退車旁的伏兵，或把他們引開。每過一道旗門回復 25 點生命。'},
+    {arcade:'bank',name:'聚星歸爐',objective:'存入星火',limit:90,goal:16,unit:'點',theme:4,
+      description:'穿過金色星火收集，帶回中央青色星爐自動得分。存滿 16 點獲勝。',
+      hint:'受傷會掉 1 枚。一次存入 4 或 5 枚，分數加倍。存入後回復生命，擊退追兵也會掉星火。'},
+    {arcade:'ice',name:'浮冰逐影',objective:'撐過冰河',limit:45,goal:45,unit:'秒',theme:1,
+      description:'只需移動。在冰面上撐過 45 秒。踩過的冰會變紅、破裂，幾秒後重新凍結。',
+      hint:'第 15、30 秒外圈會崩落。黃線亮起時往內走。失足三次就會落敗，所有英雄移速相同。'}
+  ];
+  for(const mode of ARCADE){
+    Object.assign(mode,{id:STAGES.length,chapter:'奇境遊樂場',region:'英雄殿',fort:mode.objective,art:'arena.webp',swarm:true,hp:1});
+    STAGES.push(mode);
+  }
   const SPAWNS = [
     {x: 23, y: 57, heading: -0.5},
     {x: 26, y: 54, heading: 0.14},
@@ -168,7 +183,7 @@
   TYPES.storm={...TYPES.mage,name:'鳴雷使',role:'雷術',skill:'連鎖雷鳴',skillDescription:'擊中前方目標，電弧再跳向附近兩個敵人。',damage:22,range:15,cooldown:9,color:'#689fab'};
   TYPES.warden.mobility={...TYPES.mage.mobility,kind:'rootstep',name:'藤甲踏步',short:'藤步',cost:32,cooldown:4,duration:.68,description:'以藤甲護身前移，獲得 20 點護盾，持續 3 秒。適合頂住一次反擊。'};
   TYPES.storm.mobility={...TYPES.mage.mobility,kind:'surge',name:'掣電穿行',short:'雷馳',cost:36,cooldown:4.8,duration:.32,description:'沿選定方向極速突進，近身掠過敵人時造成一次 24 點電擊。'};
-  const CLASS_ORDER = ["guard", "ranger", "mage",'knight','spearman','warden','storm'];
+  const CLASS_ORDER = Object.keys(TYPES);
   const BOSS_SKILLS={
     guard:{name:'裂地回旋',hint:'劍士原地蓄力，退到圓外或接招',range:5,radius:4.6,windup:1.35,parry:['left']},
     ranger:{name:'三連追矢',hint:'三次箭擊會分別瞄準，可逐擊接招',range:19,radius:1.8,windup:.85,parry:['left','right','up']},
@@ -209,6 +224,105 @@
     warden:  [[.38,.36],[.38,.42],[.23,.30]],
     storm:   [[.40,.44],[.38,.42],[.23,.30]]
   };
+  // Echoes of the second court have their own training and loadouts. Endless
+  // bosses keep their existing rotation and telegraphed attacks.
+  const FORMS={
+    wolf:{
+      name:'霜脊雪狼',hero:'踏白',role:'近戰',line:'追獵 · 近身回復',basic:'霜牙',color:'#85e5ff',tone:175,
+      hp:164,damage:24,range:4.3,interval:1.22,pace:5.5,timing:[.31,.74],
+      mobility:['surge','飛雪撲躍','飛撲',32,1.75,.31,'撲向移動方向，沿途撞擊敵人。'],
+      skills:[
+        ['雪線獵殺','撕咬前方一名敵人，造成 64 點傷害。咬中時回復 24 點生命。',7,.32,.41,{mode:'single',reach:7,power:64,drain:24}],
+        ['寒谷長嘯','對身邊敵人造成 31 點傷害，緩速 4 秒。',11,.38,.42,{mode:'ring',reach:7,power:31,slow:4}],
+        ['月下追獵','獲得 25 點護盾，8 秒內普攻傷害增加四成、射程增加 4。',20,.25,.30,{shield:25,focus:8}]
+      ],
+      title:'雪地裡的兩行腳印',bonus:4,scene:'snow',
+      tale:['雪崩把山道埋了。獵人阿嶺鬆開套索，讓我走。他的腿卻拔不出雪堆。','我叼走他的一隻靴子。走幾步就停下來，等搜山的狗嗅到氣味。','開春時，他把靴子留在了山口。每年初雪，我都把它送回他家門前。']
+    },
+    fox:{
+      name:'燼尾靈狐',hero:'三燭',role:'遠程',line:'狐火 · 多重追擊',basic:'流火',color:'#ff9b59',tone:485,
+      hp:120,damage:18,range:14,interval:1.30,pace:5,timing:[.36,.78],
+      mobility:['blink','煙影遁','煙遁',35,1.8,.25,'化為煙火向前閃現，無法穿越牆壁。'],
+      skills:[
+        ['三尾流螢','放出三道狐火，每道造成 22 點傷害。敵人少時會集中在同一目標。',8,.42,.44,{mode:'multi',reach:17,power:22,count:3}],
+        ['落燈','在瞄準處引爆狐火，對附近敵人造成 42 點傷害。',11,.45,.4,{mode:'burst',reach:4,power:42}],
+        ['不滅燈芯','回復 40 點生命，並獲得 32 點護盾，持續 7 秒。',21,.32,.34,{heal:40,shield:32}]
+      ],
+      title:'偷燈的賊',bonus:3,scene:'lantern',
+      tale:['村裡每晚都少一盞燈。小木匠追著我，一直追到山腹裡的舊窯。','窯裡躺著一窩剛睜眼的幼狐。我的三條尾巴都凍熄了。','第二天，窯口多了一扇木門。門上挖了個小洞，剛好能塞進一盞燈。']
+    },
+    tortoise:{
+      name:'馱碑玄龜',hero:'長岸',role:'守護',line:'重甲 · 守住陣地',basic:'岩擊',color:'#84e4b6',tone:105,
+      hp:258,damage:33,range:4.5,interval:1.95,pace:3.8,timing:[.49,1.05],
+      mobility:['rootstep','穩甲移山','穩甲',26,1.6,.60,'向前穩步移動，同時獲得短暫護盾。'],
+      skills:[
+        ['山門震','震退身邊小兵並造成 46 點傷害，獲得 32 點護盾。',10,.46,.54,{mode:'ring',reach:6,power:46,shield:32}],
+        ['青石封路','以碎岩擊中前方扇形內敵人，造成 37 點傷害並緩速 5 秒。',12,.41,.46,{mode:'fan',reach:9,power:37,slow:5}],
+        ['萬載不移','獲得 90 點護盾，持續 7 秒。',22,.31,.39,{shield:90}]
+      ],
+      title:'背上的新地名',bonus:5,scene:'river',
+      tale:['古鎮沉入湖底那天，里長把刻著全鎮戶名的石碑綁在我背上。','我背了兩百年。直到一個姑娘划船來，指著磨平的字說，那是她的家。','她在岸上重開了一間茶館。招牌上，刻著我背了兩百年的第一個地名。']
+    },
+    crane:{
+      name:'丹霞仙鶴',hero:'銜書',role:'支援',line:'羽刃 · 群體治療',basic:'風羽',color:'#fff0ac',tone:720,
+      hp:134,damage:17,range:15,interval:1.27,pace:4.9,timing:[.34,.8],
+      mobility:['backstep','振翼迴翔','迴翔',25,1.2,.44,'振翅避開攻擊，未指定方向時向後退。'],
+      skills:[
+        ['春風歸巢','為自己和周圍 14 格內的友軍回復 38 點生命。',9,.39,.4,{heal:38,allies:14}],
+        ['六羽分風','向前射出六片風羽，依次尋找目標，每片造成 12 點傷害。',12,.47,.45,{mode:'multi',reach:17,power:12,count:6}],
+        ['白露結界','為自己與周圍 12 格內的友軍回復 26 點生命，自身獲得 48 點護盾。',21,.31,.35,{heal:26,allies:12,shield:48}]
+      ],
+      title:'寄往明春的信',bonus:3,scene:'petal',
+      tale:['我飛過鹽場時，女孩把一封信繫在我腳上。收信人寫著「明年的我」。','那年冬天很長。我在南方換完最後一根飛羽，才等到北風停歇。','她讀完信就跑去敲隔壁的門。「我記起來了，我還欠你一句對不起。」']
+    },
+    automaton:{
+      name:'銅心機獸',hero:'初九',role:'砲擊',line:'重砲 · 直線貫穿',basic:'銅丸',color:'#ffc468',tone:215,
+      hp:195,damage:26,range:12,interval:1.69,pace:4.1,timing:[.45,.97],
+      mobility:['slide','履輪突進','滑行',28,1.45,.65,'收起支架向前滑行，起步時可避開直射箭。'],
+      skills:[
+        ['破城軌砲','以重砲貫穿正前方一路敵人，造成 68 點傷害。',9,.53,.54,{mode:'line',reach:19,power:68}],
+        ['齒輪暴雨','震飛近身的齒輪，對周圍敵人造成 43 點傷害。',11,.39,.42,{mode:'ring',reach:6.5,power:43}],
+        ['重啟爐心','回復 35 點生命，6 秒內普攻射程增加 4、傷害增加四成。',20,.33,.4,{heal:35,focus:6}]
+      ],
+      title:'第一千聲鐘',bonus:4,scene:'ember',
+      tale:['師傅把我留在鐘樓，吩咐我敲滿一千聲就能下班。','敲到九百九十九聲，最後一顆齒輪斷了。樓下的孩子們一年年長大。','有一天，一位白髮的鐘匠爬了上來。「小九，我替爺爺接你回家。」']
+    },
+    ray:{
+      name:'星海浮鰩',hero:'夜帆',role:'控制',line:'星潮 · 遠距緩速',basic:'星砂',color:'#bfadff',tone:360,
+      hp:140,damage:19,range:15.5,interval:1.44,pace:4.7,timing:[.4,.86],
+      mobility:['blink','折光潛游','潛游',34,1.6,.26,'躍入星光，在可通行的前方地面現身。'],
+      skills:[
+        ['沉星渦','在瞄準處捲起星渦，造成 45 點範圍傷害並緩速 5 秒。',9,.47,.42,{mode:'burst',reach:5,power:45,slow:5}],
+        ['光潮','星光貫穿前方一線，造成 46 點傷害。',10,.4,.42,{mode:'line',reach:20,power:46}],
+        ['無重之海','對周圍敵人造成 35 點傷害並緩速 6 秒，獲得 35 點護盾。',20,.36,.42,{mode:'ring',reach:10,power:35,shield:35,slow:6}]
+      ],
+      title:'沒有北星的夜晚',bonus:3,scene:'star',
+      tale:['海上的星星全被雲吞了。一條小船在霧裡打轉，船長把最後一張海圖撕成了兩半。','我游到船底，把背上的星點一顆顆點亮。那是我每年洄游的路。','天亮後，小船靠了岸。船長把那兩半海圖縫在一起，畫下了我的模樣。']
+    },
+    dragon:{
+      name:'潮汐蛟龍',hero:'聽雨',role:'突擊',line:'吐息 · 扇形壓制',basic:'水刃',color:'#56eee4',tone:143,
+      hp:182,damage:23,range:8.5,interval:1.5,pace:4.75,timing:[.39,.86],
+      mobility:['gallop','乘浪行','乘浪',32,1.7,.48,'乘浪向移動方向快速穿行。'],
+      skills:[
+        ['滄浪吐息','向前方扇形噴出浪潮，造成 53 點傷害並緩速 3 秒。',8,.44,.49,{mode:'fan',reach:12,power:53,slow:3}],
+        ['回潮','以龍尾掃擊身邊敵人，造成 37 點傷害，每次命中回復 7 點生命，最多 35 點。',12,.39,.5,{mode:'ring',reach:6,power:37,drain:7}],
+        ['喚雨','在瞄準處降下暴雨，造成 76 點範圍傷害，並獲得 25 點護盾。',22,.56,.51,{mode:'burst',reach:5.5,power:76,shield:25}]
+      ],
+      title:'借來的一場雨',bonus:4,scene:'rain',
+      tale:['山村旱了三年。村民拿來金銀求雨，我只討了一口井水。','我把那口水含在嘴裡，翻過九道山，才把海上的雲引了回來。','雨停時，孩子們捧來一碗水。這是新井的第一口，他們說，該還給我了。']
+    }
+  };
+  for(const [type,f] of Object.entries(FORMS)){
+    const [kind,name,short,cost,cooldown,duration,description]=f.mobility;
+    const [skill,skillDescription,cd,,,effect]=f.skills[0];
+    TYPES[type]={name:f.name,role:f.role,description:f.line,color:f.color,hp:f.hp,range:f.range,damage:f.damage,
+      speed:f.pace/2,interval:f.interval,skill,skillDescription,cooldown:cd,power:effect.power||effect.heal,
+      mobility:{kind,name,short,cost,cooldown,duration,resource:'體力',description}};
+    SKILLS[type]=f.skills.map(([name,description,cooldown,,,effect],i)=>({name,description,cooldown,effect,
+      slot:['primary','secondary','ultimate'][i],key:['右鍵','R','T'][i],xp:[30,70,120][i]}));
+    ATTACK_TIMING[type]=f.timing;skillTimes[type]=f.skills.map(s=>s.slice(3,5));
+    CLASS_ORDER.push(type);UNLOCKS[type]=null;
+  }
   for(const [type,skills] of Object.entries(SKILLS)){
     skills.forEach((s,i)=>{[s.windup,s.recovery]=skillTimes[type][i];});
     TYPES[type].mobility.recovery=type==='knight'?.22:.16;
@@ -304,10 +418,15 @@
     storm:   {hero:'鳴夏',name:'回港雷鳴',cost:2,bonus:3,
       voice:'青魚號進港那晚，我敲到銅盆都凹了。等了很久，霧裡終於傳來回音。三長，兩短。'}
   };
+  for(const [type,f] of Object.entries(FORMS)){
+    MEMORIES[type]={hero:f.hero,name:f.title,cost:0,bonus:f.bonus,voice:f.tale.join('')};
+  }
   class MarchGame {
+    static forms=FORMS;
     static memories=MEMORIES;
     static types = TYPES;
     static stages = STAGES;
+    static arcade = ARCADE;
     static trials=TRIALS;
     static provinces=PROVINCES;
     static ground=GROUND;
@@ -413,14 +532,14 @@
     recommendedFor(type=this.chosenType){return !this.learned(type)?6:!this.mobilityLearned(type)?7:!this.trainingComplete(type)?8:MarchGame.recommendedStage(this.completedStages);}
     canEnterStage(index){
       const stage=STAGES[index],type=this.units[this.captain].type;
-      if(stage?.trial)return true;
+      if(stage?.trial||stage?.arcade)return true;
       if(stage?.province)return stage.requires.every(i=>this.completedStages.includes(i));
       return !!stage?.plain || index===0 || index===9 || index===6 || index===7&&this.learned(type) || index===8&&this.mobilityLearned(type) || index>0&&index<6&&(this.completedStages.includes(index-1)||this.trainingComplete(type));
     }
     // Join the three existing routes. A branch may only lead to a frontier
     // the kingdom map has already opened for the current save.
     destinations(){
-      if(this.phase!=='won'||this.stage.endless)return [];
+      if(this.phase!=='won'||this.stage.endless||this.stage.arcade)return [];
       if(this.stage.trial)return STAGES[this.stageIndex+1]?.trial?[this.stageIndex+1]:[];
       const next=CAMPAIGN[CAMPAIGN.indexOf(this.stageIndex)+1];
       const plains=STAGES.findIndex(s=>s.mapX!=null);
@@ -506,7 +625,7 @@
       this.stageIndex = Number.isInteger(stageIndex) ? clamp(stageIndex, 0, STAGES.length - 1) : 0;
       this.stage = STAGES[this.stageIndex];
       this.phase = "ready";
-      this.journey=null;this.gathering=false;this.trial=null;
+      this.journey=null;this.gathering=false;this.trial=null;this.arcade=null;
       this.paused = false;
       this.elapsed = 0;
       this.parry=null;this.parryResult=null;
@@ -547,6 +666,135 @@
       }
       for(const u of this.units) u.order={x:this.target.x,y:this.target.y};
       return this;
+    }
+
+    startArcade(){
+      const u=this.units[0],mode=this.stage.arcade;
+      const a=this.arcade={score:0,first:!this.completedStages.includes(this.stageIndex),note:'',until:0};
+      this.priority=null;
+      u.x=u.y=50;u.heading=0;
+      if(mode==='escort'){
+        u.x=14;
+        a.cart={x:21,y:50,radius:5};
+        a.gate=0;a.blocked=false;
+      }else if(mode==='bank'){
+        a.bank={x:50,y:50,radius:3.1};
+        a.held=0;a.spawnAt=3;a.bloom=0;
+        a.stars=Array.from({length:10},(_,i)=>{
+          const angle=i*Math.PI/5,r=i%2?15:10;
+          return {x:50+r*Math.cos(angle),y:50+r*ASPECT*Math.sin(angle)};
+        });
+      }else{
+        a.lives=3;a.edge=4;a.row=a.col=0;a.grace=2;
+        a.ice=Array.from({length:81},(_,i)=>({row:Math.floor(i/9)-4,col:i%9-4,breakAt:0}));
+      }
+    }
+
+    arcadeNote(note){
+      Object.assign(this.arcade,{note,until:this.elapsed+1.6});
+      this.emit('arcade',note);
+    }
+
+    arcadeFoe(x,y,bow=false){
+      const hp=bow?32:44;
+      this.mobs.push({id:this.mobId++,x,y,bow,hp,maxHp:hp,heading:Math.PI,
+        speed:bow?2.2:2.9,damage:bow?7:9,flank:.4,windupTime:.85,
+        action:'march',state:bow?'遊弓':'攔路兵',cooldown:1,dodgeLeft:0,dodgeIn:99});
+    }
+
+    arcadeGoal(){
+      const a=this.arcade,u=this.units[0];
+      if(a.cart){
+        if(a.blocked&&distance(u,a.cart)<=5)return {x:a.blocked.x,y:a.blocked.y,name:'擊退攔路兵'};
+        return {...a.cart,name:distance(u,a.cart)>5?'靠近糧車':'跟隨糧車'};
+      }
+      if(a.bank){
+        if(a.held>=4||a.held+a.score>=this.stage.goal||!a.stars.length)return {...a.bank,name:'回爐交付'};
+        const star=a.stars.reduce((best,p)=>distance(u,p)+.001<distance(u,best)?p:best);
+        return {...star,name:'拾取星火'};
+      }
+      return null;
+    }
+
+    arcadeHint(){
+      const a=this.arcade;
+      if(a.until>this.elapsed)return a.note;
+      if(a.cart)return a.blocked?'紅圈內有敵人，清出道路':distance(this.units[0],a.cart)>5?'走進青圈讓車前進':'護送中 · 保持在青圈內';
+      if(a.bank)return '攜帶 '+a.held+' / 5　'+(a.held>=4?'回爐得雙倍':a.held+a.score>=this.stage.goal?'回爐交付':'集滿 4 枚得雙倍');
+      return '剩餘 '+a.lives+' 次機會 · 避開裂冰';
+    }
+
+    advanceArcade(dt){
+      const a=this.arcade,u=this.units[0],t=this.elapsed,s=this.stage;
+      if(!u.hp)return this.finish('lost','英雄已撤退');
+      if(a.cart){
+        const p=a.cart;
+        this.mobs=this.mobs.filter(m=>m.hp);
+        a.blocked=this.mobs.find(m=>distance(m,p)<4.5);
+        if(!a.blocked&&distance(u,p)<=p.radius){
+          a.score=Math.min(s.goal,a.score+2*dt);p.x=21+a.score;
+        }
+        if(a.gate<3&&a.score>=4+a.gate*18){
+          this.arcadeFoe(p.x+9,50);
+          if(a.gate===1)this.arcadeFoe(p.x+12,60,true);
+          if(a.gate===2)this.arcadeFoe(p.x+10,41);
+          a.gate++;this.arcadeNote('前方有伏兵');
+        }
+        if(Math.floor(a.score/18)>Math.floor((a.last||0)/18)){
+          u.hp=Math.min(u.maxHp,u.hp+25);this.arcadeNote('通過旗門 · 回復生命');
+        }
+        a.last=a.score;
+      }else if(a.bank){
+        for(const m of this.mobs)if(!m.hp)a.stars.push({x:m.x,y:m.y});
+        this.mobs=this.mobs.filter(m=>m.hp);
+        if(t>=a.spawnAt&&this.mobs.length<4){
+          const angle=this.mobId*2.4;
+          this.arcadeFoe(50+19*Math.cos(angle),50+37*Math.sin(angle),this.mobId%3===0);
+          a.spawnAt=t+6;
+        }
+        for(let i=a.stars.length-1;i>=0&&a.held<5;i--){
+          if(distance(u,a.stars[i])>1.85)continue;
+          a.stars.splice(i,1);a.held++;
+          this.arcadeNote('星火 '+a.held+' / 5　'+(a.held>=4?'雙倍已就緒':'帶回青色星爐'));
+        }
+        if(a.held&&distance(u,a.bank)<=a.bank.radius){
+          const points=a.held*(a.held>=4?2:1);
+          a.score=Math.min(s.goal,a.score+points);u.hp=Math.min(u.maxHp,u.hp+5*a.held);a.held=0;
+          // Small deposits must never exhaust the available route.
+          if(a.stars.length<=4&&a.score<s.goal){
+            a.bloom++;
+            for(let i=0;i<6;i++){
+              const angle=i*Math.PI/3+a.bloom*.54;
+              a.stars.push({x:50+12*Math.cos(angle),y:50+12*ASPECT*Math.sin(angle)});
+            }
+          }
+          this.arcadeNote('星火入爐　+'+points);
+        }
+      }else{
+        this.advanceIce(u,dt);
+        if(!a.lives)return this.finish('lost','冰面崩落');
+        a.score=t+1e-8>=s.limit?s.goal:t;
+      }
+      if(a.score>=s.goal)return this.finish('won','奇境完成');
+      if(t+1e-8>=s.limit)this.finish('lost','時間已到');
+    }
+
+    advanceIce(u,dt){
+      const a=this.arcade,t=this.elapsed;
+      const f=this.input.forward||0,b=this.input.side||0,step=dt*1.94/Math.max(1,Math.hypot(f,b));
+      a.edge=t+1e-8>=30?2:t+1e-8>=15?3:4;
+      a.row=clamp(a.row-f*step,-4.45,4.45);a.col=clamp(a.col+b*step,-4.45,4.45);
+      this.yaw=0;
+      if(f||b)u.heading=Math.atan2(b,f);
+      for(const tile of a.ice)if(tile.breakAt&&t>tile.breakAt+6)tile.breakAt=0;
+      const tile=a.ice[(Math.round(a.row)+4)*9+Math.round(a.col)+4];
+      if(Math.max(Math.abs(tile.row),Math.abs(tile.col))>a.edge||tile.breakAt&&t>=tile.breakAt){
+        a.lives--;a.row=a.col=0;a.grace=t+1;
+        for(const p of a.ice)if(Math.abs(p.row)+Math.abs(p.col)<=1)p.breakAt=0;
+        this.arcadeNote('失足！剩餘 '+a.lives+' 次機會');
+      }else if(!tile.breakAt&&t>=a.grace){
+        tile.breakAt=t+(t<15?1.7:t<30?1.4:1.1);
+      }
     }
 
     startTrial(){
@@ -631,6 +879,7 @@
     spawnWave() {
       this.wave++;
       this.waveRest=null;
+      if(this.stage.arcade){this.startArcade();return;}
       if(this.stage.trial){this.startTrial();return;}
       this.priority=null;
       const hero=this.units[this.captain],training=this.stage.training;
@@ -661,7 +910,7 @@
           m.hp=m.maxHp=(m.bow?32:46)+w*8+(m.elite?55+w*3:0);
           m.damage=6+Math.floor(w*1.4)+(m.elite?6:0);m.speed=Math.min(4.4,1.95+w*.14);m.windupTime=Math.max(.4,.9-w*.023);
           if(bossWave){
-            const type=CLASS_ORDER[(w/10-1)%CLASS_ORDER.length];
+            const bosses=Object.keys(BOSS_SKILLS),type=bosses[(w/10-1)%bosses.length];
             m.bossType=type;m.name=TYPES[type].name;m.elite=false;
             m.bow=['ranger','mage','warden','storm'].includes(type);
             m.hp=m.maxHp=Math.round(TYPES[type].hp*(1.6+w*.055));
@@ -911,7 +1160,7 @@
       // A march straight ahead should reach the bridge, clear of the riverbank.
       const facing=this.battle&&!this.stage.plain?this.battle.flags[1]:this.target;
       this.yaw=Math.atan2((facing.y-this.units[this.captain].y)/ASPECT,facing.x-this.units[this.captain].x);
-      if(this.trial)this.yaw=0;
+      if(this.trial||this.arcade)this.yaw=0;
       this.phase = "running";
       this.units[this.captain].nextSkill=0;
       if(this.battle){this.record=new BattleRecord(this);this.record.capture(this);}
@@ -1024,6 +1273,7 @@
         left -= step;
         this.elapsed += step;
         this.commandIn -= step;
+        if(this.stage.arcade==='ice'){this.advanceArcade(step);continue;}
         if(this.tapEvade){this.beginEvade(this.tapEvade);this.tapEvade=null;}
         if (this.swarm && this.mobs.length) this.advanceSwarm(step);
         if (this.duel) this.moveRival(step);
@@ -1038,6 +1288,7 @@
           this.record?.capture(this);
         }else if(this.duel && this.target.hp>0)this.rivalAttack(step);
         if(this.parry&&!this.parryLive(this.parry))this.parry=null;
+        if(this.arcade){this.advanceArcade(step);continue;}
         if(this.trial){this.advanceTrial();continue;}
         if (this.swarm && !this.target.hp) {
           const next=this.mobs.find(m=>m.hp);
@@ -1108,11 +1359,11 @@
       if(u.chargeLeft>0)f=Math.max(1,f);
       const pace=u.chargeLeft>0?(u.type==='knight'?1+1.8*Math.min(1,(2-u.chargeLeft)*1.8):1.85):
         this.marchSpeed(u)*this.actionSpeed(u);
-      const stride=(u.type==='knight'?6.3:4.5)*pace*dt/Math.max(1,Math.hypot(f,side));
+      const stride=(FORMS[u.type]?.pace??(u.type==='knight'?6.3:4.5))*pace*dt/Math.max(1,Math.hypot(f,side));
       if(u.evade) {
         const e=u.evade,progress=e.age/e.total,speed=e.kind==='rootstep'?6:e.kind==='surge'?21:e.kind==='slide'?13*(1-progress*.6):e.kind==='gallop'?15*(1-progress*.3):e.kind==='backstep'?12:11;
         if(e.kind!=='blink')this.moveUnit(u,u.x+e.dx*speed*dt,u.y+e.dy*speed*dt*ASPECT);
-        if(e.kind==='surge')for(const foe of this.enemies())if(foe.hp&&distance(u,foe)<2.8&&!e.struck.has(foe)&&this.lineOfSight(u,foe)){e.struck.add(foe);this.skillHit(u,foe,24);}
+        if(e.kind==='surge')for(const foe of this.enemies())if(foe.hp&&distance(u,foe)<2.8&&!e.struck.has(foe)&&this.lineOfSight(u,foe)){e.struck.add(foe);this.skillHit(u,foe,24,t.mobility.name);}
         e.age+=dt;e.left=Math.max(0,e.left-dt);
         if(e.left<1e-8){u.evade=null;this.startRecovery(u,'mobility',t.mobility.recovery);}
       }else this.moveUnit(u,u.x+stride*(f*Math.cos(this.yaw)-side*Math.sin(this.yaw)),
@@ -1275,6 +1526,7 @@
           const enemy=this.frontEnemies(u,t.range+1+(focused?4:0),a.type==='guard'?.72:.94)[0];
           if(enemy){if(this.swarm)this.target=enemy;this.hitTarget('attack',u,Math.round(this.basicDamage(a.type)*(focused?1.4:1)*(1+(a.power||0))),u.name+(a.power?'蓄力攻擊':'普通攻擊'),enemy);}
           if(a.type==='ranger')this.emit('arrowFlight','普攻',u,enemy||this.skillAim(u)).burstArrow=true;
+          else if(FORMS[a.type])this.emit('spirit',t.name,u,enemy||this.skillAim(u));
           else if(!enemy&&['mage','warden','storm'].includes(a.type))this.emit('shot',u.name+'普通攻擊',u,this.skillAim(u));
         }else{
           this.recordSkillMotion(u,a.slot);
@@ -1342,6 +1594,10 @@
       if(absorbed)u.shield-=absorbed;
       const damage=avoided?0:Math.min(u.hp,amount-absorbed);u.hp-=damage;
       this.emit('volley',avoided?'閃避成功':text,source,u,damage);
+      if(damage&&this.stage.arcade==='bank'&&this.arcade.held){
+        this.arcade.held--;this.arcade.stars.push({x:clamp(u.x-3*Math.cos(this.yaw),3,96),y:clamp(u.y-6*Math.sin(this.yaw),5,95)});
+        this.arcadeNote('受傷掉落 1 枚星火');
+      }
       if(damage){u.hurtAt=this.elapsed;if(u.id===this.captain)this.lastHurt=this.elapsed;}
       if(!u.hp)unitAction(u,'down','已退場');return damage;
     }
@@ -1418,7 +1674,40 @@
       return true;
     }
 
+    releaseForm(u,slot){
+      const skill=SKILLS[u.type].find(s=>s.slot===slot);
+      const {mode,reach,power,slow,drain,heal,allies,shield,focus,count}=skill.effect;
+      const spot=mode==='burst'?this.skillAim(u):u;
+      const radial=mode==='ring'||mode==='burst';
+      const area=this.stage.trial==='crown'?[this.mobs[this.trial.crown]]:this.enemies();
+      const targets=radial?area.filter(e=>e.hp&&distance(spot,e)<=reach&&this.lineOfSight(u,e)):
+        mode?this.frontEnemies(u,reach,mode==='line'?.968:mode==='single'?.72:.58):[];
+      const event=this.emit('technique',skill.name,u,spot);
+      event.formSlot=slot;event.mode=mode;event.radius=reach;event.hits=[];
+      const limit=count||(mode==='single'?1:targets.length);
+      for(let i=0;i<limit&&targets.length;i++){
+        const foe=targets[i%targets.length];
+        if(slow)foe.slowUntil=Math.max(foe.slowUntil||0,this.elapsed+slow);
+        this.skillHit(u,foe,power,skill.name);
+        event.hits.push({x:foe.x,y:foe.y});
+        if(count&&!foe.hp)targets.splice(targets.indexOf(foe),1);
+        if(u.type==='tortoise'&&slot==='primary'&&foe.hp&&this.mobs.includes(foe)&&!foe.general&&!foe.bossType){
+          const gap=distance(u,foe)||1;
+          this.moveUnit(foe,foe.x+2*(foe.x-u.x)/gap,foe.y+2*(foe.y-u.y)/gap);
+        }
+      }
+      const recovery=heal||(drain?drain*Math.min(5,event.hits.length):0);
+      if(recovery){
+        for(const ally of allies?[u,...this.troops]:[u]){
+          if(ally.hp&&(ally===u||distance(ally,u)<=allies))ally.hp=Math.min(ally.maxHp,ally.hp+recovery);
+        }
+      }
+      if(shield){u.shield=Math.max(u.shield||0,shield);u.shieldUntil=this.elapsed+7;}
+      if(focus)u.focusUntil=this.elapsed+focus;
+    }
+
     releasePrimary(u,a){
+      if(FORMS[u.type])return this.releaseForm(u,'primary');
       const t=TYPES[u.type];
       if(u.type==='ranger'){
         const enemy=this.frontEnemies(u,t.range+4,.94)[0];
@@ -1452,6 +1741,7 @@
 
     releaseAux(u,slot){
       u.auxAt=this.elapsed;u.auxSlot=slot;
+      if(FORMS[u.type])return this.releaseForm(u,slot);
       if(slot==='ultimate'){
         if(u.type==='ranger')u.focusUntil=this.elapsed+8;
         else {u.shield=u.type==='guard'?45:u.type==='knight'?60:u.type==='spearman'?40:38;u.shieldUntil=this.elapsed+7;}
@@ -1485,8 +1775,8 @@
       }
     }
 
-    skillHit(u,enemy,amount) {
-      this.hitTarget('skill',u,amount,u.name+'釋放'+TYPES[u.type].skill,enemy);
+    skillHit(u,enemy,amount,name=TYPES[u.type].skill) {
+      this.hitTarget('skill',u,amount,u.name+'釋放'+name,enemy);
       if(enemy.aimSpot){enemy.aimSpot=null;enemy.windup=null;enemy.action='recover';enemy.volleyIn=this.stage.volleyInterval;enemy.cooldown=Math.max(enemy.cooldown||0,1.2);}
       if(!this.swarm && enemy===this.target){enemy.volleyIn=this.stage.volleyInterval;this.warnings=[];}
     }
@@ -1602,7 +1892,7 @@
         target.returnAt=this.elapsed+(this.stage.trial==='twins'?12:5);
         target.aimSpot=target.windup=null;
       }
-      if(!this.trial && dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
+      if(!this.trial && !this.arcade && dealt && !target.hp && target!==this.castle && !target.practiceAwarded && (!this.world||unit===this.units[this.captain])){
         target.practiceAwarded=true;this.awardPractice(target===this.target && this.duel?30:10);
       }
       const event=this.emit(kind,text,unit,target,dealt);
@@ -1619,7 +1909,8 @@
         if(!foe.aimSpot) {
           foe.pathTime+=dt;
           const gap=distance(foe,victim),forward=gap<9?-2.8:gap>17?2:0,side=Math.sin(foe.pathTime*.6)>0?1.6:-1.6,a=foe.heading;
-          this.moveUnit(foe,foe.x+dt*(Math.cos(a)*forward-Math.sin(a)*side),foe.y+dt*ASPECT*(Math.sin(a)*forward+Math.cos(a)*side));
+          const stride=dt*(foe.slowUntil>this.elapsed?.5:1);
+          this.moveUnit(foe,foe.x+stride*(Math.cos(a)*forward-Math.sin(a)*side),foe.y+stride*ASPECT*(Math.sin(a)*forward+Math.cos(a)*side));
           foe.action=forward<0?'retreat':'strafe';foe.state=forward<0?'後撤拉距':'側步遊走';
         }else {foe.action='windup';foe.state='拉弓瞄準';}
       } else {
@@ -1970,7 +2261,7 @@
       this.parry=null;
       if(phase==='won'){
         const type=this.units[this.captain].type;
-        if(this.trial&&!this.completedStages.includes(this.stageIndex))this.awardPractice(30);
+        if((this.trial||this.arcade)&&!this.completedStages.includes(this.stageIndex))this.awardPractice(30);
         const pending=SKILLS[type].slice(1).filter(s=>!this.learned(type,s.slot));
         if(this.stageIndex===6 && this.practiceXP[type]>=30 && !this.primaryUnlockedTypes.includes(type)){
           this.primaryUnlockedTypes.push(type);this.learnedThisBattle.push({key:'右鍵',name:TYPES[type].skill});

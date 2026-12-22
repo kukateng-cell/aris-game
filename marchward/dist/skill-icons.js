@@ -1,6 +1,13 @@
 // Small engraved silhouettes, designed on a shared 40-unit grid.
 (()=>{
   const marks={
+    fang:'M5 7l7 2 6 23-9-11z M35 7l-7 2-6 23 9-11z',
+    flame:'M20 35C3 33 7 20 12 13l3 8Q23 10 20 4c18 12 16 29 0 31z M20 33q-5-5 2-11l3 8',
+    shell:'M3 24Q6 7 20 7t17 17z M10 24l3-10 7-5 7 5 3 10M13 14l4 5h6l4-5M8 28h24',
+    feather:'M6 35L30 9 M10 30Q5 11 34 5l-2 13-9 3 5 2-4 4z',
+    gear:'M14 6v5L8 9l-4 8 5 3-5 4 5 7 6-2v5h10v-5l6 2 5-7-5-4 5-3-4-8-6 2V6z M26 20a6 6 0 1 1-12 0 6 6 0 0 1 12 0',
+    tide:'M4 28q6 6 15 0t17 0M5 23C11 2 34 2 32 18q-10-9-12 1t14 4',
+    orbit:'M29 20a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M11 18C-9 34 13 34 28 23S37 8 28 11',
     blade:'M9 32L24 17 M9 23l8 8 M14 22L29 6l5-2-1 7-15 15z',
     bow:'M9 5Q34 12 29 33L9 5 M6 32L31 8m-7 1 8-2-2 8',
     lance:'M5 34L25 14 M23 16l4-10 9-3-4 10z M23 15q-4-4-8-1l4-7',
@@ -27,6 +34,13 @@
     wall:'M13 22v-8h4v4h6v-4h4v8l-7 5z'
   };
   const sets={
+    wolf:['fang','surge fang','dash','frost','eye'],
+    fox:['flame','comet','blink','flame','shield cross'],
+    tortoise:['shell','whirl','shield','fan','shield wall'],
+    crane:['feather','shield cross','step','fan','cross'],
+    automaton:['gear','surge bolt','slide','whirl','gear cross'],
+    ray:['orbit','comet','blink','bolt','frost'],
+    dragon:['tide','fan','dash','whirl','comet'],
     guard:['blade','dash blade','slide','whirl','shield cross'],
     ranger:['bow','arrows','roll','fan','eye'],
     warden:['star','shield cross','blink','frost','shield star'],storm:['bolt','bolt surge','blink','frost','shield bolt'],mage:['bolt','comet','blink','frost','shield star'],
